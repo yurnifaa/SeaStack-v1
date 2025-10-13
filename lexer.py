@@ -2,21 +2,49 @@ import re
 
 def tokenize(source_code):
 
-# NOTES: \b is used to  avoid matching unintended substrings
-# \d+ --> [0-9]
+# NOTES: 
+# \b --> avoid matching unintended substrings (NOT BACKSPACE!!!!)
+# SCROLL_LITERAL and PARCH_LITERAL before IDENTIFIER to avoid misclassification
 
     token_patterns = [
+        # LITERALS
         ('SCROLL_LITERAL', r'".*?"'),
-        ('PARCH_LITERAL', r'`[^``]`'), # except ''
-        ('INTEGER_LITERAL', r'\b\d+\b'), #
+        ('PARCH_LITERAL', r"'[^'']'"), 
+        ('INTEGER_LITERAL', r'\b-?\d{1,16}\b'), # COIN to 16 max
+        ('DIME_LITERAL', r'\b-?\d{1,16}\.\d{1,8}\b'), # COIN to 16 max, DIME to 8 max
+        ('BOOL_LITERAL', r'\b(AYE|NAY)\b'),
+        
+        # IDENTIFIERS
+        ('IDENTIFIER', r'\b[a-z][a-z0-9_]{0,19}\b'), # lowercase only, 20 max
+        
+        # DATA TYPES
         ('DATA_TYPE', r'\b(COIN|DIME|SCROLL|BOOL|PARCH|ABYSS)\b'),
-        ('IDENTIFIER', r'\b[a-z_]+\b'), #
-        ('ASSIGNMENT_OPERATOR', r'='), #
+
+        # RESERVED WORDS
+        ('RESERVED_WORD', r'\b(AHOY|LOOK|DROP|DROPLOOK|CHART|HOIST|HAUL|HAUL-HEAVE|ECHO|ASK|BACK|LOCKE|MAST|SAIL|LAND|COURSE|ADRIFT)\b'),
+        
+        # OPERATORS
+        ('ASSIGNMENT_OPERATOR', r'(=|\+=|\-=|\*=|/=|%=|\^=)'),
+        ('ARITHMETIC_OPERATOR', r'(\+|\-|\*|\/|%|\^)'),
+        ('UNARY_OPERATOR', r'(\+#|\-#)'),
+        ('RELATIONAL_OPERATOR', r'(==|!=|>=|<=|>|<)'),
+        ('LOGICAL_OPERATOR', r'(&&|\|\||!#)'), # missing ! operator. having troubles coding it without overwritting the TERMINATOR
+        ('SCROLL_OPERATOR', r'&'),
+        ('ADDRESS_OPERATOR', r'@'),
+        
+        # SYMBOLS
+        ('TERMINATOR', r'!!'),
         ('PARENTHESIS', r'[\(\)]'),
-        ('SQAURE_BRACKET', r'[\[\]]'),
-        ('CURLY_BRACKET', r'[\{\}]'), #
-        ('TERMINATOR', r'!!'), #
-        ('WHITESPACE', r'\s+'), #
+        ('SQUARE_BRACKET', r'[\[\]]'),
+        ('CURLY_BRACKET', r'[\{\}]'),
+        ('COMMA', r','),
+
+        # COMMENTS
+        ('COMMENT_SINGLE', r'~.*'),
+        ('COMMENT_MULTI', r'~~.*?~~'),
+
+        # WHITESPACE
+        ('WHITESPACE', r'\s+'),
     ]
     
     tokens = []
@@ -31,6 +59,6 @@ def tokenize(source_code):
                 found = True
                 break
         if not found:
-            errors.append(f"Lexical Error: Unrecognized token '{match.group(0)}'")
+            errors.append(f"Lexical Error at position {match.start()}: '{match.group(0)}'")
 
     return tokens, errors
