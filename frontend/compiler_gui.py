@@ -1,12 +1,16 @@
 import sys
 import re
+import os
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout,
     QVBoxLayout, QTextEdit, QTableWidget, QTableWidgetItem,
     QHeaderView, QLabel, QTabWidget, QPushButton
 )
 from PyQt6.QtCore import Qt
-from lexer import tokenize
+from backend.lexer import tokenize
 
 class SeaStackIDE(QMainWindow):
     def __init__(self):
@@ -93,55 +97,55 @@ if __name__ == '__main__':
     app = QApplication(sys.argv)
     
     # CSS wannabee
-    app.setStyleSheet("""
-        QMainWindow, QWidget, QTextEdit, QTableWidget, QTabWidget {
-            background-color: #e0e0e0;
-            color: #333333;
-            border: 1px solid #a0a0a0;
-            border-radius: 4px;
-        }
-        QTabBar::tab {
-            background-color: #e0e0e0;
-            color: #333333;
-            padding: 8px 15px;
-            border: 1px solid #a0a0a0;
-            border-bottom: none;
-            border-top-left-radius: 4px;
-            border-top-right-radius: 4px;
-            margin-right: 2px;
-        }
-        QTabBar::tab:selected {
-            background-color: #c0c0c0;
-            border-color: #a0a0a0;
-            border-bottom-color: #e0e0e0;
-        }
-        QTextEdit, QTableWidget {
-            background-color: #f8f8f8;
-            border: 1px solid #cccccc;
-            padding: 5px;
-        }
-        QHeaderView::section {
-            background-color: #d0d0d0;
-            color: #333333;
-            padding: 6px;
-            border: 1px solid #a0a0a0;
-            border-radius: 0px;
-        }
-        QPushButton {
-            background-color: #d0d0d0;
-            padding: 8px;
-            border-radius: 4px;
-        }
-        QPushButton:hover {
-            background-color: #c0c0c0;
-        }
-        QTabWidget::pane {
-            background: #e0e0e0;
-            margin-top: -1px;
-            border-radius: 4px;
-            padding: 1px;
-        }
-    """)
+    # app.setStyleSheet("""
+    #     QMainWindow, QWidget, QTextEdit, QTableWidget, QTabWidget {
+    #         background-color: #e0e0e0;
+    #         color: #333333;
+    #         border: 1px solid #a0a0a0;
+    #         border-radius: 4px;
+    #     }
+    #     QTabBar::tab {
+    #         background-color: #e0e0e0;
+    #         color: #333333;
+    #         padding: 8px 15px;
+    #         border: 1px solid #a0a0a0;
+    #         border-bottom: none;
+    #         border-top-left-radius: 4px;
+    #         border-top-right-radius: 4px;
+    #         margin-right: 2px;
+    #     }
+    #     QTabBar::tab:selected {
+    #         background-color: #c0c0c0;
+    #         border-color: #a0a0a0;
+    #         border-bottom-color: #e0e0e0;
+    #     }
+    #     QTextEdit, QTableWidget {
+    #         background-color: #f8f8f8;
+    #         border: 1px solid #cccccc;
+    #         padding: 5px;
+    #     }
+    #     QHeaderView::section {
+    #         background-color: #d0d0d0;
+    #         color: #333333;
+    #         padding: 6px;
+    #         border: 1px solid #a0a0a0;
+    #         border-radius: 0px;
+    #     }
+    #     QPushButton {
+    #         background-color: #d0d0d0;
+    #         padding: 8px;
+    #         border-radius: 4px;
+    #     }
+    #     QPushButton:hover {
+    #         background-color: #c0c0c0;
+    #     }
+    #     QTabWidget::pane {
+    #         background: #e0e0e0;
+    #         margin-top: -1px;
+    #         border-radius: 4px;
+    #         padding: 1px;
+    #     }
+    # """)
     
     window = SeaStackIDE()
     window.show()

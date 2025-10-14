@@ -1,9 +1,13 @@
 # 🌊 SeaStack Compiler
-SeaStack is a high-level programming language designed to combine structured programming principles with a thematic and engaging syntax inspired by the Ocean Voyager theme. It takes its foundation from the C language, adapting familiar constructs such as functions, loops, conditionals, and data type.
+A C-inspired programming language with an oceanic twist — built from scratch for automata theory and formal languages.
 
-### Requirements
-- Python 3.10+
-- PyQt6
+SeaStack is a high-level programming language designed to combine structured programming principles with a thematic and engaging syntax inspired by the Ocean Voyager theme. It takes its foundation from the C language, adapting familiar constructs such as functions, loops, conditionals, and data type. 
+
+This built as part of an academic project in automata theory and formal languages, SeaStack includes its own lexer, parser, and GUI-based IDE.
+
+### IDE Screenshots (to be added in the future)
+
+### Language Rules (to be added in the future)
 
 ### Contributors
 - ALISWAG, K. V. J.
@@ -12,6 +16,3 @@ SeaStack is a high-level programming language designed to combine structured pro
 - DEL ROSARIO, J. M. A.
 - MAGAAN, F. M. V.
 - MULLENO, J. M. A.
-
-### Acknowledgments
-Special thanks to our Automata Theory and Formal Languages professor for guiding this voyage.
