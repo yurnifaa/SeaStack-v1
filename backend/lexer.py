@@ -2,7 +2,8 @@ import re
 
 def tokenize(source_code):
 
-# NOTES: 
+# NOTES: please practice putting comments so we can guide each other you feel me brotha?
+
 # \b --> avoid matching unintended substrings (NOT BACKSPACE!!!!)
 # SCROLL_LITERAL and PARCH_LITERAL before IDENTIFIER to avoid misclassification
 
@@ -47,12 +48,18 @@ def tokenize(source_code):
         ('WHITESPACE', r'\s+'),
     ]
     
+    # THE LEXER --> Performs three main functions: Initialization, Regex Construction, and Token Extraction & Classification.
+    # Initialization
     tokens = []
     errors = []
+    
+    # Regex Construction
     token_regex = '|'.join(f'(?P<{name}>{pattern})' for name, pattern in token_patterns)
 
+    # Token Extraction --> loop till match is found
     for match in re.finditer(token_regex, source_code):
         found = False
+        # Token Classification --> loop till which specific token type it is
         for name, _ in token_patterns:
             if match.group(name):
                 tokens.append((match.group(name), name))
