@@ -9,6 +9,23 @@ This built as part of an academic project in automata theory and formal language
 
 ### Language Rules (to be added in the future)
 
+### Project Structure
+SEASTACK/
+├── .vscode
+│   ├── settings.json 
+├── app.py                # Main application (RUN THIS FILE)
+│
+├── backend/
+│   ├── __init__.py
+│   ├── lexer.py              # Your core lexer logic
+│   └── compiler_interface.py # File to safely call the lexer
+│
+└── web_ui/
+    ├── main.html           # The HTML structure for the UI
+    ├── style.css           # All CSS styling
+    ├── app.js              # All frontend JavaScript
+    └── eel.js              # Required by Eel library
+
 ### Contributors
 - ALISWAG, K. V. J.
 - ALTEZA, J. R. D.
