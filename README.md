@@ -24,6 +24,7 @@ SEASTACK/
     ├── style.css      # All CSS styling
     ├── app.js         # All frontend JavaScript
     └── eel.js         # Required by Eel library
+ ```
 
 ### Contributors
 - ALISWAG, K. V. J.
