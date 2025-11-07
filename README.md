@@ -26,6 +26,20 @@ SEASTACK/
     └── eel.js         # Required by Eel library
  ```
 
+### How to Run
+Install Dependencies:
+```plaintext 
+This project requires eel: 
+pip install eel
+```
+
+Run the Application:
+```plaintext 
+Execute the main app.py file:
+python app.py
+```
+This will start the local server and open the desktop application window.
+
 ### Contributors
 - ALISWAG, K. V. J.
 - ALTEZA, J. R. D.
