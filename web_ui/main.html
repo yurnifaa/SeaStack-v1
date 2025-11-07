@@ -1,1 +1,66 @@
 <!-- For HTML -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SeaStack Compiler</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="text/javascript" src="/eel.js"></script>
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="app-header">
+        <div class="logo">
+          <!-- To be replace with the img of our logo -->
+         SeaStack
+        </div>
+        <nav class="main-nav">
+          <button id="lexical-btn" class="nav-btn active">Lexical</button>
+          <button id="syntax-btn" class="nav-btn">Syntax</button>
+          <button id="semantic-btn" class="nav-btn">Semantic</button>
+        </nav>
+      </header>
+
+      <!-- Code Editor Panel -->
+      <main class="editor-panel">
+        <div class="line-numbers">
+          <span>1</span>
+        </div>
+        <textarea
+          id="code-editor"
+          placeholder="Enter your code here..."
+          spellcheck="false"
+        ></textarea>
+      </main>
+
+      <!-- Token Table Panel -->
+      <aside class="sidebar-panel">
+        <div class="table-container">
+          <header class="table-header">
+            <div class="table-cell">Lexeme</div>
+            <div class="table-cell">Token</div>
+          </header>
+          <div id="token-table-body" class="table-body">
+          </div>
+        </div>
+      </aside>
+
+      <!-- Output/Logs Panel -->
+      <footer class="output-panel">
+        <div class="tab-header">
+          <button id="logs-tab" class="tab-btn active">Compiler Logs</button>
+          <button id="errors-tab" class="tab-btn">Compiler Errors</button>
+        </div>
+        <div id="logs-content" class="tab-content active">
+        </div>
+        <div id="errors-content" class="tab-content">
+        </div>
+      </footer>
+    </div>
+
+    <!-- Link to JavaScript file -->
+    <script type="text/javascript" src="app.js"></script>
+  </body>
+</html>
