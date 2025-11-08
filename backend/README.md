@@ -33,7 +33,7 @@
 ```plaintext 
 1. Build the full number DFA
 
-2. Under "_make_keyword()", must implement all the other keyword branches by following the nested if/elif pattern:
+2. Under "_make_keyword(self)", must implement all the other keyword branches by following the nested if/elif pattern:
     elif self.current_char == 'C': (for CHART, COIN, COURSE)
     elif self.current_char == 'D': (for DIME, DROP, DROPLOOK)
     elif self.current_char == 'E': (for ECHO)
