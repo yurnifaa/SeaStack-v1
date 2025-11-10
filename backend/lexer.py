@@ -60,30 +60,14 @@ class Lexer:
         """ Restores the lexer state from a saved point. """
         self.pos, self.line, self.col, self.current_char = state
 
-    # --- START OF MODIFIED SECTION ---
+    # --- FOR SKIP COMMENT ---
+    # should be able to handle both ~ (single-line) and ~(...)~ (multi-line) comments. 
+    # should It correctly loop until the end of the comment and adds the comment token to the list (which compiler_interface.py should filters out of the UI).
     def skip_comment(self):
         """ 
-        TODO: [Task for Team Member]
-        Implement the logic for skipping single-line (~) and multi-line (~( ... )~) comments.
-        This function should follow the "G. Comment Literals" diagram (Page 84) in the PDF.
-
-        1.  Check if self.current_char is '~'.
-        2.  If it is, 'peek()' to check for a '('.
-        3.  If 'multi-line' (~():
-            -   Loop and 'advance()' until you find a ')' followed by a '~'.
-            -   Handle the case of an 'unterminated multi-line comment' (an error).
-            -   Add the skipped comment to 'self.tokens' as a "comment_multi" token.
-            -   Return True (to signal a comment was skipped).
-        4.  If 'single-line' (~):
-            -   Loop and 'advance()' until you find a '\n' (newline).
-            -   Add the skipped comment to 'self.tokens' as a "comment_single" token.
-            -   Return True (to signal a comment was skipped).
-        5.  If self.current_char is not '~', just 'return False'.
+        TODO: ADD CODE HERE
         """
-        # For now, just return False. The main tokenize() loop will
-        # see this and report the '~' as an 'invalid character'.
         return False
-    # --- END OF MODIFIED SECTION ---
 
     def _make_number(self):
         """ Handles COIN and DIME literals (DFA pg 81, 83). """

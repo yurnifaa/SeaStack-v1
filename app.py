@@ -8,11 +8,11 @@ script_dir = os.path.dirname(os.path.realpath(__file__))
 backend_dir = os.path.join(script_dir, 'backend')
 sys.path.append(backend_dir)
 
-# Now we can import our compiler interface
+# import our compiler interface
 import compiler_interface
 
-# Initialize Eel to look for UI files in the 'web_ui' folder
-eel.init('web_ui')
+# Initialize Eel to look for UI files in the 'frontend' folder
+eel.init('frontend')
 
 # --- Functions Exposed to JavaScript ---
 
