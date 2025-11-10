@@ -8,6 +8,9 @@ const lineNumbers = document.querySelector(".line-numbers");
 
 const tokenTableBody = document.getElementById("token-table-body");
 
+const themeToggle = document.getElementById("theme-toggle");
+const body = document.body;
+
 // The IDs in main.html are 'logs-tab-btn' and 'errors-tab-btn'
 const logsTabBtn = document.getElementById("logs-tab-btn");
 const errorsTabBtn = document.getElementById("errors-tab-btn");
@@ -38,6 +41,29 @@ function updateLineNumbers() {
     lineNumbers.appendChild(span);
   }
 }
+
+// Function to initialize and handle the theme
+function initializeDarkMode() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        body.classList.add('dark-mode');
+        themeToggle.checked = true;
+    }
+
+    themeToggle.addEventListener('change', () => {
+        if (themeToggle.checked) {
+            // Switch to Dark Mode
+            body.classList.add('dark-mode');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            // Switch to Light Mode
+            body.classList.remove('dark-mode');
+            localStorage.setItem('theme', 'light');
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initializeDarkMode);
 
 /**
  * Handles the click event for the 'Lexical' button.
