@@ -17,7 +17,7 @@ SEASTACK/
 ├── app.py           # Main application (RUN THIS FILE)
 ├── backend/
 │   ├── __init__.py
-│   ├── lexer.py         # Your core lexer logic
+│   ├── lexer.py         # The core lexer logic
 │   └── compiler_interface.py # File to safely call the lexer
 └── web_ui/
     ├── main.html      # The HTML structure for the UI
