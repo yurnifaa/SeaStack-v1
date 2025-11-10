@@ -10,7 +10,6 @@ def get_tokens_from_code(code_string):
     lexer = Lexer(code_string)
     tokens, errors = lexer.tokenize()
     
-    
     if errors:
         first_error = errors[0]
         error_msg = f"Lexical error: line {first_error.line} col {first_error.col} - {first_error.error_msg}"
