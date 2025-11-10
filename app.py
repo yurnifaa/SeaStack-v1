@@ -44,7 +44,7 @@ print("Starting SeaStack application...")
 
 # Start the Eel application. This opens the desktop window.
 try:
-    eel.start('main.html', size=(1280, 720), port=8080)
+    eel.start('main.html', size=(1280, 720), port=9000)
 except (SystemExit, MemoryError, KeyboardInterrupt):
     # Handle common exit scenarios gracefully
     print("Application closed.")
