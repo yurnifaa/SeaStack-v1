@@ -1,5 +1,3 @@
-// For JavaScript frontend eme
-
 // --- DOM Element References ---
 const lexicalBtn = document.getElementById("lexical-btn");
 const syntaxBtn = document.getElementById("syntax-btn");
@@ -10,8 +8,10 @@ const lineNumbers = document.querySelector(".line-numbers");
 
 const tokenTableBody = document.getElementById("token-table-body");
 
-const logsTab = document.getElementById("logs-tab");
-const errorsTab = document.getElementById("errors-tab");
+// The IDs in main.html are 'logs-tab-btn' and 'errors-tab-btn'
+const logsTabBtn = document.getElementById("logs-tab-btn");
+const errorsTabBtn = document.getElementById("errors-tab-btn");
+
 const logsContent = document.getElementById("logs-content");
 const errorsContent = document.getElementById("errors-content");
 
@@ -19,19 +19,19 @@ const errorsContent = document.getElementById("errors-content");
 // Listen for code input to update line numbers
 codeEditor.addEventListener("input", updateLineNumbers);
 
-// Listen for the 'Lexical' button to be clicked,,, this will trigger the analysis
+// Listen for the 'Lexical' button to be clicked
+// This will trigger the analysis
 lexicalBtn.addEventListener("click", handleLexicalAnalysis);
 
 // Tab switching for the output panel
-logsTab.addEventListener("click", () => switchTab("logs"));
-errorsTab.addEventListener("click", () => switchTab("errors"));
+logsTabBtn.addEventListener("click", () => switchTab("logs"));
+errorsTabBtn.addEventListener("click", () => switchTab("errors"));
 
 // --- Functions ---
 
-// Updates the line number gutter based on the content of the text area.
 function updateLineNumbers() {
   const lineCount = codeEditor.value.split("\n").length;
-  lineNumbers.innerHTML = "";
+  lineNumbers.innerHTML = ""; // Clear existing numbers
   for (let i = 1; i <= lineCount; i++) {
     const span = document.createElement("span");
     span.textContent = i;
@@ -39,7 +39,10 @@ function updateLineNumbers() {
   }
 }
 
-// Handles the click event for the 'Lexical' button. Gets code, calls Python, and displays the results.
+/**
+ * Handles the click event for the 'Lexical' button.
+ * Gets code, calls Python, and displays the results.
+ */
 async function handleLexicalAnalysis() {
   const code = codeEditor.value;
 
@@ -48,6 +51,7 @@ async function handleLexicalAnalysis() {
   log("Starting lexical analysis...");
 
   // Call the Python function exposed by Eel
+  // The '()' at the end is necessary
   const result = await eel.run_lexical_analysis(code)();
 
   if (result.success) {
@@ -85,6 +89,7 @@ function populateTokenTable(tokens) {
       
       const lexemeCell = document.createElement("div");
       lexemeCell.className = "table-cell";
+      // Use <pre> for whitespace-sensitive values like strings
       lexemeCell.innerHTML = `<pre>${escapeHTML(token.lexeme)}</pre>`;
       
       const tokenCell = document.createElement("div");
@@ -131,14 +136,14 @@ function handleError(error) {
  */
 function switchTab(tabName) {
   if (tabName === "logs") {
-    logsTab.classList.add("active");
+    logsTabBtn.classList.add("active");
     logsContent.classList.add("active");
-    errorsTab.classList.remove("active");
+    errorsTabBtn.classList.remove("active");
     errorsContent.classList.remove("active");
   } else if (tabName === "errors") {
-    logsTab.classList.remove("active");
+    logsTabBtn.classList.remove("active");
     logsContent.classList.remove("active");
-    errorsTab.classList.add("active");
+    errorsTabBtn.classList.add("active");
     errorsContent.classList.add("active");
   }
 }
