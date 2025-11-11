@@ -5,25 +5,20 @@ const semanticBtn = document.getElementById("semantic-btn");
 
 const codeEditor = document.getElementById("code-editor");
 const lineNumbers = document.querySelector(".line-numbers");
-<<<<<<< HEAD
-=======
 const highlightEl = document.getElementById("highlight");
->>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
+
 
 const tokenTableBody = document.getElementById("token-table-body");
 
 const themeToggle = document.getElementById("theme-toggle");
 const body = document.body;
 
-<<<<<<< HEAD
-=======
 // File input and tab
 const fileBtn = document.getElementById("file-btn");
 const fileInput = document.getElementById("file-input");
 const fileTab = document.getElementById("file-tab");
 const saveBtn = document.getElementById("save-btn");
 
->>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
 // The IDs in main.html are 'logs-tab-btn' and 'errors-tab-btn'
 const logsTabBtn = document.getElementById("logs-tab-btn");
 const errorsTabBtn = document.getElementById("errors-tab-btn");
@@ -32,10 +27,8 @@ const logsContent = document.getElementById("logs-content");
 const errorsContent = document.getElementById("errors-content");
 
 // --- Event Listeners ---
-<<<<<<< HEAD
 // Listen for code input to update line numbers
 codeEditor.addEventListener("input", updateLineNumbers);
-=======
 // Listen for code input to update line numbers and highlighting
 codeEditor.addEventListener("input", () => {
   updateLineNumbers();
@@ -49,7 +42,6 @@ codeEditor.addEventListener('scroll', () => {
     highlightEl.scrollLeft = codeEditor.scrollLeft;
   }
 });
->>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
 
 // Listen for the 'Lexical' button to be clicked
 // This will trigger the analysis
@@ -58,9 +50,6 @@ lexicalBtn.addEventListener("click", handleLexicalAnalysis);
 // Tab switching for the output panel
 logsTabBtn.addEventListener("click", () => switchTab("logs"));
 errorsTabBtn.addEventListener("click", () => switchTab("errors"));
-
-<<<<<<< HEAD
-=======
 // File button opens a file picker restricted by the `accept` attribute in HTML
 fileBtn.addEventListener("click", () => {
   if (fileInput) fileInput.click();
@@ -78,7 +67,6 @@ if (saveBtn) {
   });
 }
 
->>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
 // --- Functions ---
 
 function updateLineNumbers() {
@@ -91,8 +79,6 @@ function updateLineNumbers() {
   }
 }
 
-<<<<<<< HEAD
-=======
 /**
  * Handle file input selection. Only allows .sea files.
  * Loads the file content into the editor and updates UI.
@@ -231,7 +217,6 @@ async function handleSave() {
   }
 }
 
->>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
 // Function to initialize and handle the theme
 function initializeDarkMode() {
     const savedTheme = localStorage.getItem('theme');
