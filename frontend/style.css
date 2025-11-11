@@ -163,6 +163,32 @@ body, html {
     background-color: #ffffff;
 }
 
+.editor-wrapper {
+    position: relative;
+    flex-grow: 1;
+    height: 100%;
+}
+
+/* Highlight layer sits below the textarea and mirrors its content with HTML spans */
+.highlight {
+    position: absolute;
+    inset: 0;
+    padding: 10px;
+    margin: 0;
+    font-family: monospace;
+    font-size: 1em;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow: auto;
+    pointer-events: none; /* allow clicks to pass to the textarea */
+    z-index: 1;
+}
+
+/* Hide scrollbar for the highlight layer so only the textarea shows the scrollbar */
+.highlight::-webkit-scrollbar { width: 0; height: 0; }
+.highlight { scrollbar-width: none; }
+
 .line-numbers {
     padding: 10px 5px;
     border-right: 1px solid black;
@@ -171,7 +197,9 @@ body, html {
     text-align: right;
     line-height: 1.5; 
     color: black;
-    background-color: #9DB9D4; 
+    background-color: #9DB9D4;
+    overflow: hidden;
+    flex-shrink: 0;
 }
 
 .line-numbers span {
@@ -193,6 +221,35 @@ body, html {
     color: black;
     background-color: transparent;
 }
+
+/* place textarea above the highlight layer so the caret works as normal */
+#code-editor { z-index: 2; position: relative; background: transparent; }
+
+/* Token colors for simple syntax highlighting */
+.token-dtype { color: #0b6cff; font-weight: 600; }
+.token-ident { color: #7f4ab3; }
+.token-comment { color: #2b8f2b; font-style: italic; }
+
+/* Hide visible scrollbars in the editor area while preserving scroll behavior */
+.editor-wrapper, #code-editor, .highlight, .line-numbers {
+    /* allow scrolling but hide native scrollbars */
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
+
+.editor-wrapper::-webkit-scrollbar,
+#code-editor::-webkit-scrollbar,
+.highlight::-webkit-scrollbar,
+.line-numbers::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+/* Keep textarea scrollable but visually hide the scrollbar */
+#code-editor { overflow: auto; }
+
+/* Keep line numbers static vertically and prevent their own scrollbar from appearing */
+.line-numbers { overflow: hidden; max-height: 100%; display: flex; flex-direction: column; }
 
 /* --- Output/Logs Section --- */
 .output-container {
