@@ -31,6 +31,8 @@ class Lexer:
         # We will build a list of tokens and errors
         self.tokens = []
         self.errors = []
+        # Definition of digits
+        self.isDigit = "0123456789"
 
     # --- Helper Methods ---
     def advance(self):
@@ -117,13 +119,164 @@ class Lexer:
         """Handles COIN and DIME literals (DFA pg 81, 83)."""
         # This is a stub... haven't implemented this logic yet.
         
+        line, col = self.line, self.col
+        lexeme = ""
+
+        # --- Handle optional minus sign ---
+        if self.current_char == "-":
+            lexeme += "-"
+            self.advance()
+
+        # --- COIN integer part (1–16 digits) ---
+        if self.current_char is not None and self.current_char in self.isDigit:
+            lexeme += self.current_char
+            self.advance()
+
+            # Digit 2
+            if self.current_char is not None and self.current_char in self.isDigit:
+                lexeme += self.current_char
+                self.advance()
+                # Digit 3
+                if self.current_char is not None and self.current_char in self.isDigit:
+                    lexeme += self.current_char
+                    self.advance()
+                    # Digit 4
+                    if self.current_char is not None and self.current_char in self.isDigit:
+                        lexeme += self.current_char
+                        self.advance()
+                        # Digit 5
+                        if self.current_char is not None and self.current_char in self.isDigit:
+                            lexeme += self.current_char
+                            self.advance()
+                            # Digit 6
+                            if self.current_char is not None and self.current_char in self.isDigit:
+                                lexeme += self.current_char
+                                self.advance()
+                                # Digit 7
+                                if self.current_char is not None and self.current_char in self.isDigit:
+                                    lexeme += self.current_char
+                                    self.advance()
+                                    # Digit 8
+                                    if self.current_char is not None and self.current_char in self.isDigit:
+                                        lexeme += self.current_char
+                                        self.advance()
+                                        # Digit 9
+                                        if self.current_char is not None and self.current_char in self.isDigit:
+                                            lexeme += self.current_char
+                                            self.advance()
+                                            # Digit 10
+                                            if self.current_char is not None and self.current_char in self.isDigit:
+                                                lexeme += self.current_char
+                                                self.advance()
+                                                # Digit 11
+                                                if self.current_char is not None and self.current_char in self.isDigit:
+                                                    lexeme += self.current_char
+                                                    self.advance()
+                                                    # Digit 12
+                                                    if self.current_char is not None and self.current_char in self.isDigit:
+                                                        lexeme += self.current_char
+                                                        self.advance()
+                                                        # Digit 13
+                                                        if self.current_char is not None and self.current_char in self.isDigit:
+                                                            lexeme += self.current_char
+                                                            self.advance()
+                                                            # Digit 14
+                                                            if self.current_char is not None and self.current_char in self.isDigit:
+                                                                lexeme += self.current_char
+                                                                self.advance()
+                                                                # Digit 15
+                                                                if self.current_char is not None and self.current_char in self.isDigit:
+                                                                    lexeme += self.current_char
+                                                                    self.advance()
+                                                                    # Digit 16
+                                                                    if self.current_char is not None and self.current_char in self.isDigit:
+                                                                        lexeme += self.current_char
+                                                                        self.advance()
+                                                                        # Digit 17 → Error
+                                                                        if self.current_char is not None and self.current_char in self.isDigit:
+                                                                            self.errors.append(
+                                                                                Token(
+                                                                                    "ERROR",
+                                                                                    lexeme + self.current_char,
+                                                                                    line,
+                                                                                    col,
+                                                                                    "COIN integer part max 16 digits",
+                                                                                )
+                                                                            )
+                                                                            self.advance()
+                                                                            return
+        else:
+            self.errors.append(
+                Token("ERROR", lexeme, line, col, "expected digit for COIN/DIME")
+            )
+            return
+
+        # --- Decimal part (DIME) ---
+        if self.current_char == ".":
+            lexeme += "."
+            self.advance()
+
+            # Require at least one digit after dot
+            if self.current_char is not None and self.current_char in self.isDigit:
+                lexeme += self.current_char
+                self.advance()
+
+                # Digit 2
+                if self.current_char is not None and self.current_char in self.isDigit:
+                    lexeme += self.current_char
+                    self.advance()
+                    # Digit 3
+                    if self.current_char is not None and self.current_char in self.isDigit:
+                        lexeme += self.current_char
+                        self.advance()
+                        # Digit 4
+                        if self.current_char is not None and self.current_char in self.isDigit:
+                            lexeme += self.current_char
+                            self.advance()
+                            # Digit 5
+                            if self.current_char is not None and self.current_char in self.isDigit:
+                                lexeme += self.current_char
+                                self.advance()
+                                # Digit 6
+                                if self.current_char is not None and self.current_char in self.isDigit:
+                                    lexeme += self.current_char
+                                    self.advance()
+                                    # Digit 7
+                                    if self.current_char is not None and self.current_char in self.isDigit:
+                                        lexeme += self.current_char
+                                        self.advance()
+                                        # Digit 8
+                                        if self.current_char is not None and self.current_char in self.isDigit:
+                                            lexeme += self.current_char
+                                            self.advance()
+                                            # Digit 9 → Error
+                                            if self.current_char is not None and self.current_char in self.isDigit:
+                                                self.errors.append(
+                                                    Token(
+                                                        "ERROR",
+                                                        lexeme + self.current_char,
+                                                        line,
+                                                        col,
+                                                        "DIME decimal part max 8 digits",
+                                                    )
+                                                )
+                                                self.advance()
+                                                return
+                # Emit DIME token
+                self.tokens.append(Token("DIME literal", lexeme, line, col))
+            else:
+                self.errors.append(
+                    Token("ERROR", lexeme, line, col, "DIME requires at least 1 digit after dot")
+                )
+        else:
+            # No dot → emit COIN token
+            self.tokens.append(Token("COIN literal", lexeme, line, col))
+
+        
         # TODO: Build the full number DFA
         char = self.current_char
         line, col = self.line, self.col
         self.advance()
-        self.errors.append(
-            Token("ERROR", char, line, col, "number parsing is not implemented")
-        )
         return
 
     def _make_identifier(self):
@@ -598,7 +751,7 @@ class Lexer:
         char = self.current_char
         line, col = self.line, self.col
         self.advance()  # Consume the character
-
+        
         # This is where all the DFAs.
 
         if char == "+":
