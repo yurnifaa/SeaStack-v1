@@ -25,6 +25,11 @@
         <div class="header-right">
             <!-- File/Save buttons -->
             <button id="file-btn" class="nav-button">File</button>
+<<<<<<< HEAD
+=======
+            <!-- Hidden file input restricted to .sea files -->
+            <input id="file-input" type="file" accept=".sea" style="display:none" aria-hidden="true" />
+>>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
             <button id="save-btn" class="nav-button">Save</button>
 
             <!-- Toggle Switch Skeleton -->
@@ -42,7 +47,11 @@
             
             <!-- File Tab Bar -->
             <div class="file-tab-bar">
+<<<<<<< HEAD
                 <div class="file-tab active">file.sea</div>
+=======
+                <div id="file-tab" class="file-tab active">file.sea</div>
+>>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
             </div>
 
             <!-- Editor Section -->
@@ -50,7 +59,15 @@
                 <div class="line-numbers">
                     <span>1</span>
                 </div>
+<<<<<<< HEAD
                 <textarea id="code-editor" spellcheck="false">~ Enter code here...</textarea>
+=======
+                <div class="editor-wrapper">
+                    <!-- Highlight layer (read-only) sits behind the textarea and shows colored tokens -->
+                    <pre id="highlight" class="highlight" aria-hidden="true"></pre>
+                    <textarea id="code-editor" spellcheck="false">~ Enter code here...</textarea>
+                </div>
+>>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
             </div>
 
             <!-- Output/Logs Section -->

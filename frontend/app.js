@@ -5,12 +5,25 @@ const semanticBtn = document.getElementById("semantic-btn");
 
 const codeEditor = document.getElementById("code-editor");
 const lineNumbers = document.querySelector(".line-numbers");
+<<<<<<< HEAD
+=======
+const highlightEl = document.getElementById("highlight");
+>>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
 
 const tokenTableBody = document.getElementById("token-table-body");
 
 const themeToggle = document.getElementById("theme-toggle");
 const body = document.body;
 
+<<<<<<< HEAD
+=======
+// File input and tab
+const fileBtn = document.getElementById("file-btn");
+const fileInput = document.getElementById("file-input");
+const fileTab = document.getElementById("file-tab");
+const saveBtn = document.getElementById("save-btn");
+
+>>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
 // The IDs in main.html are 'logs-tab-btn' and 'errors-tab-btn'
 const logsTabBtn = document.getElementById("logs-tab-btn");
 const errorsTabBtn = document.getElementById("errors-tab-btn");
@@ -19,8 +32,24 @@ const logsContent = document.getElementById("logs-content");
 const errorsContent = document.getElementById("errors-content");
 
 // --- Event Listeners ---
+<<<<<<< HEAD
 // Listen for code input to update line numbers
 codeEditor.addEventListener("input", updateLineNumbers);
+=======
+// Listen for code input to update line numbers and highlighting
+codeEditor.addEventListener("input", () => {
+  updateLineNumbers();
+  updateHighlight();
+});
+
+// Sync scroll between textarea and highlight layer (but NOT line numbers to prevent scroll effect)
+codeEditor.addEventListener('scroll', () => {
+  if (highlightEl) {
+    highlightEl.scrollTop = codeEditor.scrollTop;
+    highlightEl.scrollLeft = codeEditor.scrollLeft;
+  }
+});
+>>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
 
 // Listen for the 'Lexical' button to be clicked
 // This will trigger the analysis
@@ -30,6 +59,26 @@ lexicalBtn.addEventListener("click", handleLexicalAnalysis);
 logsTabBtn.addEventListener("click", () => switchTab("logs"));
 errorsTabBtn.addEventListener("click", () => switchTab("errors"));
 
+<<<<<<< HEAD
+=======
+// File button opens a file picker restricted by the `accept` attribute in HTML
+fileBtn.addEventListener("click", () => {
+  if (fileInput) fileInput.click();
+});
+
+// Handle when the user selects a file
+if (fileInput) {
+  fileInput.addEventListener("change", handleFileSelection);
+}
+
+// Wire Save button to open a save dialog and write the editor content to a .sea file
+if (saveBtn) {
+  saveBtn.addEventListener("click", () => {
+    handleSave();
+  });
+}
+
+>>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
 // --- Functions ---
 
 function updateLineNumbers() {
@@ -42,6 +91,147 @@ function updateLineNumbers() {
   }
 }
 
+<<<<<<< HEAD
+=======
+/**
+ * Handle file input selection. Only allows .sea files.
+ * Loads the file content into the editor and updates UI.
+ */
+function handleFileSelection(event) {
+  const files = event.target.files;
+  if (!files || files.length === 0) return;
+
+  const file = files[0];
+  // Validate extension as a defensive check in addition to the input accept attribute
+  if (!file.name.toLowerCase().endsWith('.sea')) {
+    handleError('Invalid file type. Please select a .sea file.');
+    // Clear the selection so the user can reselect the same file if needed
+    fileInput.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const content = reader.result;
+    // Place file content into the editor
+    codeEditor.value = content;
+    updateLineNumbers();
+    if (fileTab) fileTab.textContent = file.name;
+    clearResults();
+    log(`Loaded file: ${file.name}`);
+  };
+  reader.onerror = () => {
+    handleError('Failed to read file.');
+  };
+
+  reader.readAsText(file);
+}
+
+/**
+ * Produce HTML for the highlight layer from the textarea content.
+ * Highlights comments, data types and identifiers using spans.
+ */
+function updateHighlight() {
+  if (!highlightEl) return;
+  const src = codeEditor.value || '';
+
+  // Data types to highlight (add more as needed)
+  const dataTypes = new Set(['int','float','double','char','string','bool','void','long','short']);
+
+  // Tokenize: comments (/* */ and //), words, whitespace/newlines, and other chars
+  const re = /(\/\*[\s\S]*?\*\/|\/\/.*?$|\b[A-Za-z_][A-Za-z0-9_]*\b|\n|\s+|[^\sA-Za-z0-9_])/gm;
+
+  const parts = src.matchAll(re);
+  let out = '';
+  for (const m of parts) {
+    const tok = m[0];
+    if (tok.startsWith('/*') || tok.startsWith('//')) {
+      out += `<span class="token-comment">${escapeHTML(tok).replace(/\n/g, '<br>')}</span>`;
+    } else if (/^\b[A-Za-z_][A-Za-z0-9_]*\b$/.test(tok)) {
+      const lower = tok.toLowerCase();
+      if (dataTypes.has(lower)) {
+        out += `<span class="token-dtype">${escapeHTML(tok)}</span>`;
+      } else {
+        out += `<span class="token-ident">${escapeHTML(tok)}</span>`;
+      }
+    } else if (tok === '\n') {
+      out += '<br>';
+    } else if (/^\s+$/.test(tok)) {
+      // preserve spaces and tabs
+      out += tok.replace(/ /g, '&nbsp;').replace(/\t/g, '&nbsp;&nbsp;&nbsp;&nbsp;');
+    } else {
+      out += escapeHTML(tok);
+    }
+  }
+
+  // Ensure the highlight element's HTML ends with an extra space so caret near EOL is visible
+  highlightEl.innerHTML = out || '';
+  // Keep highlight scrolled to same position
+  highlightEl.scrollTop = codeEditor.scrollTop;
+  highlightEl.scrollLeft = codeEditor.scrollLeft;
+}
+
+/**
+ * Prompt the user to save the current editor content as a .sea file.
+ * Uses the File System Access API when available; falls back to download otherwise.
+ */
+async function handleSave() {
+  const content = codeEditor.value;
+  let suggested = (fileTab && fileTab.textContent) ? fileTab.textContent.trim() : 'file.sea';
+  if (!suggested.toLowerCase().endsWith('.sea')) suggested += '.sea';
+
+  // If browser supports showSaveFilePicker (Chrome/Edge), use it to get a writable file handle
+  if (window.showSaveFilePicker) {
+    try {
+      const opts = {
+        suggestedName: suggested,
+        types: [
+          {
+            description: 'Sea source file',
+            accept: { 'text/plain': ['.sea'] }
+          }
+        ]
+      };
+      const handle = await window.showSaveFilePicker(opts);
+      // Defensive: ensure filename ends with .sea when user provided a name without extension
+      let fileNameToShow = handle.name || suggested;
+      if (!fileNameToShow.toLowerCase().endsWith('.sea')) fileNameToShow += '.sea';
+
+      const writable = await handle.createWritable();
+      await writable.write(content);
+      await writable.close();
+
+      if (fileTab) fileTab.textContent = fileNameToShow;
+      log(`Saved file: ${fileNameToShow}`);
+    } catch (err) {
+      // Most common: user cancelled the save dialog. Surface a friendly message.
+      if (err && err.name === 'AbortError') {
+        log('Save cancelled.');
+      } else {
+        handleError('Save failed: ' + (err && err.message ? err.message : String(err)));
+      }
+    }
+  } else {
+    // Fallback: create a download with suggested filename. This will prompt the save-as dialog in most browsers.
+    try {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = suggested;
+      // Append to DOM to make click() work in Firefox
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      log(`Downloaded file: ${suggested}`);
+    } catch (err) {
+      handleError('Download save failed: ' + (err && err.message ? err.message : String(err)));
+    }
+  }
+}
+
+>>>>>>> 9a845cfc8d81ceb8b6e92713c709dc97439dc0dd
 // Function to initialize and handle the theme
 function initializeDarkMode() {
     const savedTheme = localStorage.getItem('theme');

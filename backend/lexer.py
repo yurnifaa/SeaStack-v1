@@ -118,7 +118,7 @@ class Lexer:
     def _make_number(self):
         """Handles COIN and DIME literals (DFA pg 81, 83)."""
         # This is a stub... haven't implemented this logic yet.
-        
+
         line, col = self.line, self.col
         lexeme = ""
 
@@ -272,11 +272,18 @@ class Lexer:
             # No dot → emit COIN token
             self.tokens.append(Token("COIN literal", lexeme, line, col))
 
-        
+        # For now, just consume the first char and return an error
+        # to prevent an infinite loop.
+
         # TODO: Build the full number DFA
         char = self.current_char
         line, col = self.line, self.col
         self.advance()
+
+        self.errors.append(
+            Token("ERROR", char, line, col, "number parsing is not implemented")
+        )
+
         return
 
     def _make_identifier(self):
@@ -751,7 +758,7 @@ class Lexer:
         char = self.current_char
         line, col = self.line, self.col
         self.advance()  # Consume the character
-        
+
         # This is where all the DFAs.
 
         if char == "+":
