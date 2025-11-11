@@ -280,10 +280,6 @@ class Lexer:
         line, col = self.line, self.col
         self.advance()
 
-        self.errors.append(
-            Token("ERROR", char, line, col, "number parsing is not implemented")
-        )
-
         return
 
     def _make_identifier(self):
