@@ -1,0 +1,401 @@
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Header Bar --- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 10px;
+    background-color: #0C2B4E;
+    flex-shrink: 0;
+    margin: 15px 15px 0 15px;
+    border-radius: 5px;
+    color: #ffffff;
+}
+
+.header-left, .header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* --- LOGO STYLING --- */
+.logo {
+    font-weight: bold;
+    font-size: 1.2em;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logo-img {
+    height: 25px;
+    width: auto;
+}
+
+.nav-button {
+    padding: 5px 10px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: inherit;
+    border-radius: 5px;
+    transition: background-color 0.2s, border-color 0.2;
+    border-bottom: 2px solid #1158e5;
+}
+
+
+.nav-button.active {
+    background-color: #1158e5;
+    color: #ffffff;
+}
+
+/* --- Toggle Switch Skeleton --- */
+.toggle-switch {
+    display: flex;
+    align-items: center;
+}
+.toggle-checkbox {
+    display: none;
+}
+.toggle-label {
+    display: block;
+    width: 40px;
+    height: 20px;
+    cursor: pointer;
+    position: relative;
+    background: #1158e5;
+    border-radius: 20px;
+}
+
+.toggle-label::before {
+    content: '';
+    display: block;
+    padding-top: 2%;
+    width: 15px;
+    height: 15px;
+    border: 1px solid white;
+    border-radius: 50%;
+    background: white;
+    position: absolute;
+    top: 1.5px;
+    left: 2px;
+    transition: all 0.2s ease-in-out;
+}
+
+.toggle-checkbox:checked + .toggle-label{
+    background: white;
+}
+
+.toggle-checkbox:checked + .toggle-label::before {
+    background: #1158e5; 
+    border-color: #1158e5;
+    transform: translate(20px); 
+}
+
+/* --- Main 2-Column Layout --- */
+.container {
+    display: flex;
+    flex-grow: 1;
+    height: 100%;
+    background:#f8f8f8;
+    margin: 5px 15px 15px 15px;
+    border-radius: 5px 5px 5px 5px; 
+    overflow: hidden;
+    border: .5px solid #c0c0c0;
+    border-top: none;
+}
+
+.main-content {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #9DB9D4;
+    height: 100%;
+    
+}
+
+.sidebar {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- File Tab Bar --- */
+.file-tab-bar {
+    display: flex;
+    border-bottom: 1px solid #9DB9D4;
+    flex-shrink: 0;
+    background-color: #0C2B4E;
+    color: #ffffff;
+    border-top-left-radius: 5px;
+    height: 35px;
+
+}
+.file-tab {
+    line-height: 35px;
+    padding: 0px 10px;
+}
+.file-tab.active {
+    border-bottom: 2px solid #9DB9D4;
+    margin-bottom: -1px;
+    
+}
+
+
+/* --- Editor Section --- */
+.editor-container {
+    flex-grow: 1;
+    display: flex;
+    position: relative;
+    height: 60%;
+    background-color: #ffffff;
+}
+
+.line-numbers {
+    padding: 10px 5px;
+    border-right: 1px solid black;
+    font-family: monospace;
+    font-size: 1em;
+    text-align: right;
+    line-height: 1.5; 
+    color: black;
+    background-color: #9DB9D4; 
+}
+
+.line-numbers span {
+    display: block;
+    line-height: 1.5; 
+    padding: 0; 
+    margin: 0;
+}
+
+#code-editor {
+    flex-grow: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 1em;
+    line-height: 1.5;
+    color: black;
+    background-color: transparent;
+}
+
+/* --- Output/Logs Section --- */
+.output-container {
+    height: 40%;
+    display: flex;
+    flex-direction: column;
+}
+
+.output-tabs {
+    display: flex;
+    flex-shrink: 0;
+    background-color: #1f3e61;
+    border-radius: 5px 5px 0 0; 
+    margin-top: 5px;
+}
+
+#errors-content {
+    color: red; 
+}
+
+.tab-button {
+    padding: 5px 10px;
+    border: none;
+    border-right: 1px solid black;
+    color: white;
+    background: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border-radius: 5px 5px 0 0; 
+}
+
+.tab-button.active {
+    border-bottom: 3px solid gray;
+    background-color: #2c517a;
+    border-right: 1px solid #2c517a
+}
+
+.tab-button.active + .tab-button {
+    border-left: none;
+}
+
+#output-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    position: relative;
+    padding: 5px;
+    background-color: #ffffff;
+}
+
+.output-panel {
+    display: none;
+    font-family: monospace;
+}
+
+.output-panel.active {
+    display: block;
+}
+
+/* --- Token Table Section --- */
+.token-table {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.table-header {
+    display: flex;
+    font-weight: bold;
+    flex-shrink: 0;
+    color: #ffffff;
+    border-radius: 0;
+    background-color: #0C2B4E;
+    height: 35px; 
+    line-height: 35px;
+}
+
+.table-header .table-cell {
+    padding: 0 10px;
+    text-align: center;
+    font-size: 0.9em;
+}
+
+.table-body {
+    flex-grow: 1;
+    overflow-y: auto;
+    align-items: center;
+}
+
+.table-row {
+    display: flex;
+}
+
+.table-row:nth-child(even) {
+    background-color: #CFDBE4;
+}
+
+.table-row:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.table-cell {
+    flex: 1;
+    padding: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 0.9em;
+    font-weight: normal;
+    border-bottom: 1px solid #ccc;
+    border-right: 1px solid #ccc;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.table-cell * {
+    font-size: inherit; 
+    font-family: inherit;
+    font-weight: inherit; 
+}
+
+
+.table-cell:last-child {
+    border-right: none;
+}
+
+
+/* DARK MODE*/
+
+/* Background and Text Colors */
+.dark-mode {
+    background-color: #000000;
+    color: #ffffff; 
+}
+
+/* Header/Menu Bar */
+.dark-mode .header {
+    background-color: #0A1C2E;
+    color: #ffffff;
+}
+.dark-mode .nav-button {
+    color: #ffffff;
+}
+
+/* Main Container and Separators */
+.dark-mode .container {
+    background: #1a1a1a;
+    border: .5px solid #444;
+}
+
+/* File Tab Bar  */
+.dark-mode .file-tab-bar,
+.dark-mode .table-header {
+    background-color: #0A1C2E; 
+    border-bottom: 1px solid #555;
+    color: #ffffff;
+}
+
+/* Editor Section */
+.dark-mode .editor-container, 
+.dark-mode #code-editor {
+    background-color: #2c2c2c;
+    color: #ffffff;
+}
+
+/* Line Numbers Column */
+.dark-mode .line-numbers {
+    background-color: #1E1E1E; 
+    color: #ffffff;
+    border-right-color: #555;
+}
+
+/* Token Table Body */
+.dark-mode .table-row:nth-child(even) {
+    background-color: #383838;
+}
+
+.dark-mode .table-row:nth-child(odd) {
+    background-color: #2c2c2c; 
+}
+
+.dark-mode .table-cell {
+    border-color: #555;
+}
+
+/* Output/Logs Section */
+.dark-mode .output-tabs {
+    background-color: #0A1C2E;
+}
+
+.dark-mode .tab-button {
+    color: #ffffff;
+}
+
+.dark-mode .tab-button.active {
+    background-color: #1f3e61; 
+}
+
+.dark-mode #output-content {
+    background-color: #2c2c2c;
+    color: #ffffff;
+}
+
+/* Errors Text */
+.dark-mode #errors-content {
+    color: red; 
+}

@@ -1,0 +1,12 @@
+#files to ignore
+pycache/
+*.pyc
+*.pyo
+*.pyd
+
+.venv/
+venv/
+ENV/
+env/
+
+.vscode/

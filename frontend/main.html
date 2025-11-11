@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SeaStack Compiler</title>
+    <!-- This is the 'skeleton' stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <img src="assets/LOGO.png" class="logo-img">
+                SeaStack
+            </div>
+            
+            <!-- compiler phase buttons -->
+            <nav class="main-nav">
+                <button id="lexical-btn" class="nav-button active">Lexical</button>
+                <button id="syntax-btn" class="nav-button">Syntax</button>
+                <button id="semantic-btn" class="nav-button">Semantic</button>
+            </nav>
+        </div>
+
+        <div class="header-right">
+            <!-- File/Save buttons -->
+            <button id="file-btn" class="nav-button">File</button>
+            <button id="save-btn" class="nav-button">Save</button>
+
+            <!-- Toggle Switch Skeleton -->
+            <div class="toggle-switch">
+                <input type="checkbox" id="theme-toggle" class="toggle-checkbox">
+                <label for="theme-toggle" class="toggle-label"></label>
+            </div>
+        </div>
+    </header>
+
+    <!-- 3-column content area -->
+    <div class="container">
+        <!-- Column 1: Code Editor and Logs -->
+        <div class="main-content">
+            
+            <!-- File Tab Bar -->
+            <div class="file-tab-bar">
+                <div class="file-tab active">file.sea</div>
+            </div>
+
+            <!-- Editor Section -->
+            <div class="editor-container">
+                <div class="line-numbers">
+                    <span>1</span>
+                </div>
+                <textarea id="code-editor" spellcheck="false">~ Enter code here...</textarea>
+            </div>
+
+            <!-- Output/Logs Section -->
+            <div class="output-container">
+                <div class="output-tabs">
+                    <button id="logs-tab-btn" class="tab-button active">Compiler Logs</button>
+                    <button id="errors-tab-btn" class="tab-button">Compiler Errors</button>
+                </div>
+                <div id="output-content">
+                    <div id="logs-content" class="output-panel active">
+                        <!-- Log content will be added by app.js -->
+                    </div>
+                    <div id="errors-content" class="output-panel">
+                        <!-- Error content will be added by app.js -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column 2: Token Table -->
+        <aside class="sidebar">
+            <div class="token-table">
+                <div class="table-header">
+                    <div class="table-cell">Lexeme</div>
+                    <div class="table-cell">Token</div>
+                </div>
+                <div id="token-table-body" class="table-body">
+                    <!-- Token rows will be added by app.js -->
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 
+      These two scripts are critical.
+      1. eel.js is the "bridge" to Python.
+      2. app.js is the code that uses the bridge.
+    -->
+    <script type="text/javascript" src="/eel.js"></script>
+    <script type="text/javascript" src="app.js"></script>
+</body>
+</html>
