@@ -64,8 +64,9 @@ if (saveBtn) {
  * Updates the line number gutter to match the text area.
  */
 function updateLineNumbers() {
-  // We add an extra line number at the end to ensure scrolling feels natural
-  const lineCount = codeEditor.value.split("\n").length + 1;
+  // Calculate number of lines in the editor. Don't add an extra phantom line;
+  // show at least one line so an empty editor displays "1" only.
+  const lineCount = Math.max(1, codeEditor.value.split("\n").length);
   lineNumbers.innerHTML = ""; // Clear existing numbers
   
   const fragment = document.createDocumentFragment();
