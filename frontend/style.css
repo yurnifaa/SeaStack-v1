@@ -347,3 +347,54 @@ tr:hover {
     word-wrap: break-word; 
     overflow-y: hidden;
 }
+
+/* --- Dark Mode Styles --- */
+
+body.dark-mode {
+  background-color: #1a202c; /* Dark page background */
+  color: #e2e8f0; /* Light default text */
+}
+
+/* Update panels */
+body.dark-mode .panel {
+  background-color: #2d3748; /* Darker panel background */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* Update code editor background and text */
+body.dark-mode .code-input {
+  background-color: #1a202c;
+  color: #e2e8f0;
+}
+
+/* Update line numbers */
+body.dark-mode .line-numbers {
+  background-color: #2d3748;
+  color: #718096; /* Muted line number color */
+  border-right-color: #4a5568;
+}
+
+/* Update table */
+body.dark-mode .table-container {
+  background-color: #2d3748;
+}
+
+/* Update table cells */
+body.dark-mode table td {
+  border-bottom: 1px solid #4a5568; /* Darker border */
+}
+
+/* Update table zebra striping */
+body.dark-mode table tr:nth-child(even) {
+  background-color: #3c4a5c;
+}
+
+/* Update table row hover */
+body.dark-mode table tr:hover {
+  background-color: #4a5568;
+}
+
+/* Update header button */
+body.dark-mode .btn-header {
+  box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.4); /* Darker shadow for dark mode */
+}
