@@ -1,66 +1,57 @@
+'use strict';
+
 // --- DOM Element References ---
-const lexicalBtn = document.getElementById("lexical-btn");
-const syntaxBtn = document.getElementById("syntax-btn");
-const semanticBtn = document.getElementById("semantic-btn");
+const lexicalBtn = document.querySelector('a[data-tab="lexical"]');
+const syntaxBtn = document.querySelector('a[data-tab="syntax"]');
+const semanticBtn = document.querySelector('a[data-tab="semantic"]');
 
-const codeEditor = document.getElementById("code-editor");
+const codeEditor = document.querySelector(".code-input");
 const lineNumbers = document.querySelector(".line-numbers");
-const highlightEl = document.getElementById("highlight");
 
+const tokenTableBody = document.querySelector(".panel-right table tbody");
 
-const tokenTableBody = document.getElementById("token-table-body");
-
-const themeToggle = document.getElementById("theme-toggle");
+const themeToggle = document.querySelector(".switch input[type='checkbox']");
 const body = document.body;
 
-// File input and tab
 const fileBtn = document.getElementById("file-btn");
-const fileInput = document.getElementById("file-input");
-const fileTab = document.getElementById("file-tab");
 const saveBtn = document.getElementById("save-btn");
+const fileInput = document.getElementById("file-input");
+const fileTab = document.querySelector(".panel-left .panel-header");
 
-// The IDs in main.html are 'logs-tab-btn' and 'errors-tab-btn'
-const logsTabBtn = document.getElementById("logs-tab-btn");
-const errorsTabBtn = document.getElementById("errors-tab-btn");
+const logsTabBtn = document.querySelector('.footer-nav a[data-tab="logs"]');
+const errorsTabBtn = document.querySelector('.footer-nav a[data-tab="errors"]');
 
-const logsContent = document.getElementById("logs-content");
-const errorsContent = document.getElementById("errors-content");
+const logsContent = document.getElementById("logs");
+const errorsContent = document.getElementById("errors");
 
 // --- Event Listeners ---
-// Listen for code input to update line numbers
-codeEditor.addEventListener("input", updateLineNumbers);
-// Listen for code input to update line numbers and highlighting
-codeEditor.addEventListener("input", () => {
-  updateLineNumbers();
-  updateHighlight();
-});
 
-// Sync scroll between textarea and highlight layer (but NOT line numbers to prevent scroll effect)
+// Syncs the line numbers scroll with the code editor scroll
 codeEditor.addEventListener('scroll', () => {
-  if (highlightEl) {
-    highlightEl.scrollTop = codeEditor.scrollTop;
-    highlightEl.scrollLeft = codeEditor.scrollLeft;
-  }
+    lineNumbers.scrollTop = codeEditor.scrollTop;
 });
 
-// Listen for the 'Lexical' button to be clicked
-// This will trigger the analysis
+// Update line numbers on input
+codeEditor.addEventListener("input", updateLineNumbers);
+
+// Run analysis on button click
 lexicalBtn.addEventListener("click", handleLexicalAnalysis);
 
-// Tab switching for the output panel
+// Handle footer tab switching
 logsTabBtn.addEventListener("click", () => switchTab("logs"));
 errorsTabBtn.addEventListener("click", () => switchTab("errors"));
-// File button opens a file picker restricted by the `accept` attribute in HTML
+
+// Handle file open button
 fileBtn.addEventListener("click", () => {
   if (fileInput) fileInput.click();
 });
 
-// Handle when the user selects a file
+// Handle file selection
 if (fileInput) {
   fileInput.addEventListener("change", handleFileSelection);
 }
 
-// Wire Save button to open a save dialog and write the editor content to a .sea file
+// Handle file save button
 if (saveBtn) {
   saveBtn.addEventListener("click", () => {
     handleSave();
@@ -69,14 +60,21 @@ if (saveBtn) {
 
 // --- Functions ---
 
+/**
+ * Updates the line number gutter to match the text area.
+ */
 function updateLineNumbers() {
-  const lineCount = codeEditor.value.split("\n").length;
+  // We add an extra line number at the end to ensure scrolling feels natural
+  const lineCount = codeEditor.value.split("\n").length + 1;
   lineNumbers.innerHTML = ""; // Clear existing numbers
+  
+  const fragment = document.createDocumentFragment();
   for (let i = 1; i <= lineCount; i++) {
     const span = document.createElement("span");
     span.textContent = i;
-    lineNumbers.appendChild(span);
+    fragment.appendChild(span);
   }
+  lineNumbers.appendChild(fragment);
 }
 
 /**
@@ -88,18 +86,15 @@ function handleFileSelection(event) {
   if (!files || files.length === 0) return;
 
   const file = files[0];
-  // Validate extension as a defensive check in addition to the input accept attribute
   if (!file.name.toLowerCase().endsWith('.sea')) {
     handleError('Invalid file type. Please select a .sea file.');
-    // Clear the selection so the user can reselect the same file if needed
-    fileInput.value = '';
+    fileInput.value = ''; // Clear the selection
     return;
   }
 
   const reader = new FileReader();
   reader.onload = () => {
     const content = reader.result;
-    // Place file content into the editor
     codeEditor.value = content;
     updateLineNumbers();
     if (fileTab) fileTab.textContent = file.name;
@@ -114,59 +109,14 @@ function handleFileSelection(event) {
 }
 
 /**
- * Produce HTML for the highlight layer from the textarea content.
- * Highlights comments, data types and identifiers using spans.
- */
-function updateHighlight() {
-  if (!highlightEl) return;
-  const src = codeEditor.value || '';
-
-  // Data types to highlight (add more as needed)
-  const dataTypes = new Set(['int','float','double','char','string','bool','void','long','short']);
-
-  // Tokenize: comments (/* */ and //), words, whitespace/newlines, and other chars
-  const re = /(\/\*[\s\S]*?\*\/|\/\/.*?$|\b[A-Za-z_][A-Za-z0-9_]*\b|\n|\s+|[^\sA-Za-z0-9_])/gm;
-
-  const parts = src.matchAll(re);
-  let out = '';
-  for (const m of parts) {
-    const tok = m[0];
-    if (tok.startsWith('/*') || tok.startsWith('//')) {
-      out += `<span class="token-comment">${escapeHTML(tok).replace(/\n/g, '<br>')}</span>`;
-    } else if (/^\b[A-Za-z_][A-Za-z0-9_]*\b$/.test(tok)) {
-      const lower = tok.toLowerCase();
-      if (dataTypes.has(lower)) {
-        out += `<span class="token-dtype">${escapeHTML(tok)}</span>`;
-      } else {
-        out += `<span class="token-ident">${escapeHTML(tok)}</span>`;
-      }
-    } else if (tok === '\n') {
-      out += '<br>';
-    } else if (/^\s+$/.test(tok)) {
-      // preserve spaces and tabs
-      out += tok.replace(/ /g, '&nbsp;').replace(/\t/g, '&nbsp;&nbsp;&nbsp;&nbsp;');
-    } else {
-      out += escapeHTML(tok);
-    }
-  }
-
-  // Ensure the highlight element's HTML ends with an extra space so caret near EOL is visible
-  highlightEl.innerHTML = out || '';
-  // Keep highlight scrolled to same position
-  highlightEl.scrollTop = codeEditor.scrollTop;
-  highlightEl.scrollLeft = codeEditor.scrollLeft;
-}
-
-/**
  * Prompt the user to save the current editor content as a .sea file.
- * Uses the File System Access API when available; falls back to download otherwise.
  */
 async function handleSave() {
   const content = codeEditor.value;
   let suggested = (fileTab && fileTab.textContent) ? fileTab.textContent.trim() : 'file.sea';
   if (!suggested.toLowerCase().endsWith('.sea')) suggested += '.sea';
 
-  // If browser supports showSaveFilePicker (Chrome/Edge), use it to get a writable file handle
+  // Check if the browser supports the File System Access API
   if (window.showSaveFilePicker) {
     try {
       const opts = {
@@ -178,10 +128,13 @@ async function handleSave() {
           }
         ]
       };
-      const handle = await window.showSaveFilePicker(opts);
-      // Defensive: ensure filename ends with .sea when user provided a name without extension
+      // This line opens the save dialog
+      const handle = await window.showSaveFilePicker(opts); // Corrected function name
+      
       let fileNameToShow = handle.name || suggested;
-      if (!fileNameToShow.toLowerCase().endsWith('.sea')) fileNameToShow += '.sea';
+      if (!fileNameToShow.toLowerCase().endsWith('.sea')) {
+           fileNameToShow += '.sea';
+      }
 
       const writable = await handle.createWritable();
       await writable.write(content);
@@ -189,8 +142,8 @@ async function handleSave() {
 
       if (fileTab) fileTab.textContent = fileNameToShow;
       log(`Saved file: ${fileNameToShow}`);
+
     } catch (err) {
-      // Most common: user cancelled the save dialog. Surface a friendly message.
       if (err && err.name === 'AbortError') {
         log('Save cancelled.');
       } else {
@@ -198,14 +151,13 @@ async function handleSave() {
       }
     }
   } else {
-    // Fallback: create a download with suggested filename. This will prompt the save-as dialog in most browsers.
+    // Fallback for browsers that don't support showSaveFilePicker
     try {
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = suggested;
-      // Append to DOM to make click() work in Firefox
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -217,7 +169,9 @@ async function handleSave() {
   }
 }
 
-// Function to initialize and handle the theme
+/**
+ * Initializes dark mode based on localStorage and adds toggle listener.
+ */
 function initializeDarkMode() {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark') {
@@ -227,18 +181,14 @@ function initializeDarkMode() {
 
     themeToggle.addEventListener('change', () => {
         if (themeToggle.checked) {
-            // Switch to Dark Mode
             body.classList.add('dark-mode');
             localStorage.setItem('theme', 'dark');
         } else {
-            // Switch to Light Mode
             body.classList.remove('dark-mode');
             localStorage.setItem('theme', 'light');
         }
     });
 }
-
-document.addEventListener('DOMContentLoaded', initializeDarkMode);
 
 /**
  * Handles the click event for the 'Lexical' button.
@@ -247,23 +197,42 @@ document.addEventListener('DOMContentLoaded', initializeDarkMode);
 async function handleLexicalAnalysis() {
   const code = codeEditor.value;
 
-  // Clear previous results
+  // 1. Clear previous results from all panes
   clearResults();
   log("Starting lexical analysis...");
 
-  // Call the Python function exposed by Eel
-  // The '()' at the end is necessary
-  const result = await eel.run_lexical_analysis(code)();
+  try {
+    // 2. Call the Python function exposed by Eel
+    const result = await eel.run_lexical_analysis(code)();
 
-  if (result.success) {
-    log(result.log);
-    populateTokenTable(result.tokens);
-    if (result.tokens.length === 0) {
-      log("No tokens found. The code may be empty or only contain whitespace.");
+    // 3. Always log any messages from the Python side
+    if (result.log) {
+        log(result.log);
     }
-  } else {
-    log(result.log);
-    handleError(result.error);
+
+    // 4. Always populate the table with any tokens that were found
+    if (result.tokens && result.tokens.length > 0) {
+      populateTokenTable(result.tokens);
+    } else {
+      // Only log "no tokens" if the process was successful and found nothing.
+      if (result.success) {
+        log("No tokens found. The code may be empty or only contain whitespace.");
+      }
+    }
+
+    // 5. If the process was NOT successful, display the error
+    if (!result.success) {
+      if (result.error) {
+        handleError(result.error);
+      } else {
+        handleError("An unknown error occurred during lexical analysis.");
+      }
+    }
+
+  } catch (error) {
+    // This catches errors in the JavaScript-to-Python communication itself
+    console.error("Error during Eel call:", error);
+    handleError(`JavaScript Error: ${error.message}. Check the Python terminal for more details.`);
   }
 }
 
@@ -272,29 +241,25 @@ async function handleLexicalAnalysis() {
  * @param {Array<Object>} tokens - An array of token objects.
  */
 function populateTokenTable(tokens) {
-  tokenTableBody.innerHTML = ""; // Clear the table
+  tokenTableBody.innerHTML = ""; // Clear the table body
 
-  if (tokens.length === 0) {
-    const row = document.createElement("div");
-    row.className = "table-row";
-    row.innerHTML = `
-      <div class="table-cell" style="text-align: center; color: #888;">
-        No tokens generated
-      </div>
-    `;
+  if (!tokens || tokens.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td"); 
+    cell.colSpan = 2;
+    cell.textContent = "No tokens generated";
+    cell.style.textAlign = "center";
+    cell.style.color = "#888";
+    row.appendChild(cell);
     tokenTableBody.appendChild(row);
   } else {
     tokens.forEach((token) => {
-      const row = document.createElement("div");
-      row.className = "table-row";
+      const row = document.createElement("tr");
+
+      const lexemeCell = document.createElement("td");
+      lexemeCell.textContent = token.lexeme; // Changed from innerHTML
       
-      const lexemeCell = document.createElement("div");
-      lexemeCell.className = "table-cell";
-      // Use <pre> for whitespace-sensitive values like strings
-      lexemeCell.innerHTML = `<pre>${escapeHTML(token.lexeme)}</pre>`;
-      
-      const tokenCell = document.createElement("div");
-      tokenCell.className = "table-cell";
+      const tokenCell = document.createElement("td"); 
       tokenCell.textContent = token.token;
 
       row.appendChild(lexemeCell);
@@ -304,6 +269,9 @@ function populateTokenTable(tokens) {
   }
 }
 
+/**
+ * Clears all output areas.
+ */
 function clearResults() {
   tokenTableBody.innerHTML = "";
   logsContent.textContent = "";
@@ -316,8 +284,7 @@ function clearResults() {
  */
 function log(message) {
   logsContent.textContent += `[${new Date().toLocaleTimeString()}] ${message}\n`;
-  // Scroll to the bottom
-  logsContent.scrollTop = logsContent.scrollHeight;
+  logsContent.scrollTop = logsContent.scrollHeight; // Scroll to bottom
 }
 
 /**
@@ -327,8 +294,7 @@ function log(message) {
 function handleError(error) {
   errorsContent.textContent += `[${new Date().toLocaleTimeString()}] ${error}\n`;
   switchTab("errors");
-  // Scroll to the bottom
-  errorsContent.scrollTop = errorsContent.scrollHeight;
+  errorsContent.scrollTop = errorsContent.scrollHeight; // Scroll to bottom
 }
 
 /**
@@ -363,5 +329,9 @@ function escapeHTML(str) {
 }
 
 // --- Initial Setup ---
-updateLineNumbers();
-log("SeaStack UI Initialized. Ready for analysis.");
+// Run functions on page load
+document.addEventListener('DOMContentLoaded', () => {
+    initializeDarkMode();
+    updateLineNumbers();
+    log("SeaStack UI Initialized. Ready for analysis.");
+});

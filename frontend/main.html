@@ -1,104 +1,93 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>SeaStack Compiler</title>
-    <!-- This is the 'skeleton' stylesheet -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeaStack IDE</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/jpg" href="assets/LOGO.jpg">
 </head>
 <body>
 
-    <header class="header">
-        <div class="header-left">
-            <div class="logo">
-                <img src="assets/LOGO.png" class="logo-img">
-                SeaStack
-            </div>
-            
-            <!-- compiler phase buttons -->
-            <nav class="main-nav">
-                <button id="lexical-btn" class="nav-button active">Lexical</button>
-                <button id="syntax-btn" class="nav-button">Syntax</button>
-                <button id="semantic-btn" class="nav-button">Semantic</button>
-            </nav>
-        </div>
-
-        <div class="header-right">
-            <!-- File/Save buttons -->
-            <button id="file-btn" class="nav-button">File</button>
-            <!-- Hidden file input restricted to .sea files -->
-            <input id="file-input" type="file" accept=".sea" style="display:none" aria-hidden="true" />
-            <button id="save-btn" class="nav-button">Save</button>
-
-            <!-- Toggle Switch Skeleton -->
-            <div class="toggle-switch">
-                <input type="checkbox" id="theme-toggle" class="toggle-checkbox">
-                <label for="theme-toggle" class="toggle-label"></label>
-            </div>
-        </div>
-    </header>
-
-    <!-- 3-column content area -->
     <div class="container">
-        <!-- Column 1: Code Editor and Logs -->
-        <div class="main-content">
-            
-            <!-- File Tab Bar -->
-            <div class="file-tab-bar">
-
-                <div class="file-tab active">file.sea</div>
-                <div id="file-tab" class="file-tab active">file.sea</div>
-
+        <header class="header">
+            <div class="header-left">
+                <img src="assets/LOGO.jpg" alt="Logo" class="logo">
+                <span class="title">SeaStack</span>
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="#" class="active" data-tab="lexical">Lexical</a></li>
+                        <li><a href="#" data-tab="syntax">Syntax</a></li>
+                        <li><a href="#" data-tab="semantic">Semantic</a></li>
+                    </ul>
+                </nav>
             </div>
-
-            <!-- Editor Section -->
-            <div class="editor-container">
-                <div class="line-numbers">
-                    <span>1</span>
-                </div>
-                <textarea id="code-editor" spellcheck="false">~ Enter code here...</textarea>
-                <div class="editor-wrapper">
-                    <!-- Highlight layer (read-only) sits behind the textarea and shows colored tokens -->
-                    <pre id="highlight" class="highlight" aria-hidden="true"></pre>
-                    <textarea id="code-editor" spellcheck="false">~ Enter code here...</textarea>
-                </div>
+            <div class="header-right">
+                <input type="file" id="file-input" accept=".sea" style="display: none;">
+                <button id="file-btn" class="btn-header">File</button>
+                <button id="save-btn" class="btn-header">Save</button>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider round"></span>
+                </label>
             </div>
+        </header>
 
-            <!-- Output/Logs Section -->
-            <div class="output-container">
-                <div class="output-tabs">
-                    <button id="logs-tab-btn" class="tab-button active">Compiler Logs</button>
-                    <button id="errors-tab-btn" class="tab-button">Compiler Errors</button>
+        <main class="main-content">
+            <div class="panel panel-left">
+                <div class="panel-header">
+                    file.sea
                 </div>
-                <div id="output-content">
-                    <div id="logs-content" class="output-panel active">
-                        <!-- Log content will be added by app.js -->
+                <div class="code-editor-area">
+                    <div class="line-numbers">
+                        1
                     </div>
-                    <div id="errors-content" class="output-panel">
-                        <!-- Error content will be added by app.js -->
-                    </div>
+                    <textarea class="code-input" placeholder="Enter your code here..."></textarea>
                 </div>
             </div>
-        </div>
 
-        <!-- Column 2: Token Table -->
-        <aside class="sidebar">
-            <div class="token-table">
-                <div class="table-header">
-                    <div class="table-cell">Lexeme</div>
-                    <div class="table-cell">Token</div>
-                </div>
-                <div id="token-table-body" class="table-body">
-                    <!-- Token rows will be added by app.js -->
+            <div class="panel panel-right">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Lexeme</th>
+                                <th>Token</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td></td><td></td></tr>
+                            <tr><td></td><td></td></tr>
+                            <tr><td></td><td></td></tr>
+                            <tr><td></td><td></td></tr>
+                            <tr><td></td><td></td></tr>
+                            <tr><td></td><td></td></tr>
+                            <tr><td></td><td></td></tr>
+                            <tr><td></td><td></td></tr>
+                            <tr><td></td><td></td></tr>
+                            <tr><td></td><td></td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </aside>
+        </main>
+
+        <footer class="footer">
+            <nav class="footer-nav">
+                <ul>
+                    <li><a href="#" class="footer-tab active" data-tab="logs">Compiler Logs</a></li>
+                    <li><a href="#" class="footer-tab" data-tab="errors">Compiler Errors</a></li>
+                </ul>
+            </nav>
+            <div class="footer-content">
+                <div id="logs" class="tab-content active">
+                    </div>
+                <div id="errors" class="tab-content">
+                    </div>
+            </div>
+        </footer>
     </div>
 
-    <!-- 
-      These two scripts are critical.
-      1. eel.js is the "bridge" to Python.
-      2. app.js is the code that uses the bridge.
-    -->
     <script type="text/javascript" src="/eel.js"></script>
     <script type="text/javascript" src="app.js"></script>
 </body>

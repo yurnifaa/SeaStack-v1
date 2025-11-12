@@ -753,8 +753,8 @@ class Lexer:
         """Handles all symbols (DFAs pg 76-78)."""
         char = self.current_char
         line, col = self.line, self.col
-        self.advance()  # Consume the character
-
+        next_char = self.peek()  # <-- look ahead without consuming yet
+        
         # This is where all the DFAs.
 
         if char == "+":
