@@ -1,4 +1,4 @@
-// --- DOM Element References ---
+// --- Element References ---
 const lexicalBtn = document.querySelector('a[data-tab="lexical"]');
 const syntaxBtn = document.querySelector('a[data-tab="syntax"]');
 const semanticBtn = document.querySelector('a[data-tab="semantic"]');

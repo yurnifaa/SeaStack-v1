@@ -25,5 +25,5 @@
 
 ## General
 ```plaintext 
-1. allow the toggle button to switch the compiler from light to dark mode.
+1. To implement different colored texts for identifiers, data types, and comments to indicate its difference in the code block. (to be implemented AFTER the backend)
 ```
