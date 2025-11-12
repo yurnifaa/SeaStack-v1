@@ -393,8 +393,3 @@ body.dark-mode table tr:nth-child(even) {
 body.dark-mode table tr:hover {
   background-color: #4a5568;
 }
-
-/* Update header button */
-body.dark-mode .btn-header {
-  box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.4); /* Darker shadow for dark mode */
-}
