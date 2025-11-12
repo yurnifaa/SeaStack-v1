@@ -248,6 +248,8 @@ th, td {
     padding: 12px 15px; 
     text-align: center;
     border-bottom: 1px solid #eee; 
+    font-family: 'Courier New', Courier, monospace;
+    white-space: pre-wrap; 
 }
 
 th {
@@ -318,6 +320,14 @@ tr:hover {
     color: #e0e0e0;
     font-family: 'Consolas', 'Monaco', monospace;
     font-size: 0.9em;
+}
+
+#logs {
+    white-space: pre-wrap; 
+}
+
+.footer-content .tab-content {
+    white-space: pre-wrap;
 }
 
 .tab-content {

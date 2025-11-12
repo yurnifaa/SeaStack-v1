@@ -1,4 +1,6 @@
-// --- Element References ---
+'use strict';
+
+// --- DOM Element References ---
 const lexicalBtn = document.querySelector('a[data-tab="lexical"]');
 const syntaxBtn = document.querySelector('a[data-tab="syntax"]');
 const semanticBtn = document.querySelector('a[data-tab="semantic"]');
@@ -23,25 +25,33 @@ const logsContent = document.getElementById("logs");
 const errorsContent = document.getElementById("errors");
 
 // --- Event Listeners ---
+
+// Syncs the line numbers scroll with the code editor scroll
 codeEditor.addEventListener('scroll', () => {
-  lineNumbers.scrollTop = codeEditor.scrollTop;
+    lineNumbers.scrollTop = codeEditor.scrollTop;
 });
 
+// Update line numbers on input
 codeEditor.addEventListener("input", updateLineNumbers);
 
+// Run analysis on button click
 lexicalBtn.addEventListener("click", handleLexicalAnalysis);
 
+// Handle footer tab switching
 logsTabBtn.addEventListener("click", () => switchTab("logs"));
 errorsTabBtn.addEventListener("click", () => switchTab("errors"));
 
+// Handle file open button
 fileBtn.addEventListener("click", () => {
   if (fileInput) fileInput.click();
 });
 
+// Handle file selection
 if (fileInput) {
   fileInput.addEventListener("change", handleFileSelection);
 }
 
+// Handle file save button
 if (saveBtn) {
   saveBtn.addEventListener("click", () => {
     handleSave();
@@ -50,14 +60,21 @@ if (saveBtn) {
 
 // --- Functions ---
 
+/**
+ * Updates the line number gutter to match the text area.
+ */
 function updateLineNumbers() {
-  const lineCount = codeEditor.value.split("\n").length;
+  // We add an extra line number at the end to ensure scrolling feels natural
+  const lineCount = codeEditor.value.split("\n").length + 1;
   lineNumbers.innerHTML = ""; // Clear existing numbers
+  
+  const fragment = document.createDocumentFragment();
   for (let i = 1; i <= lineCount; i++) {
     const span = document.createElement("span");
     span.textContent = i;
-    lineNumbers.appendChild(span);
+    fragment.appendChild(span);
   }
+  lineNumbers.appendChild(fragment);
 }
 
 /**
@@ -93,7 +110,6 @@ function handleFileSelection(event) {
 
 /**
  * Prompt the user to save the current editor content as a .sea file.
- * Uses the File System Access API when available; falls back to download otherwise.
  */
 async function handleSave() {
   const content = codeEditor.value;
@@ -113,7 +129,7 @@ async function handleSave() {
         ]
       };
       // This line opens the save dialog
-      const handle = await window.showSaveFilePicker(opts);
+      const handle = await window.showSaveFilePicker(opts); // Corrected function name
       
       let fileNameToShow = handle.name || suggested;
       if (!fileNameToShow.toLowerCase().endsWith('.sea')) {
@@ -128,7 +144,6 @@ async function handleSave() {
       log(`Saved file: ${fileNameToShow}`);
 
     } catch (err) {
-      // This handles the user clicking "Cancel" in the save dialog
       if (err && err.name === 'AbortError') {
         log('Save cancelled.');
       } else {
@@ -154,7 +169,9 @@ async function handleSave() {
   }
 }
 
-// Function to initialize and handle the theme
+/**
+ * Initializes dark mode based on localStorage and adds toggle listener.
+ */
 function initializeDarkMode() {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark') {
@@ -173,34 +190,49 @@ function initializeDarkMode() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', initializeDarkMode);
-
 /**
  * Handles the click event for the 'Lexical' button.
+ * Gets code, calls Python, and displays the results.
  */
 async function handleLexicalAnalysis() {
   const code = codeEditor.value;
 
+  // 1. Clear previous results from all panes
   clearResults();
   log("Starting lexical analysis...");
 
   try {
-    // Call the Python function exposed by Eel
+    // 2. Call the Python function exposed by Eel
     const result = await eel.run_lexical_analysis(code)();
 
-    if (result.success) {
-      log(result.log);
+    // 3. Always log any messages from the Python side
+    if (result.log) {
+        log(result.log);
+    }
+
+    // 4. Always populate the table with any tokens that were found
+    if (result.tokens && result.tokens.length > 0) {
       populateTokenTable(result.tokens);
-      if (result.tokens.length === 0) {
+    } else {
+      // Only log "no tokens" if the process was successful and found nothing.
+      if (result.success) {
         log("No tokens found. The code may be empty or only contain whitespace.");
       }
-    } else {
-      log(result.log);
-      handleError(result.error);
     }
+
+    // 5. If the process was NOT successful, display the error
+    if (!result.success) {
+      if (result.error) {
+        handleError(result.error);
+      } else {
+        handleError("An unknown error occurred during lexical analysis.");
+      }
+    }
+
   } catch (error) {
+    // This catches errors in the JavaScript-to-Python communication itself
     console.error("Error during Eel call:", error);
-    handleError("An error occurred while communicating with the Python backend. Check the console.");
+    handleError(`JavaScript Error: ${error.message}. Check the Python terminal for more details.`);
   }
 }
 
@@ -225,7 +257,7 @@ function populateTokenTable(tokens) {
       const row = document.createElement("tr");
 
       const lexemeCell = document.createElement("td");
-      lexemeCell.innerHTML = `<pre>${escapeHTML(token.lexeme)}</pre>`;
+      lexemeCell.textContent = token.lexeme; // Changed from innerHTML
       
       const tokenCell = document.createElement("td"); 
       tokenCell.textContent = token.token;
@@ -237,6 +269,9 @@ function populateTokenTable(tokens) {
   }
 }
 
+/**
+ * Clears all output areas.
+ */
 function clearResults() {
   tokenTableBody.innerHTML = "";
   logsContent.textContent = "";
@@ -294,5 +329,9 @@ function escapeHTML(str) {
 }
 
 // --- Initial Setup ---
-updateLineNumbers();
-log("SeaStack UI Initialized. Ready for analysis.");
+// Run functions on page load
+document.addEventListener('DOMContentLoaded', () => {
+    initializeDarkMode();
+    updateLineNumbers();
+    log("SeaStack UI Initialized. Ready for analysis.");
+});

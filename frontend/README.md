@@ -3,6 +3,7 @@
 ```plaintext 
 1. Implemented the "skeleton" of the system for checking purposes
 2. To add img logo next to SeaStack header
+3. Added an Icon when launching the app
 ```
 
 ## style.css
