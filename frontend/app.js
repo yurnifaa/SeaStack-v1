@@ -23,6 +23,10 @@ const logsContent = document.getElementById("logs");
 const errorsContent = document.getElementById("errors");
 
 // --- Event Listeners ---
+codeEditor.addEventListener('scroll', () => {
+  lineNumbers.scrollTop = codeEditor.scrollTop;
+});
+
 codeEditor.addEventListener("input", updateLineNumbers);
 
 lexicalBtn.addEventListener("click", handleLexicalAnalysis);

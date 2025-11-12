@@ -2,7 +2,7 @@
 body, html {
     height: 100%;
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: Monaco, Consolas, "Lucida Console", monospace;
     background-color: #E9EDFF;
     overflow: hidden;
 }
@@ -81,12 +81,12 @@ body, html {
     border-radius: 5px;
     cursor: pointer;
     font-weight: bold;
-    transition: background-color 0.2s ease;
-    box-shadow: 0 8px 16px 0 rgba(0,0,0,0.6);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-header:hover {
     background-color: #2980b9;
+    box-shadow: 0 8px 16px 0 rgba(0,0,0,0.6);
 }
 
 /* Toggle Switch */
@@ -148,6 +148,7 @@ input:checked + .slider:before {
     padding: 20px;
     gap: 20px;
     box-sizing: border-box;
+    overflow: hidden; 
 }
 
 .panel {
@@ -228,7 +229,7 @@ table {
 }
 
 th, td {
-    padding: 12px 15px;
+    padding: 8px 15px; 
     text-align: center;
     border-bottom: 1px solid #eee; 
 }
@@ -309,4 +310,40 @@ tr:hover {
 
 .tab-content.active {
     display: block;
+}
+
+/* style.css */
+.code-editor-area {
+    display: flex;
+    flex-grow: 1;
+    background-color: #ffffff;
+    overflow-y: auto;
+}
+
+.line-numbers {
+    padding: 10px 8px;
+    background-color: #9CBAD2;
+    color: #000000;
+    font-family: monospace;
+    font-size: 14px;
+    text-align: right;
+    border-right: 1px solid #eee;
+    user-select: none;
+    line-height: 1.5;
+    overflow-y: hidden; 
+}
+
+.code-input {
+    flex-grow: 1;
+    border: none;
+    outline: none;
+    padding: 10px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: none; 
+    background-color: #fafafa; 
+    white-space: pre-wrap; 
+    word-wrap: break-word; 
+    overflow-y: hidden;
 }
