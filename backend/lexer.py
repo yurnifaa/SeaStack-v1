@@ -280,6 +280,10 @@ class Lexer:
         line, col = self.line, self.col
         self.advance()
 
+        self.errors.append(
+            Token("ERROR", char, line, col, "number parsing is not implemented")
+        )
+
         return
 
     def _make_identifier(self):
@@ -753,8 +757,8 @@ class Lexer:
         """Handles all symbols (DFAs pg 76-78)."""
         char = self.current_char
         line, col = self.line, self.col
-        next_char = self.peek()  # <-- look ahead without consuming yet
-        
+        self.advance()  # Consume the character
+
         # This is where all the DFAs.
 
         if char == "+":
