@@ -383,3 +383,9 @@ body.dark-mode table tr:nth-child(even) {
 body.dark-mode table tr:hover {
   background-color: #4a5568;
 }
+
+/* Compiler errors styling: make errors clearly visible in the footer */
+#errors {
+    color: #ff6b6b; /* bright red for error messages */
+    font-weight: 600;
+}
