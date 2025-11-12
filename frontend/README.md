@@ -7,7 +7,7 @@
 
 ## style.css
 ```plaintext 
-1. To implement the color from Figma to style.css. (Light mode)
+1. To implement the color from Figma to style.css. (Light & Dark mode)
 ```
 
 ## General
@@ -19,8 +19,7 @@
 
 ## style.css
 ```plaintext 
-1. To implement the color from Figma to style.css. (Dark mode)
-2. To add color for errors on Lexical Error sa Compiler Logs. RED preferrably.
+1. To add color for errors on Lexical Error sa Compiler Logs. RED preferrably.
 ```
 
 ## General
