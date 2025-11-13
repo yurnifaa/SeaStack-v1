@@ -437,7 +437,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'K':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace() or self.current_char == '!':
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(!(':
                             self.tokens.append(Token("BACK", "BACK", line, col))
                             return
             elif self.current_char == 'O':  # BOOL
