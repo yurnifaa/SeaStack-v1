@@ -502,7 +502,7 @@ function log(message) {
  * @param {string} error - The error message.
  */
 function handleError(error) {
-  errorsContent.textContent += `[${newDate().toLocaleTimeString()}] ${error}\n`;
+  errorsContent.textContent += `[${new Date().toLocaleTimeString()}] ${error}\n`;
   switchTab("errors");
   errorsContent.scrollTop = errorsContent.scrollHeight; // Scroll to bottom
 }
