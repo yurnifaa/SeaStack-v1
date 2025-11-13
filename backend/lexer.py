@@ -240,7 +240,9 @@ class Lexer:
                     return  # Do not add to lexeme table if error occurs
 
                 # Remove trailing zeroes in DIME, but keep at least one zero if it's the only digit
-                if decimal_part != "0":
+                if decimal_part.rstrip("0") == "":
+                    decimal_part ="0"
+                else:
                     decimal_part = decimal_part.rstrip("0")
 
                 result += decimal_part
@@ -942,7 +944,28 @@ class Lexer:
             return
 
         elif char == ".":
-            self.tokens.append(Token(".", ".", line, col))
+            next_char = self.peek()
+            if next_char is not None and self.current_char.isdigit():
+                invalid_lexeme = "."
+                self.advance()
+
+                while self.current_char is not None and self.current_char.isdigit():
+                        invalid_lexeme += self.current_char
+                        self.advance()
+                # This is handled in _make_number
+                self.errors.append(
+                    Token(
+                        "ERROR",
+                        char,
+                        line,
+                        col,
+                        "Invalid COIN/DIME literal: Cannot start with '.'"
+                    )
+                )
+                return
+            else:
+                self.tokens.append(Token(".", ".", line, col))
+                self.advance()
             return
 
         # If we get here, it's a symbol we haven't implemented yet
