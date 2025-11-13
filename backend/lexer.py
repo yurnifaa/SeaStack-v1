@@ -224,11 +224,28 @@ class Lexer:
                 while self.current_char is not None and self.current_char in self.isDigit:
                     decimal_part += self.current_char
                     self.advance()
-                # Remove trailing zeroes in DIME
-                decimal_part = decimal_part.rstrip("0") or "0"  # Ensure at least one zero remains if all are stripped
+
+                # Check if the decimal part exceeds the limit
+                if len(decimal_part) > 8:
+                    # Append error for exceeding limit
+                    self.errors.append(
+                        Token(
+                            "ERROR",
+                            result + decimal_part,
+                            line,
+                            col,
+                            "DIME decimal part exceeds 8 digits",
+                        )
+                    )
+                    return  # Do not add to lexeme table if error occurs
+
+                # Remove trailing zeroes in DIME, but keep at least one zero if it's the only digit
+                if decimal_part != "0":
+                    decimal_part = decimal_part.rstrip("0")
+
                 result += decimal_part
 
-                # Record the full DIME token if no error
+                # Record the full DIME token if within limit
                 self.tokens.append(Token("DIME literal", result, line, col))
             else:
                 self.errors.append(
