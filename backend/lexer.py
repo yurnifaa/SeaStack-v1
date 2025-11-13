@@ -684,7 +684,7 @@ class Lexer:
 
         # Consume the closing "
         self.advance()
-        self.tokens.append(Token("stringlit", f'"{result}"', line, col))
+        self.tokens.append(Token("SCROLL-lit", f'"{result}"', line, col))
         return
 
     def _make_parch_literal(self):
@@ -724,7 +724,7 @@ class Lexer:
 
         # Consume the closing '
         self.advance()
-        self.tokens.append(Token("PARCH", f"'{char}'", line, col))
+        self.tokens.append(Token("PARCH-lit", f"'{char}'", line, col))
         return
 
     def _make_symbol(self):
