@@ -218,7 +218,6 @@ class Lexer:
             result += "."
             self.advance()
 
-            #TODO: fix decimal not reading ".1" as an error
             # Require at least one digit after dot
             if self.current_char is not None and self.current_char in self.isDigit:
                 decimal_part = ""
@@ -624,7 +623,6 @@ class Lexer:
             result += self.current_char
             self.advance()
 
-        #TODO: specify the error message
         self.errors.append(
             Token(
                 "ERROR",
@@ -635,6 +633,7 @@ class Lexer:
             )
         )
 
+    # SCROLL LITERALS 
     def _make_string_literal(self):
         """Handles SCROLL literals (DFA pg 84)."""
         line, col = self.line, self.col
@@ -671,7 +670,7 @@ class Lexer:
         if self.current_char is None:
             # Unterminated string
             self.errors.append(
-                Token("ERROR", f'"{result}', line, col, "unterminated string literal")
+                Token("ERROR", f'"{result}', line, col, "unterminated SCROLL literal")
             )
             return
 
@@ -687,7 +686,7 @@ class Lexer:
 
         if self.current_char is None:
             self.errors.append(
-                Token("ERROR", "'", line, col, "unterminated character literal")
+                Token("ERROR", "'", line, col, "unterminated PARCH literal")
             )
             return
 
@@ -701,7 +700,7 @@ class Lexer:
                     f"'{char}{self.current_char}",
                     line,
                     col,
-                    "unclosed character literal",
+                    "unclosed PARCH literal",
                 )
             )
             # Keep advancing until we find a ' or whitespace
@@ -729,6 +728,10 @@ class Lexer:
         # This is where all the DFAs.
 
         if char == "+":
+            self.advance()
+            if self.current_char is None or self.current_char.isspace() or self.current_char in 'abcdefghijklmnop':
+                self.tokens.append(Token("+", "+", line, col))
+                return
             if self.current_char == "#":  # Unary +#
                 self.advance()
                 self.tokens.append(Token("+#", "+#", line, col))
