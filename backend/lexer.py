@@ -90,7 +90,7 @@ class Lexer:
                         self.advance()  # consume '~'
                         comment_text += ")~"
                         self.tokens.append(
-                            Token("multi_line_comment", comment_text, line, col)
+                            Token("multi-comment", comment_text, line, col)
                         )
                         return True
                     else:
@@ -112,7 +112,7 @@ class Lexer:
             while self.current_char is not None and self.current_char != "\n":
                 comment_text += self.current_char
                 self.advance()
-            self.tokens.append(Token("single_line_comment", comment_text, line, col))
+            self.tokens.append(Token("single-comment", comment_text, line, col))
             return True
 
     def _make_number(self):
@@ -246,14 +246,14 @@ class Lexer:
                 result += decimal_part
 
                 # Record the full DIME token if within limit
-                self.tokens.append(Token("DIME literal", result, line, col))
+                self.tokens.append(Token("DIME-lit", result, line, col))
             else:
                 self.errors.append(
                     Token("ERROR", result, line, col, "DIME requires at least 1 digit after dot")
                 )
         else:
             # No dot → emit COIN token
-            self.tokens.append(Token("COIN literal", result, line, col))
+            self.tokens.append(Token("COIN-lit", result, line, col))
 
         # For now, just consume the first char and return an error
         # to prevent an infinite loop.
