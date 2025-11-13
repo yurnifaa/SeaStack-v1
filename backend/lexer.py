@@ -218,6 +218,7 @@ class Lexer:
             result += "."
             self.advance()
 
+            #TODO: fix decimal not reading ".1" as an error
             # Require at least one digit after dot
             if self.current_char is not None and self.current_char in self.isDigit:
                 decimal_part = ""
@@ -275,7 +276,6 @@ class Lexer:
         self.advance()
 
         # Identifier loop
-        # TODO: [BUG FIXED].
         while self.current_char is not None and (
             self.current_char.islower()
             or self.current_char.isdigit()
@@ -367,69 +367,6 @@ class Lexer:
                         self.tokens.append(Token("AYE", "AYE", line, col))
                         return
 
-                # BACK
-                if self.current_char == 'A':
-                    self.advance()
-                    if self.current_char == 'C':
-                        self.advance()
-                        if self.current_char == 'K':
-                            self.advance()
-                            # Delimiter: whitespace, (, !
-                            if self.current_char is None or self.current_char.isspace() or self.current_char in "(!":
-                                self.tokens.append(Token("BACK", "BACK", line, col))
-                                return
-
-                # BOOL
-                if self.current_char == 'O':
-                    self.advance()
-                    if self.current_char == 'O':
-                        self.advance()
-                        if self.current_char == 'L':
-                            self.advance()
-                            # Delimiter: whitespace
-                            if self.current_char is None or self.current_char.isspace():
-                                self.tokens.append(Token("BOOL", "BOOL", line, col))
-                                return
-
-                # CHART
-                if self.current_char == 'H':
-                    self.advance()
-                    if self.current_char == 'A':
-                        self.advance()
-                        if self.current_char == 'R':
-                            self.advance()
-                            if self.current_char == 'T':
-                                self.advance()
-                                # Delimiter: whitespace, (
-                                if self.current_char is None or self.current_char.isspace() or self.current_char == '(':
-                                    self.tokens.append(Token("CHART", "CHART", line, col))
-                                    return
-
-                # COIN
-                if self.current_char == 'I':
-                    self.advance()
-                    if self.current_char == 'N':
-                        self.advance()
-                        # Delimiter: whitespace
-                        if self.current_char is None or self.current_char.isspace():
-                            self.tokens.append(Token("COIN", "COIN", line, col))
-                            return
-
-                # COURSE
-                if self.current_char == 'U':
-                    self.advance()
-                    if self.current_char == 'R':
-                        self.advance()
-                        if self.current_char == 'S':
-                            self.advance()
-                            if self.current_char == 'E':
-                                self.advance()
-                                # Delimiter: whitespace, :
-                                if self.current_char is None or self.current_char.isspace() or self.current_char == ':':
-                                    self.tokens.append(Token("COURSE", "COURSE", line, col))
-                                    return
-
-
         # --- Branch B WORDS ---
         elif self.current_char == 'B':
             self.advance()
@@ -439,7 +376,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'K':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(!(':
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(!':
                             self.tokens.append(Token("BACK", "BACK", line, col))
                             return
             elif self.current_char == 'O':  # BOOL
@@ -463,7 +400,7 @@ class Lexer:
                         self.advance()
                         if self.current_char == 'T':
                             self.advance()
-                            if self.current_char is None or self.current_char.isspace():
+                            if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                 self.tokens.append(Token("CHART", "CHART", line, col))
                                 return
             elif self.current_char == 'O':  # COIN or COURSE
@@ -505,6 +442,9 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'P':
                         self.advance()
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '[':
+                            self.tokens.append(Token("DROP", "DROP", line, col))
+                            return
                         # Check for DROPLOOK first
                         if self.current_char == 'L':  # DROPLOOK
                             self.advance()
@@ -514,13 +454,13 @@ class Lexer:
                                     self.advance()
                                     if self.current_char == 'K':
                                         self.advance()
-                                        if self.current_char is None or self.current_char.isspace():
+                                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                             self.tokens.append(Token("DROPLOOK", "DROPLOOK", line, col))
                                             return
                         # If not DROPLOOK, it's just DROP
-                        elif self.current_char is None or self.current_char.isspace():
-                            self.tokens.append(Token("DROP", "DROP", line, col))
-                            return
+                        #elif self.current_char is None or self.current_char.isspace():
+                        #    self.tokens.append(Token("DROP", "DROP", line, col))
+                        #    return
 
 
         # --- Branch E WORDS ---
@@ -532,7 +472,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'O':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace():
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                             self.tokens.append(Token("ECHO", "ECHO", line, col))
                             return
 
@@ -545,21 +485,9 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'L':
                         self.advance()
-                        if self.current_char == '-':
-                            self.advance()
-                            if self.current_char == 'H':
-                                self.advance()
-                                if self.current_char == 'E':
-                                    self.advance()
-                                    if self.current_char == 'A':
-                                        self.advance()
-                                        if self.current_char == 'V':
-                                            self.advance()
-                                            if self.current_char == 'E':
-                                                self.advance()
-                                                if self.current_char is None or self.current_char.isspace():
-                                                    self.tokens.append(Token("HAUL-HEAVE", "HAUL-HEAVE", line, col))
-                                                    return
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '[':
+                            self.tokens.append(Token("HAUL", "HAUL", line, col))
+                            return
             elif self.current_char == 'E':  # HEAVE
                 self.advance()
                 if self.current_char == 'A':
@@ -568,7 +496,7 @@ class Lexer:
                         self.advance()
                         if self.current_char == 'E':
                             self.advance()
-                            if self.current_char is None or self.current_char.isspace():
+                            if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                 self.tokens.append(Token("HEAVE", "HEAVE", line, col))
                                 return
             elif self.current_char == 'O':  # HOIST
@@ -579,7 +507,7 @@ class Lexer:
                         self.advance()
                         if self.current_char == 'T':
                             self.advance()
-                            if self.current_char is None or self.current_char.isspace():
+                            if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                 self.tokens.append(Token("HOIST", "HOIST", line, col))
                                 return
 
@@ -592,7 +520,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'D':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace():
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '!':
                             self.tokens.append(Token("LAND", "LAND", line, col))
                             return
             elif self.current_char == 'O':  # LOCKE or LOOK
@@ -610,7 +538,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'K':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace():
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                             self.tokens.append(Token("LOOK", "LOOK", line, col))
                         return
 
@@ -663,7 +591,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'L':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace():
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '!':
                             self.tokens.append(Token("SAIL", "SAIL", line, col))
                             return
             elif self.current_char == 'C':  # SCROLL
@@ -696,6 +624,7 @@ class Lexer:
             result += self.current_char
             self.advance()
 
+        #TODO: specify the error message
         self.errors.append(
             Token(
                 "ERROR",
@@ -877,7 +806,6 @@ class Lexer:
             self.tokens.append(Token(":", ":", line, col))
             return
 
-        # TODO: Add logic for all other symbols
         # *, *=, /, /=, %, %=, ^, ^=, &, &&, |, ||, <, <=, >, >=, .
         elif char == "*":
             if self.current_char == "=":  # *=
