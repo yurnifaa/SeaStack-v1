@@ -438,6 +438,8 @@ async function handleLexicalAnalysis() {
       } else {
         handleError("An unknown error occurred during lexical analysis.");
       }
+    } else {
+      logSuccess("No errors found");
     }
 
   } catch (error) {
@@ -495,6 +497,25 @@ function clearResults() {
 function log(message) {
   logsContent.textContent += `[${new Date().toLocaleTimeString()}] ${message}\n`;
   logsContent.scrollTop = logsContent.scrollHeight; // Scroll to bottom
+}
+
+/**
+ * Adds a success message to the compiler errors tab with green color.
+ * @param {string} message - The success message.
+ */
+function logSuccess(message) {
+  const timestampSpan = document.createElement('span');
+  timestampSpan.textContent = `[${new Date().toLocaleTimeString()}] `;
+  
+  const messageSpan = document.createElement('span');
+  messageSpan.textContent = message + '\n';
+  messageSpan.style.color = '#28a745'; // Green color
+  messageSpan.style.fontWeight = 'bold';
+  
+  errorsContent.appendChild(timestampSpan);
+  errorsContent.appendChild(messageSpan);
+  switchTab("errors");
+  errorsContent.scrollTop = errorsContent.scrollHeight; // Scroll to bottom
 }
 
 /**
