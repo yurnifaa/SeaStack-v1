@@ -192,24 +192,26 @@ class Lexer:
                                                                     if self.current_char is not None and self.current_char in self.isDigit:
                                                                         result += self.current_char
                                                                         self.advance()
-                                                                        # Digit 17 → Error
+                                                                        
+                                                                        # Digit 17 → Error but still record full lexeme
                                                                         if self.current_char is not None and self.current_char in self.isDigit:
+                                                                            while self.current_char is not None and self.current_char in self.isDigit:
+                                                                                result += self.current_char
+                                                                                self.advance()
+                                                                            # Append error for exceeding limit
                                                                             self.errors.append(
                                                                                 Token(
                                                                                     "ERROR",
-                                                                                    result + self.current_char,
+                                                                                    result,
                                                                                     line,
                                                                                     col,
-                                                                                    "COIN integer part max 16 digits",
+                                                                                    "COIN integer part exceeds 16 digits",
                                                                                 )
                                                                             )
-                                                                            self.advance()
-                                                                            return
-        else:
-            self.errors.append(
-                Token("ERROR", result, line, col, "expected digit for COIN/DIME")
-            )
-            return
+                                                                            return  # Do not add to lexeme table if error occurs
+
+        # Ignore leading zeroes in COIN
+        result = result.lstrip("0") or "0"  # Ensure at least one zero remains if all are stripped
 
         # --- Decimal part (DIME) ---
         if self.current_char == ".":
@@ -218,51 +220,15 @@ class Lexer:
 
             # Require at least one digit after dot
             if self.current_char is not None and self.current_char in self.isDigit:
-                result += self.current_char
-                self.advance()
-
-                # Digit 2
-                if self.current_char is not None and self.current_char in self.isDigit:
-                    result += self.current_char
+                decimal_part = ""
+                while self.current_char is not None and self.current_char in self.isDigit:
+                    decimal_part += self.current_char
                     self.advance()
-                    # Digit 3
-                    if self.current_char is not None and self.current_char in self.isDigit:
-                        result += self.current_char
-                        self.advance()
-                        # Digit 4
-                        if self.current_char is not None and self.current_char in self.isDigit:
-                            result += self.current_char
-                            self.advance()
-                            # Digit 5
-                            if self.current_char is not None and self.current_char in self.isDigit:
-                                result += self.current_char
-                                self.advance()
-                                # Digit 6
-                                if self.current_char is not None and self.current_char in self.isDigit:
-                                    result += self.current_char
-                                    self.advance()
-                                    # Digit 7
-                                    if self.current_char is not None and self.current_char in self.isDigit:
-                                        result += self.current_char
-                                        self.advance()
-                                        # Digit 8
-                                        if self.current_char is not None and self.current_char in self.isDigit:
-                                            result += self.current_char
-                                            self.advance()
-                                            # Digit 9 → Error
-                                            if self.current_char is not None and self.current_char in self.isDigit:
-                                                self.errors.append(
-                                                    Token(
-                                                        "ERROR",
-                                                        result + self.current_char,
-                                                        line,
-                                                        col,
-                                                        "DIME decimal part max 8 digits",
-                                                    )
-                                                )
-                                                self.advance()
-                                                return
-                # Emit DIME token
+                # Remove trailing zeroes in DIME
+                decimal_part = decimal_part.rstrip("0") or "0"  # Ensure at least one zero remains if all are stripped
+                result += decimal_part
+
+                # Record the full DIME token if no error
                 self.tokens.append(Token("DIME literal", result, line, col))
             else:
                 self.errors.append(
