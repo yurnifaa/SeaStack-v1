@@ -1,4 +1,20 @@
-'use strict';
+'use-strict';
+
+// --- Global State ---
+/**
+ * @typedef {Object} FileData
+ * @property {string} path - The file name/path (e.g., "file.sea").
+ * @property {string} content - The text content of the file.
+ */
+
+/** @type {Array<FileData>} */
+let openFiles = [
+  { path: 'file.sea', content: '' }
+];
+/** @type {string} */
+let activeFilePath = 'file.sea';
+let newFileCounter = 1;
+
 
 // --- DOM Element References ---
 const lexicalBtn = document.querySelector('a[data-tab="lexical"]');
@@ -16,7 +32,9 @@ const body = document.body;
 const fileBtn = document.getElementById("file-btn");
 const saveBtn = document.getElementById("save-btn");
 const fileInput = document.getElementById("file-input");
-const fileTab = document.querySelector(".panel-left .panel-header");
+
+// This is the new container for our file tabs
+const fileTabsContainer = document.getElementById("file-tabs-container"); 
 
 const logsTabBtn = document.querySelector('.footer-nav a[data-tab="logs"]');
 const errorsTabBtn = document.querySelector('.footer-nav a[data-tab="errors"]');
@@ -24,48 +42,231 @@ const errorsTabBtn = document.querySelector('.footer-nav a[data-tab="errors"]');
 const logsContent = document.getElementById("logs");
 const errorsContent = document.getElementById("errors");
 
-// --- Event Listeners ---
 
-// Syncs the line numbers scroll with the code editor scroll
+// --- Event Listeners ---
 codeEditor.addEventListener('scroll', () => {
-    lineNumbers.scrollTop = codeEditor.scrollTop;
+  lineNumbers.scrollTop = codeEditor.scrollTop;
 });
 
-// Update line numbers on input
-codeEditor.addEventListener("input", updateLineNumbers);
+codeEditor.addEventListener("input", () => {
+    updateLineNumbers();
+    // Update the content of the active file in our state
+    const file = openFiles.find(f => f.path === activeFilePath);
+    if (file) {
+        file.content = codeEditor.value;
+    }
+});
 
-// Run analysis on button click
 lexicalBtn.addEventListener("click", handleLexicalAnalysis);
 
-// Handle footer tab switching
 logsTabBtn.addEventListener("click", () => switchTab("logs"));
 errorsTabBtn.addEventListener("click", () => switchTab("errors"));
 
-// Handle file open button
 fileBtn.addEventListener("click", () => {
   if (fileInput) fileInput.click();
 });
 
-// Handle file selection
-if (fileInput) {
-  fileInput.addEventListener("change", handleFileSelection);
-}
+fileInput.addEventListener("change", handleFileSelection);
 
-// Handle file save button
-if (saveBtn) {
-  saveBtn.addEventListener("click", () => {
-    handleSave();
-  });
-}
+saveBtn.addEventListener("click", handleSave);
 
 // --- Functions ---
+
+/**
+ * Updates the file tabs in the UI based on the openFiles array.
+ */
+function renderTabs() {
+    fileTabsContainer.innerHTML = ''; // Clear existing tabs
+
+    openFiles.forEach(file => {
+        const tab = document.createElement('div');
+        tab.className = 'tab';
+        if (file.path === activeFilePath) {
+            tab.classList.add('active');
+        }
+        tab.dataset.filepath = file.path;
+
+        const fileNameSpan = document.createElement('span');
+        fileNameSpan.textContent = file.path;
+
+        const closeBtn = document.createElement('button');
+        closeBtn.textContent = '×';
+        closeBtn.className = 'close-tab';
+        
+        // Click on tab name to switch
+        fileNameSpan.addEventListener('click', () => {
+            switchToFile(file.path);
+        });
+
+        // *** NEW: Double-click to rename ***
+        fileNameSpan.addEventListener('dblclick', () => {
+            handleRename(tab, fileNameSpan);
+        });
+
+        // Click on 'x' to close
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent switchToFile from firing
+            closeFile(file.path);
+        });
+
+        tab.appendChild(fileNameSpan);
+        tab.appendChild(closeBtn);
+        fileTabsContainer.appendChild(tab);
+    });
+
+    // If no files are open, create a new one
+    if (openFiles.length === 0) {
+        activeFilePath = `new_file_${newFileCounter++}.sea`;
+        openFiles.push({ path: activeFilePath, content: '' });
+        renderTabs(); // Re-render
+    }
+    
+    // Ensure the active tab is visible
+    const activeTabEl = document.querySelector(`.tab[data-filepath="${activeFilePath}"]`);
+    if (activeTabEl) {
+        activeTabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    }
+}
+
+/**
+ * NEW: Handles the logic for renaming a tab.
+ * @param {HTMLElement} tab - The tab element.
+ * @param {HTMLElement} fileNameSpan - The span element containing the name.
+ */
+function handleRename(tab, fileNameSpan) {
+    // Hide the span and create an input
+    fileNameSpan.classList.add('hidden');
+    const oldPath = fileNameSpan.textContent;
+    
+    const renameInput = document.createElement('input');
+    renameInput.type = 'text';
+    renameInput.className = 'rename-input';
+    renameInput.value = oldPath;
+    
+    // Insert the input before the close button
+    tab.insertBefore(renameInput, fileNameSpan.nextSibling);
+    renameInput.focus();
+    renameInput.select();
+
+    // Create a function to commit the change
+    const commitChange = () => {
+        const newPathRaw = renameInput.value.trim();
+        
+        // --- Validation ---
+        // 1. Check for empty string
+        if (newPathRaw === "") {
+            revert();
+            return;
+        }
+
+        // 2. Ensure it ends with .sea
+        const newPath = newPathRaw.toLowerCase().endsWith('.sea') ? newPathRaw : `${newPathRaw}.sea`;
+        
+        // 3. Check if it's the same as the old path
+        if (newPath === oldPath) {
+            revert();
+            return;
+        }
+
+        // 4. Check if a file with that name already exists
+        const alreadyExists = openFiles.some(f => f.path === newPath);
+        if (alreadyExists) {
+            handleError(`A file named ${newPath} is already open.`);
+            renameInput.focus(); // Let the user try again
+            return;
+        }
+
+        // --- All checks passed, apply the change ---
+        
+        // Update the file in the global state
+        const file = openFiles.find(f => f.path === oldPath);
+        if (file) {
+            file.path = newPath;
+        }
+
+        // Update the active file path if it was the one renamed
+        if (activeFilePath === oldPath) {
+            activeFilePath = newPath;
+        }
+
+        // Update the UI
+        fileNameSpan.textContent = newPath;
+        tab.dataset.filepath = newPath;
+        revert();
+        log(`Renamed ${oldPath} to ${newPath}`);
+    };
+
+    // Create a function to revert (cancel)
+    const revert = () => {
+        if (document.body.contains(renameInput)) {
+            tab.removeChild(renameInput);
+        }
+        fileNameSpan.classList.remove('hidden');
+    };
+
+    // Add event listeners to the input
+    renameInput.addEventListener('blur', commitChange);
+    renameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault(); // Stop form submission or line breaks
+            commitChange();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            revert();
+        }
+    });
+}
+
+
+/**
+ * Switches the editor view to the specified file.
+ * @param {string} filePath - The path of the file to switch to.
+ */
+function switchToFile(filePath) {
+    const file = openFiles.find(f => f.path === filePath);
+    if (file) {
+        activeFilePath = filePath;
+        codeEditor.value = file.content;
+        updateLineNumbers();
+        clearResults();
+        renderTabs(); // Update active tab highlighting
+        log(`Switched to ${filePath}`);
+    }
+}
+
+/**
+ * Closes a file tab.
+ * @param {string} filePath - The path of the file to close.
+ */
+function closeFile(filePath) {
+    const fileIndex = openFiles.findIndex(f => f.path === filePath);
+    if (fileIndex === -1) return;
+
+    // Remove the file
+    openFiles.splice(fileIndex, 1);
+
+    // If we closed the active file, switch to another one
+    if (activeFilePath === filePath) {
+        if (openFiles.length > 0) {
+            // Switch to the previous tab, or the first one if it was the first
+            const newIndex = Math.max(0, fileIndex - 1);
+            switchToFile(openFiles[newIndex].path);
+        } else {
+            // No files left, create a new blank one
+            activeFilePath = `new_file_${newFileCounter++}.sea`;
+            openFiles.push({ path: activeFilePath, content: '' });
+            switchToFile(activeFilePath);
+        }
+    } else {
+      // Just re-render to remove the closed tab
+      renderTabs();
+    }
+}
 
 /**
  * Updates the line number gutter to match the text area.
  */
 function updateLineNumbers() {
-  // Calculate number of lines in the editor. Don't add an extra phantom line;
-  // show at least one line so an empty editor displays "1" only.
   const lineCount = Math.max(1, codeEditor.value.split("\n").length);
   lineNumbers.innerHTML = ""; // Clear existing numbers
   
@@ -79,8 +280,7 @@ function updateLineNumbers() {
 }
 
 /**
- * Handle file input selection. Only allows .sea files.
- * Loads the file content into the editor and updates UI.
+ * Handle file input selection.
  */
 function handleFileSelection(event) {
   const files = event.target.files;
@@ -93,13 +293,20 @@ function handleFileSelection(event) {
     return;
   }
 
+  // Check if file is already open
+  const existingFile = openFiles.find(f => f.path === file.name);
+  if (existingFile) {
+      switchToFile(file.name);
+      fileInput.value = '';
+      return;
+  }
+
   const reader = new FileReader();
   reader.onload = () => {
     const content = reader.result;
-    codeEditor.value = content;
-    updateLineNumbers();
-    if (fileTab) fileTab.textContent = file.name;
-    clearResults();
+    const newFile = { path: file.name, content: content };
+    openFiles.push(newFile);
+    switchToFile(newFile.path); // This will also call renderTabs and updateLineNumbers
     log(`Loaded file: ${file.name}`);
   };
   reader.onerror = () => {
@@ -107,17 +314,23 @@ function handleFileSelection(event) {
   };
 
   reader.readAsText(file);
+  fileInput.value = ''; // Clear selection to allow re-opening same file
 }
 
 /**
- * Prompt the user to save the current editor content as a .sea file.
+ * Prompt the user to save the *active* file.
  */
 async function handleSave() {
-  const content = codeEditor.value;
-  let suggested = (fileTab && fileTab.textContent) ? fileTab.textContent.trim() : 'file.sea';
+  const fileToSave = openFiles.find(f => f.path === activeFilePath);
+  if (!fileToSave) {
+      handleError("No active file to save.");
+      return;
+  }
+  
+  const content = fileToSave.content; // Get content from our state
+  let suggested = fileToSave.path;
   if (!suggested.toLowerCase().endsWith('.sea')) suggested += '.sea';
 
-  // Check if the browser supports the File System Access API
   if (window.showSaveFilePicker) {
     try {
       const opts = {
@@ -129,20 +342,23 @@ async function handleSave() {
           }
         ]
       };
-      // This line opens the save dialog
-      const handle = await window.showSaveFilePicker(opts); // Corrected function name
+      const handle = await window.showSaveFilePicker(opts);
       
-      let fileNameToShow = handle.name || suggested;
-      if (!fileNameToShow.toLowerCase().endsWith('.sea')) {
-           fileNameToShow += '.sea';
+      let newName = handle.name;
+      if (!newName.toLowerCase().endsWith('.sea')) {
+           newName += '.sea';
       }
 
       const writable = await handle.createWritable();
       await writable.write(content);
       await writable.close();
+      
+      // Update the file's path in our state and re-render tabs
+      fileToSave.path = newName;
+      activeFilePath = newName;
+      renderTabs();
 
-      if (fileTab) fileTab.textContent = fileNameToShow;
-      log(`Saved file: ${fileNameToShow}`);
+      log(`Saved file: ${newName}`);
 
     } catch (err) {
       if (err && err.name === 'AbortError') {
@@ -193,35 +409,29 @@ function initializeDarkMode() {
 
 /**
  * Handles the click event for the 'Lexical' button.
- * Gets code, calls Python, and displays the results.
+ * Gets code from the *active tab*, calls Python, and displays the results.
  */
 async function handleLexicalAnalysis() {
-  const code = codeEditor.value;
+  const code = codeEditor.value; // This is already the content of the active file
 
-  // 1. Clear previous results from all panes
   clearResults();
-  log("Starting lexical analysis...");
+  log(`Starting lexical analysis for ${activeFilePath}...`);
 
   try {
-    // 2. Call the Python function exposed by Eel
     const result = await eel.run_lexical_analysis(code)();
 
-    // 3. Always log any messages from the Python side
     if (result.log) {
         log(result.log);
     }
 
-    // 4. Always populate the table with any tokens that were found
     if (result.tokens && result.tokens.length > 0) {
       populateTokenTable(result.tokens);
     } else {
-      // Only log "no tokens" if the process was successful and found nothing.
       if (result.success) {
         log("No tokens found. The code may be empty or only contain whitespace.");
       }
     }
 
-    // 5. If the process was NOT successful, display the error
     if (!result.success) {
       if (result.error) {
         handleError(result.error);
@@ -231,7 +441,6 @@ async function handleLexicalAnalysis() {
     }
 
   } catch (error) {
-    // This catches errors in the JavaScript-to-Python communication itself
     console.error("Error during Eel call:", error);
     handleError(`JavaScript Error: ${error.message}. Check the Python terminal for more details.`);
   }
@@ -258,7 +467,7 @@ function populateTokenTable(tokens) {
       const row = document.createElement("tr");
 
       const lexemeCell = document.createElement("td");
-      lexemeCell.textContent = token.lexeme; // Changed from innerHTML
+      lexemeCell.textContent = token.lexeme;
       
       const tokenCell = document.createElement("td"); 
       tokenCell.textContent = token.token;
@@ -293,7 +502,7 @@ function log(message) {
  * @param {string} error - The error message.
  */
 function handleError(error) {
-  errorsContent.textContent += `[${new Date().toLocaleTimeString()}] ${error}\n`;
+  errorsContent.textContent += `[${newDate().toLocaleTimeString()}] ${error}\n`;
   switchTab("errors");
   errorsContent.scrollTop = errorsContent.scrollHeight; // Scroll to bottom
 }
@@ -333,6 +542,6 @@ function escapeHTML(str) {
 // Run functions on page load
 document.addEventListener('DOMContentLoaded', () => {
     initializeDarkMode();
-    updateLineNumbers();
+    switchToFile(activeFilePath); // Load the initial file into the editor
     log("SeaStack UI Initialized. Ready for analysis.");
 });
