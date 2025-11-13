@@ -240,7 +240,11 @@ class Lexer:
                     return  # Do not add to lexeme table if error occurs
 
                 # Remove trailing zeroes in DIME, but keep at least one zero if it's the only digit
-                if decimal_part != "0":
+                if decimal_part.rstrip("0") == "":
+                    # Keep at least one zero if all are zeroes
+                    decimal_part = "0"
+                else:
+                    # Otherwise, strip trailing zeroes
                     decimal_part = decimal_part.rstrip("0")
 
                 result += decimal_part
@@ -876,9 +880,33 @@ class Lexer:
             self.tokens.append(Token(">", ">", line, col))
             return
 
+        #Checks for invalid COIN/DIME literals starting with '.' e.g .13939001
         elif char == ".":
-            self.tokens.append(Token(".", ".", line, col))
-            return
+            next_char = self.peek()
+            if next_char is not None and next_char.isdigit():
+                # Consume the whole invalid number (e.g., .1203991)
+                invalid_lexeme = "."
+                self.advance()  # consume '.'
+
+                while self.current_char is not None and self.current_char.isdigit():
+                    invalid_lexeme += self.current_char
+                    self.advance()
+
+                self.errors.append(
+                    Token(
+                        "ERROR",
+                        invalid_lexeme,
+                        line,
+                        col,
+                        "Invalid COIN/DIME literal: cannot start with '.'"
+                    )
+                )
+                return
+            else:
+                # A lone '.' is valid as a symbol
+                self.tokens.append(Token(".", ".", line, col))
+                self.advance()
+                return
 
         # If we get here, it's a symbol we haven't implemented yet
         self.errors.append(
