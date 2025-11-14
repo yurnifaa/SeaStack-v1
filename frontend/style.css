@@ -169,13 +169,112 @@ input:checked + .slider:before {
     background-color: #ffffff; 
 }
 
+/* ----- Lexeme Table ----- */
 .panel-header {
     background-color: #0C2B4E;
-    padding: 10px 15px;
+    padding: 12px 15px;
     border-bottom: 1px solid #bdc3c7;
     font-weight: 500;
     color: #ffffff;
     font-size: 0.9em;
+}
+
+/* ----- Tab Bar Styles ----- */
+.panel-tab-bar {
+    display: flex;
+    flex-shrink: 0;
+    background-color: #0C2B4E; /* Same as footer nav */
+    overflow-x: auto;
+    /* Basic scrollbar styling for horizontal scroll */
+    scrollbar-width: thin;
+    scrollbar-color: #9CBAD2 #34495e;
+}
+
+.panel-tab-bar::-webkit-scrollbar {
+    height: 12px;
+}
+.panel-tab-bar::-webkit-scrollbar-track {
+    background: #34495e;
+}
+.panel-tab-bar::-webkit-scrollbar-thumb {
+    background-color: #9CBAD2;
+    border-radius: 4px;
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    background-color: #0C2B4E;
+    color: #bdc3c7;
+    cursor: pointer;
+    font-size: 0.9em;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.tab.active {
+    background-color: #0C2B4E; /* Same as inactive tab */
+    color: #ffffff; /* Brighter text */
+    font-weight: 600;
+    border-bottom-color: #3498db; /* The blue line */
+}
+
+/* Dark mode styles for tabs */
+body.dark-mode .tab {
+    background-color: #0C2B4E;
+    color: #a0aec0;
+}
+
+body.dark-mode .tab.active {
+    background-color: #0C2B4E; /* Same as inactive dark mode tab */
+    color: #ffffff; /* Brighter text */
+    border-bottom-color: #3498db; /* The blue line */
+}
+
+.tab .close-tab {
+    background: none;
+    border: none;
+    color: inherit; /* Inherits color from .tab or .tab.active */
+    font-size: 1.1em;
+    font-weight: bold;
+    margin-left: 8px;
+    padding: 0 4px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.tab .close-tab:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+body.dark-mode .tab .close-tab:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ----- Tab Rename Input ----- */
+.tab span.hidden {
+    display: none; /* Hides the span when renaming */
+}
+
+.tab input.rename-input {
+    background-color: #fff;
+    border: 1px solid #3498db;
+    border-radius: 3px;
+    padding: 2px 5px;
+    font-family: inherit;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: #2c3e50;
+    width: 150px; /* Give it a fixed width */
+    outline: none;
+}
+
+body.dark-mode .tab input.rename-input {
+    background-color: #e2e8f0;
+    border-color: #3498db;
+    color: #1a202c;
 }
 
 .code-editor-area {
@@ -360,7 +459,7 @@ body.dark-mode .code-input {
 /* Update line numbers */
 body.dark-mode .line-numbers {
   background-color: #2d3748;
-  color: #718096; /* Muted line number color */
+  color: #ffffff; /* Muted line number color */
   border-right-color: #4a5568;
 }
 

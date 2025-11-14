@@ -244,7 +244,6 @@ class Lexer:
                     # Keep at least one zero if all are zeroes
                     decimal_part = "0"
                 else:
-                    # Otherwise, strip trailing zeroes
                     decimal_part = decimal_part.rstrip("0")
 
                 result += decimal_part
@@ -277,7 +276,6 @@ class Lexer:
         self.advance()
 
         # Identifier loop
-        # TODO: [BUG FIXED].
         while self.current_char is not None and (
             self.current_char.islower()
             or self.current_char.isdigit()
@@ -324,7 +322,7 @@ class Lexer:
                         self.advance()
                         if self.current_char == 'S':
                             self.advance()
-                            # Delimiter: whitespace or EOF
+                            # Delimiter: whitespace 
                             if self.current_char is None or self.current_char.isspace():
                                 self.tokens.append(Token("ABYSS", "ABYSS", line, col))
                                 return
@@ -338,8 +336,8 @@ class Lexer:
                             self.advance()
                             if self.current_char == 'T':
                                 self.advance()
-                                # Delimiter: whitespace or EOF
-                                if self.current_char is None or self.current_char.isspace():
+                                # Delimiter: whitespace, ':'
+                                if self.current_char is None or self.current_char.isspace() or self.current_char == ':':
                                     self.tokens.append(Token("ADRIFT", "ADRIFT", line, col))
                                     return
             elif self.current_char == 'H':  # AHOY
@@ -348,7 +346,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'Y':
                         self.advance()
-                        # Delimiter: '(' or whitespace or EOF
+                        # Delimiter: '(' or whitespace 
                         if self.current_char is None or self.current_char.isspace() or self.current_char == '(':
                             self.tokens.append(Token("AHOY", "AHOY", line, col))
                             return
@@ -356,7 +354,7 @@ class Lexer:
                 self.advance()
                 if self.current_char == 'K':
                     self.advance()
-                    # Delimiter: '(' or whitespace or EOF
+                    # Delimiter: '(' or whitespace
                     if self.current_char is None or self.current_char.isspace() or self.current_char == '(':
                         self.tokens.append(Token("ASK", "ASK", line, col))
                         return
@@ -364,11 +362,10 @@ class Lexer:
                 self.advance()
                 if self.current_char == 'E':
                     self.advance()
-                    # Delimiter: whitespace, EOF, or special chars &|!)
+                    # Delimiter: whitespace, &, |, ), !
                     if self.current_char is None or self.current_char.isspace() or self.current_char in "&|!)":
                         self.tokens.append(Token("AYE", "AYE", line, col))
                         return
-
 
         # --- Branch B WORDS ---
         elif self.current_char == 'B':
@@ -379,7 +376,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'K':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace() or self.current_char == '!':
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(!':
                             self.tokens.append(Token("BACK", "BACK", line, col))
                             return
             elif self.current_char == 'O':  # BOOL
@@ -403,7 +400,7 @@ class Lexer:
                         self.advance()
                         if self.current_char == 'T':
                             self.advance()
-                            if self.current_char is None or self.current_char.isspace():
+                            if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                 self.tokens.append(Token("CHART", "CHART", line, col))
                                 return
             elif self.current_char == 'O':  # COIN or COURSE
@@ -445,6 +442,9 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'P':
                         self.advance()
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '[':
+                            self.tokens.append(Token("DROP", "DROP", line, col))
+                            return
                         # Check for DROPLOOK first
                         if self.current_char == 'L':  # DROPLOOK
                             self.advance()
@@ -454,13 +454,13 @@ class Lexer:
                                     self.advance()
                                     if self.current_char == 'K':
                                         self.advance()
-                                        if self.current_char is None or self.current_char.isspace():
+                                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                             self.tokens.append(Token("DROPLOOK", "DROPLOOK", line, col))
                                             return
                         # If not DROPLOOK, it's just DROP
-                        elif self.current_char is None or self.current_char.isspace():
-                            self.tokens.append(Token("DROP", "DROP", line, col))
-                            return
+                        #elif self.current_char is None or self.current_char.isspace():
+                        #    self.tokens.append(Token("DROP", "DROP", line, col))
+                        #    return
 
 
         # --- Branch E WORDS ---
@@ -472,7 +472,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'O':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace():
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                             self.tokens.append(Token("ECHO", "ECHO", line, col))
                             return
 
@@ -485,21 +485,9 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'L':
                         self.advance()
-                        if self.current_char == '-':
-                            self.advance()
-                            if self.current_char == 'H':
-                                self.advance()
-                                if self.current_char == 'E':
-                                    self.advance()
-                                    if self.current_char == 'A':
-                                        self.advance()
-                                        if self.current_char == 'V':
-                                            self.advance()
-                                            if self.current_char == 'E':
-                                                self.advance()
-                                                if self.current_char is None or self.current_char.isspace():
-                                                    self.tokens.append(Token("HAUL-HEAVE", "HAUL-HEAVE", line, col))
-                                                    return
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '[':
+                            self.tokens.append(Token("HAUL", "HAUL", line, col))
+                            return
             elif self.current_char == 'E':  # HEAVE
                 self.advance()
                 if self.current_char == 'A':
@@ -508,7 +496,7 @@ class Lexer:
                         self.advance()
                         if self.current_char == 'E':
                             self.advance()
-                            if self.current_char is None or self.current_char.isspace():
+                            if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                 self.tokens.append(Token("HEAVE", "HEAVE", line, col))
                                 return
             elif self.current_char == 'O':  # HOIST
@@ -519,7 +507,7 @@ class Lexer:
                         self.advance()
                         if self.current_char == 'T':
                             self.advance()
-                            if self.current_char is None or self.current_char.isspace():
+                            if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                 self.tokens.append(Token("HOIST", "HOIST", line, col))
                                 return
 
@@ -532,7 +520,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'D':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace():
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '!':
                             self.tokens.append(Token("LAND", "LAND", line, col))
                             return
             elif self.current_char == 'O':  # LOCKE or LOOK
@@ -550,7 +538,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'K':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace():
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                             self.tokens.append(Token("LOOK", "LOOK", line, col))
                         return
 
@@ -603,7 +591,7 @@ class Lexer:
                     self.advance()
                     if self.current_char == 'L':
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace():
+                        if self.current_char is None or self.current_char.isspace() or self.current_char in '!':
                             self.tokens.append(Token("SAIL", "SAIL", line, col))
                             return
             elif self.current_char == 'C':  # SCROLL
@@ -646,6 +634,7 @@ class Lexer:
             )
         )
 
+    # SCROLL LITERALS 
     def _make_string_literal(self):
         """Handles SCROLL literals (DFA pg 84)."""
         line, col = self.line, self.col
@@ -682,7 +671,7 @@ class Lexer:
         if self.current_char is None:
             # Unterminated string
             self.errors.append(
-                Token("ERROR", f'"{result}', line, col, "unterminated string literal")
+                Token("ERROR", f'"{result}', line, col, "unterminated SCROLL literal")
             )
             return
 
@@ -698,7 +687,7 @@ class Lexer:
 
         if self.current_char is None:
             self.errors.append(
-                Token("ERROR", "'", line, col, "unterminated character literal")
+                Token("ERROR", "'", line, col, "unterminated PARCH literal")
             )
             return
 
@@ -712,7 +701,7 @@ class Lexer:
                     f"'{char}{self.current_char}",
                     line,
                     col,
-                    "unclosed character literal",
+                    "unclosed PARCH literal",
                 )
             )
             # Keep advancing until we find a ' or whitespace
@@ -740,6 +729,10 @@ class Lexer:
         # This is where all the DFAs.
 
         if char == "+":
+            self.advance()
+            if self.current_char is None or self.current_char.isspace() or self.current_char in 'abcdefghijklmnop':
+                self.tokens.append(Token("+", "+", line, col))
+                return
             if self.current_char == "#":  # Unary +#
                 self.advance()
                 self.tokens.append(Token("+#", "+#", line, col))
@@ -813,8 +806,10 @@ class Lexer:
         elif char == "@":
             self.tokens.append(Token("@", "@", line, col))
             return
+        elif char == ":":
+            self.tokens.append(Token(":", ":", line, col))
+            return
 
-        # TODO: Add logic for all other symbols
         # *, *=, /, /=, %, %=, ^, ^=, &, &&, |, ||, <, <=, >, >=, .
         elif char == "*":
             if self.current_char == "=":  # *=
@@ -883,22 +878,21 @@ class Lexer:
         #Checks for invalid COIN/DIME literals starting with '.' e.g .13939001
         elif char == ".":
             next_char = self.peek()
-            if next_char is not None and next_char.isdigit():
-                # Consume the whole invalid number (e.g., .1203991)
+            if next_char is not None and self.current_char.isdigit():
                 invalid_lexeme = "."
-                self.advance()  # consume '.'
+                self.advance()
 
                 while self.current_char is not None and self.current_char.isdigit():
-                    invalid_lexeme += self.current_char
-                    self.advance()
-
+                        invalid_lexeme += self.current_char
+                        self.advance()
+                # This is handled in _make_number
                 self.errors.append(
                     Token(
                         "ERROR",
-                        invalid_lexeme,
+                        char,
                         line,
                         col,
-                        "Invalid COIN/DIME literal: cannot start with '.'"
+                        "Invalid COIN/DIME literal: Cannot start with '.'"
                     )
                 )
                 return
@@ -906,7 +900,7 @@ class Lexer:
                 # A lone '.' is valid as a symbol
                 self.tokens.append(Token(".", ".", line, col))
                 self.advance()
-                return
+            return
 
         # If we get here, it's a symbol we haven't implemented yet
         self.errors.append(

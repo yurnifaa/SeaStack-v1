@@ -26,21 +26,17 @@
 4. _make_string_literal() & _make_parch_literal() - The state machine for your string/char diagram
     - Correctly handles finding the start and end quotes (" or ') 
     - handles the \d, \n, and \t escape sequences.
-```
 
-### TO DO:
-## Lexer.py 
-```plaintext 
-1. Build the full number DFA
+.5 Build the full number DFA
 
-2. Under "_make_keyword(self)", must implement all the other keyword branches by following the nested if/elif pattern:
+6. Under "_make_keyword(self)", must implement all the other keyword branches by following the nested if/elif pattern:
     elif self.current_char == 'C': (for CHART, COIN, COURSE)
     elif self.current_char == 'D': (for DIME, DROP, DROPLOOK)
     elif self.current_char == 'E': (for ECHO)
     elif self.current_char == 'H': (for HAUL, HEAVE, HOIST)
 ...and so on for L, M, N, P, and S.
 
-3. Under "_make_number()", must implement the full state machine for numbers.
+7. Under "_make_number()", must implement the full state machine for numbers.
     1. Check for an optional - sign and advance.
     2. Use a while loop and a counter to read 1-16 digits. This is your COIN part.
     3. If you see a . (dot), you are now in the DIME state.
@@ -48,7 +44,7 @@
     5. Check for delimiters (space, operator, etc.) to know you're at the end.
     6. Return a Token("COIN", ...) or Token("DIME", ...) based on whether you saw a dot.
 
-4. Under "_make_symbol()" must implement all the remaining symbols:
+8. Under "_make_symbol()" must implement all the remaining symbols:
     * and *=
     / and /=
     % and %=
@@ -59,7 +55,7 @@
     > and >=
     . (The dot operator for MAST structs)
 
-5. Under "def skip_comment(self):" 
+9. Under "def skip_comment(self):" 
     1. Check if self.current_char is '~'.
     2.  If it is, 'peek()' to check for a '('.
     3.  If 'multi-line' (~():
@@ -73,5 +69,14 @@
             -   Return True (to signal a comment was skipped).
         b.  If self.current_char is not '~', just 'return False'.
 
-6. Under "_make_identifier()" Bug to be fix because the current code "self.current_char.isalnum()" allows uppercase letters.
+10. Under "_make_identifier()" Bug to be fix because the current code "self.current_char.isalnum()" allows uppercase letters.
+```
+
+### TO DO:
+## Lexer.py 
+```plaintext 
+1. "6.5.!!" -> . after 5 eats the next character up. "." IS NOT A DELIM OF DIGITS!!!!
+2. Restruct the delimiters where you just have to call it instead of manually changing each DFA's delim.
+3. Specify the Error messages on ALL Error encounters.
+4. Digits, Dime, Literals, and Symbols DO NOT have delimiters.
 ```
