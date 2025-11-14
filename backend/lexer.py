@@ -124,7 +124,7 @@ class Lexer(
             if char.isdigit() or (
                 char == "-" and self.peek() is not None and self.peek().isdigit()
             ):
-                self._make_number()
+                self._make_Digit()
                 continue
 
             # Check for SCROLL literal
