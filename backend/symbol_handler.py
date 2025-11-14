@@ -7,7 +7,7 @@ class SymbolHandler:
         """Handles all symbols (DFAs pg 76-78)."""
         char = self.current_char
         line, col = self.line, self.col
-        self.advance()  # Consume the character
+        self.peek()  # Consume the character
 
         # This is where all the DFAs.
 

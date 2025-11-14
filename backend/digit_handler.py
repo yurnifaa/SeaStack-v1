@@ -1,151 +1,475 @@
 # lexer_handlers/number_handler.py
 from lexer_token import Token
+from delimiters import Delimiters
 
 class DigitHandler:
+    # --- Entry for digits or optional unary negative ---
+    def c229(self):
+        self.advance()  # consume '-'
+        if self.current_char and self.current_char.isdigit():
+            return self.c230()  # start digit DFA
+        elif self.current_char == ".":
+            return self.s262()  # decimal DFA
+        # Lone '-' error
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid lone '-'",
+            )
+        )
+        return Token("ERROR", self.current_token_text(), self.line, self.col)
+
     
-    def _make_Digit(self):
-        """Handles COIN and DIME literals (DFA pg 81, 83)."""
-        # This is a stub... haven't implemented this logic yet.
+    # --- Integer digit DFA (COIN-lit) up to 16 digits ---
+    def c230(self):  # Digit 1
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]):
+            return self.c231()
+        if self.current_char and self.current_char.isdigit(): 
+            return self.c232()
+        if self.current_char == ".": return self.s262()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
 
-        line, col = self.line, self.col
-        result = ""
+    def c231(self):  # End after 1 digit
+        return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
-        # --- Handle optional minus sign ---
-        if self.current_char == "-":
-            result += "-"
-            self.advance()
+    def c232(self):  # Digit 2
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]):
+            return self.c233()
+        if self.current_char and self.current_char.isdigit():
+            return self.c234()
+        if self.current_char == ".": return self.s262()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
 
-        # --- COIN integer part (1–16 digits) ---
-        if self.current_char is not None and self.current_char in self.isDigit:
-            result += self.current_char
-            self.advance()
+    def c233(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    
+    def c234(self):  # Digit 3
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c235()
+        if self.current_char and self.current_char.isdigit(): return self.c236()
+        if self.current_char == ".": return self.s262()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
 
-            # Digit 2
-            if self.current_char is not None and self.current_char in self.isDigit:
-                result += self.current_char
-                self.advance()
-                # Digit 3
-                if self.current_char is not None and self.current_char in self.isDigit:
-                    result += self.current_char
-                    self.advance()
-                    # Digit 4
-                    if self.current_char is not None and self.current_char in self.isDigit:
-                        result += self.current_char
-                        self.advance()
-                        # Digit 5
-                        if self.current_char is not None and self.current_char in self.isDigit:
-                            result += self.current_char
-                            self.advance()
-                            # Digit 6
-                            if self.current_char is not None and self.current_char in self.isDigit:
-                                result += self.current_char
-                                self.advance()
-                                # Digit 7
-                                if self.current_char is not None and self.current_char in self.isDigit:
-                                    result += self.current_char
-                                    self.advance()
-                                    # Digit 8
-                                    if self.current_char is not None and self.current_char in self.isDigit:
-                                        result += self.current_char
-                                        self.advance()
-                                        # Digit 9
-                                        if self.current_char is not None and self.current_char in self.isDigit:
-                                            result += self.current_char
-                                            self.advance()
-                                            # Digit 10
-                                            if self.current_char is not None and self.current_char in self.isDigit:
-                                                result += self.current_char
-                                                self.advance()
-                                                # Digit 11
-                                                if self.current_char is not None and self.current_char in self.isDigit:
-                                                    result += self.current_char
-                                                    self.advance()
-                                                    # Digit 12
-                                                    if self.current_char is not None and self.current_char in self.isDigit:
-                                                        result += self.current_char
-                                                        self.advance()
-                                                        # Digit 13
-                                                        if self.current_char is not None and self.current_char in self.isDigit:
-                                                            result += self.current_char
-                                                            self.advance()
-                                                            # Digit 14
-                                                            if self.current_char is not None and self.current_char in self.isDigit:
-                                                                result += self.current_char
-                                                                self.advance()
-                                                                # Digit 15
-                                                                if self.current_char is not None and self.current_char in self.isDigit:
-                                                                    result += self.current_char
-                                                                    self.advance()
-                                                                    # Digit 16
-                                                                    if self.current_char is not None and self.current_char in self.isDigit:
-                                                                        result += self.current_char
-                                                                        self.advance()
-                                                                        
-                                                                        # Digit 17 → Error but still record full lexeme
-                                                                        if self.current_char is not None and self.current_char in self.isDigit:
-                                                                            while self.current_char is not None and self.current_char in self.isDigit:
-                                                                                result += self.current_char
-                                                                                self.advance()
-                                                                            # Append error for exceeding limit
-                                                                            self.errors.append(
-                                                                                Token(
-                                                                                    "ERROR",
-                                                                                    result,
-                                                                                    line,
-                                                                                    col,
-                                                                                    "COIN integer part exceeds 16 digits",
-                                                                                )
-                                                                            )
-                                                                            return  # Do not add to lexeme table if error occurs
+    def c235(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
-        # Ignore leading zeroes in COIN
-        result = result.lstrip("0") or "0"  # Ensure at least one zero remains if all are stripped
+    def c236(self):  # Digit 4
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c237()
+        if self.current_char and self.current_char.isdigit(): return self.c238()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+            "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
+    
+    def c237(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
-        # --- Decimal part (DIME) ---
-        if self.current_char == ".":
-            result += "."
-            self.advance()
+    def c238(self):  # Digit 5
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c239()
+        if self.current_char and self.current_char.isdigit(): return self.c240()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
+    
+    def c239(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
-            # Require at least one digit after dot
-            if self.current_char is not None and self.current_char in self.isDigit:
-                decimal_part = ""
-                while self.current_char is not None and self.current_char in self.isDigit:
-                    decimal_part += self.current_char
-                    self.advance()
+    def c240(self):  # Digit 6
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c241()
+        if self.current_char and self.current_char.isdigit(): return self.c242()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
 
-                # Check if the decimal part exceeds the limit
-                if len(decimal_part) > 8:
-                    # Append error for exceeding limit
-                    self.errors.append(
-                        Token(
-                            "ERROR",
-                            result + decimal_part,
-                            line,
-                            col,
-                            "DIME decimal part exceeds 8 digits",
-                        )
-                    )
-                    return  # Do not add to lexeme table if error occurs
+    
+    def c241(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
-                # Remove trailing zeroes in DIME, but keep at least one zero if it's the only digit
-                if decimal_part.rstrip("0") == "":
-                    decimal_part ="0"
-                else:
-                    decimal_part = decimal_part.rstrip("0")
+    def c242(self):  # Digit 7
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c244()
+        if self.current_char and self.current_char.isdigit(): return self.c245()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
+    
+    def c243(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
-                result += decimal_part
+    def c244(self):  # Digit 8
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c245()
+        if self.current_char and self.current_char.isdigit(): return self.c246()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
+    
+    def c245(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
-                # Record the full DIME token if within limit
-                self.tokens.append(Token("DIME-lit", result, line, col))
-            else:
-                self.errors.append(
-                    Token("ERROR", result, line, col, "DIME requires at least 1 digit after dot")
+    def c246(self):  # Digit 9
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c247()
+        if self.current_char and self.current_char.isdigit(): return self.c248()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
+    
+    def c247(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+
+    def c248(self):  # Digit 10
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c249()
+        if self.current_char and self.current_char.isdigit(): return self.c250()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
+    
+    def c249(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+
+    def c250(self):  # Digit 11
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c251()
+        if self.current_char and self.current_char.isdigit(): return self.c252()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
+    
+    def c251(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+
+    def c252(self):  # Digit 12
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c253()
+        if self.current_char and self.current_char.isdigit(): return self.c254()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
+    
+    def c253(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+
+    def c254(self):  # Digit 13
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c255()
+        if self.current_char and self.current_char.isdigit(): return self.c256()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character in COIN literal",
+            )
+        )
+
+    
+    def c255(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+
+    def c256(self):  # Digit 14
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c257()
+        if self.current_char and self.current_char.isdigit(): return self.c258()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in COIN literal",
                 )
-        else:
-            # No dot → emit COIN token
-            self.tokens.append(Token("COIN-lit", result, line, col))
+            )
+    
+    def c257(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
-        # For now, just consume the first char and return an error
-        # to prevent an infinite loop.
+    def c256(self):  # Digit 15
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c259()
+        if self.current_char and self.current_char.isdigit(): return self.c260()
+        if self.current_char == ".": return self.s262()
+        self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in COIN literal",
+                )
+            )
+    
+    def c259(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    
+    # --- COIN_LIT last digits ---
+    def c260(self):  # 16th digit
+        self.advance()
+        if self.current_char and self.current_char.isdigit():
+            # 17th digit → exceed 16 digits
+            self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + self.current_char,
+                    self.line,
+                    self.col,
+                    "COIN integer literal exceeds 16 digits",
+                )
+            )
+            # Consume remaining digits until a delimiter or non-digit
+            while self.current_char and self.current_char.isdigit():
+                self.advance()
+        return self.c261()
+    
+    # Return token only for first 16 digits
+    def c261(self): return Token("COIN_LIT", self.text[self.token_start_pos:self.pos-1], self.line, self.col)
 
-        return
+    # --- Decimal DFA (DIME-lit) ---
+    def s262(self):  # Decimal point
+        self.advance()
+        if self.current_char and self.current_char.isdigit(): return self.d263()
+        return [Token("ERROR", self.current_token_text(), self.line, self.col,
+                      "invalid DIME literal: no digits after decimal point"),
+                self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in DIME literal",
+                )
+            )
+        ]  
+
+    def d263(self):  # First digit after decimal
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d264()
+        if self.current_char and self.current_char.isdigit(): return self.d265()
+        return [Token("DIME-lit", self.current_token_text(), self.line, self.col),
+                self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in DIME literal",
+                )
+            )
+        ]
+    
+    def d264(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+
+    def d265(self):  # Second digit after decimal
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d266()
+        if self.current_char and self.current_char.isdigit(): return self.d267()
+        return [Token("DIME-lit", self.current_token_text(), self.line, self.col),
+                self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in DIME literal",
+                )
+            )
+        ]
+    
+    def d266(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+
+    def d267(self):  # Third digit after decimal
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d268()
+        if self.current_char and self.current_char.isdigit(): return self.d269()
+        return [Token("DIME-lit", self.current_token_text(), self.line, self.col),
+                self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in DIME literal",
+                )
+            )
+        ]
+    
+    def d268(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+
+    def d269(self):  # Fourth digit after decimal
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d270()
+        if self.current_char and self.current_char.isdigit(): return self.d271()
+        return [Token("DIME-lit", self.current_token_text(), self.line, self.col),
+                self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in DIME literal",
+                )
+            )
+        ]
+    
+    def d270(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+
+    def d271(self):  # Fifth digit after decimal
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d272()
+        if self.current_char and self.current_char.isdigit(): return self.d273()
+        return [Token("DIME-lit", self.current_token_text(), self.line, self.col),
+                self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in DIME literal",
+                )
+            )
+        ]
+    
+    def d272(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+
+    def d273(self):  # Sixth digit after decimal
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d274()
+        if self.current_char and self.current_char.isdigit(): return self.d275()
+        return [Token("DIME-lit", self.current_token_text(), self.line, self.col),
+                self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in DIME literal",
+                )
+            )
+        ]
+    
+    def d274(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+
+    def d275(self):  # Seventh digit after decimal
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d276()
+        if self.current_char and self.current_char.isdigit(): return self.d277()
+        return [Token("DIME-lit", self.current_token_text(), self.line, self.col),
+                self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + (self.current_char or ""),
+                    self.line,
+                    self.col,
+                    "Invalid character in DIME literal",
+                )
+            )
+        ]
+    
+    def d276(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+
+    def d277(self):  # 8th fractional digit
+        self.advance()
+        if self.current_char and self.current_char.isdigit():
+            # 9th digit → exceed 8 fractional digits
+            self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text() + self.current_char,
+                    self.line,
+                    self.col,
+                    "DIME decimal part exceeds 8 digits",
+                )
+            )
+            # Return DIME token up to 8 digits
+            return Token("DIME_LIT", self.current_token_text(), self.line, self.col)
+        # valid 8-digit DIME_LIT
+        return Token("DIME_LIT", self.current_token_text(), self.line, self.col)
+
+    def d278(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)

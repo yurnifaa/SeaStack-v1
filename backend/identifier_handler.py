@@ -24,6 +24,7 @@ class IdentifierHandler:
             result += self.current_char
             self.advance()
 
+        # Do it in TD style: 187 -> 226
         # Check length (max 20 chars)
         if len(result) > 20:
             self.errors.append(
