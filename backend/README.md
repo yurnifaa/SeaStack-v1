@@ -70,13 +70,29 @@
         b.  If self.current_char is not '~', just 'return False'.
 
 10. Under "_make_identifier()" Bug to be fix because the current code "self.current_char.isalnum()" allows uppercase letters.
+11. Restruct the delimiters where you just have to call it instead of manually changing each DFA's delim.
 ```
 
 ### TO DO:
 ## Lexer.py 
 ```plaintext 
-1. "6.5.!!" -> . after 5 eats the next character up. "." IS NOT A DELIM OF DIGITS!!!!
-2. Restruct the delimiters where you just have to call it instead of manually changing each DFA's delim.
-3. Specify the Error messages on ALL Error encounters.
-4. Digits, Dime, Literals, and Symbols DO NOT have delimiters.
-```
+1. Break down literal_handler into specific parts: scroll_handler & parch_handler
+
+2. Update codes where it follows the states of the transitional diagram for reservedword_handler, symbol_handler, identifier_handler, scroll_handler, parch_handler, and comment_handler.
+
+NOTE: when using state numbers, indicate its first letter. e.g. for the code in scroll_handler it would be s279, s280, s300”, … etc. Check jesh’s code sa digit_handler for reference if ‘di ma-visualize
+
+3. Update all error messages from “Invalid delimiter” to “Invalid character”.
+
+4. for “reservedword_handler” —> All uplets characters that are NOT included in the reserved words will be invalid. It shout NOT be read as a whole before the system decides if it’s INVALID.
+
+5. for “identifier_literals” —> restructure the code so that it reads it Character by Character
+
+6. for “scroll_literals” —> restructure the code so that it reads it Character by Character
+
+7. for “parch_literals” —> restructure the code so that it reads it Character by Character
+
+8. for “symbol_literals” —> restructure the code so that it reads it Character by Character
+
+9. "6.5.!!" -> . after 5 eats the next character up. "." IS NOT A DELIM OF DIGITS!!!!
+``` 
