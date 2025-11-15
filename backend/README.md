@@ -70,13 +70,14 @@
         b.  If self.current_char is not '~', just 'return False'.
 
 10. Under "_make_identifier()" Bug to be fix because the current code "self.current_char.isalnum()" allows uppercase letters.
+11. Restruct the delimiters where you just have to call it instead of manually changing each DFA's delim.
+12. Specify the Error messages on ALL Error encounters.
+13. Digits, Dime, Literals, and Symbols DO NOT have delimiters.
 ```
 
 ### TO DO:
 ## Lexer.py 
 ```plaintext 
 1. "6.5.!!" -> . after 5 eats the next character up. "." IS NOT A DELIM OF DIGITS!!!!
-2. Restruct the delimiters where you just have to call it instead of manually changing each DFA's delim.
-3. Specify the Error messages on ALL Error encounters.
-4. Digits, Dime, Literals, and Symbols DO NOT have delimiters.
+2. Test cases to check if the pushed delimiters and error messages are correct.
 ```
