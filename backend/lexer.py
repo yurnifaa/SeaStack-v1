@@ -1,10 +1,11 @@
 import sys
-
+import html 
 
 # --- Token Class ---
 class Token:
     """
     Represents a single token with its type, value, line, and column.
+    The error_msg can be a multi-line string.
     """
 
     def __init__(self, type, value, line, col, error_msg=None):
@@ -12,31 +13,45 @@ class Token:
         self.value = value
         self.line = line
         self.col = col
-        self.error_msg = error_msg  # Used for "ERROR" tokens
+        self.error_msg = error_msg  
 
     def __repr__(self):
+        if self.error_msg:
+             return f"Token({self.type}, '{self.value}', L{self.line}:C{self.col}, Error: {self.error_msg.splitlines()[0]})"
         return f"Token({self.type}, '{self.value}', L{self.line}:C{self.col})"
 
 
 # --- Lexer Class ---
 class Lexer:
+
+    RESERVED_WORDS = {
+        "ABYSS", "ADRIFT", "AHOY", "ASK", "AYE", "BACK", "BOOL",
+        "CHART", "COIN", "COURSE", "DIME", "DROP", "DROPLOOK",
+        "ECHO", "HAUL", "HEAVE", "HOIST", "LAND", "LOCKE",
+        "LOOK", "MAST", "NAY", "PARCH", "SAIL", "SCROLL"
+    }
+    
     def __init__(self, text):
         self.text = text
+        self.lines = text.splitlines() 
         self.pos = 0
         self.line = 1
         self.col = 1
         self.current_char = self.text[self.pos] if self.pos < len(self.text) else None
-        # Symbol Table for identifiers (e.g., my_var -> id1)
-        self.identifier_table = {}
-        # We will build a list of tokens and errors
+        
+        # Symbol Table 
+        self.identifier_table = {word: word for word in self.RESERVED_WORDS}
+        
         self.tokens = []
         self.errors = []
-        # Definition of digits
+        
+        # DIGITS
         self.isDigit = "0123456789"
-        # From PDF Regular Definition
+        # UPLET
         self.isUplet = "ABCDEHLMNPS"
 
-    # --- Helper Methods ---
+    # --- CONTROL ---
+    
     def advance(self):
         """Moves the 'pos' pointer and updates line/col."""
         if self.current_char == "\n":
@@ -58,7 +73,6 @@ class Lexer:
             return self.text[peek_pos]
         return None
 
-    # METHODS FOR BACKTRACKING
     def save(self):
         """Saves the current lexer state for backtracking."""
         return (self.pos, self.line, self.col, self.current_char)
@@ -67,27 +81,49 @@ class Lexer:
         """Restores the lexer state from a saved point."""
         self.pos, self.line, self.col, self.current_char = state
 
-    # --- NEW HELPER FUNCTIONS FOR DELIMITERS ---
+    # --- Error Formatting ---
+
+    def _format_error(self, line, col, general_msg, specific_msg):
+       
+        line_content = ""
+        # Adjust line index for error reporting
+        error_line_index = line - 1
+        
+        if error_line_index < len(self.lines):
+          
+            line_content = self.lines[error_line_index]
+            
+            line_content = line_content.replace('\t', '    ')
+
+        
+        error_col_index = col - 1
+
+        pointer = " " * error_col_index + "^"
+        
+        return (
+            f"{general_msg}: {specific_msg}\n"
+            f"  {line} | {line_content}\n"
+            f"  {' ' * len(str(line))} | {pointer}"
+        )
+
+    # --- Delimiters ---
 
     def _is_valid_delimiter(self, delim_set_name):
-        """
-        Checks if self.current_char matches a named delimiter set from the PDF.
-        The "universal" delimiters (whitespace, None/EOF) are handled by this function.
-        """
+
         char = self.current_char
 
-        # Universal delimiters: End of file or any whitespace
+        # Universal delimiters: whitespace
         if char is None or char.isspace():
             return True
 
-        # PDF Alphanumeric = {lowlet, digit}
-        is_alphanumeric = char.islower() or char.isdigit()
+        # Alphanumeric = {lowlet, digit}
+        is_alphanumeric = char.islower() or char.isdigit() or char == '_' # underscore is alphanumeric for identifiers
         is_lowlet = char.islower()
 
         # gen_op: {+, -, *, /,%, ^, <, >, =, !, &, |}
         gen_op_chars = "+-*/%^<>=!&|"
 
-        # Delimiter sets from PDF
+        # Delimiter sets
         if delim_set_name == "id_delim":  # {whitespace, gen_op, (, ), {, ],,}
             return char in gen_op_chars or char in "(){}[],"
 
@@ -96,6 +132,9 @@ class Lexer:
 
         if delim_set_name == "gen_op_delim":  # {whitespace, alphanumeric, -, (}
             return is_alphanumeric or char in "-("
+        
+        if delim_set_name == "concat_delim":  # {whitespace, lowlet, ", (}
+            return is_lowlet or char == '"('
 
         if delim_set_name == "log_op_delim":  # {whitespace, alphanumeric, A, N, "", (}
             return is_alphanumeric or char in 'AN"('
@@ -124,7 +163,7 @@ class Lexer:
         if delim_set_name == "openp_delim":  # {whitespace, alphanumeric, C, D, P, S, (, ), ""}
             return is_alphanumeric or char in 'CDPS()"'
 
-        if delim_set_name == "closep_delim":  # {whitespace, gen_op, ), [, !}
+        if delim_set_name == "closep_delim":  # {whitespace, gen_op, ), [, !, &}
             return char in gen_op_chars or char in ")[!"
 
         if delim_set_name == "opensb_delim":  # {whitespace, newline, alphanumeric, uplet,,"", [}
@@ -137,77 +176,51 @@ class Lexer:
             return is_lowlet
 
         if delim_set_name == "colon_delim":  # : (page 9)
-            return char in self.isUplet  # newline is covered by .isspace()
+            return char in self.isUplet  # isUplet is 'ABCDEHLMNPS'
 
-        if delim_set_name == "dollar_delim":  # $ (page 9)
-            return is_lowlet
-
-        # Fallback for unlisted delims (e.g., comma)
-        # We can assume any non-token-starting char is fine.
-        # This is a safe assumption for simple symbols.
+        # Fallback for delims not explicitly defined (like '!!' or ',')
         if delim_set_name == "default":
             return True
 
         # If no set matches, fail safely
         return False
 
-    def _add_or_error(self, token_type, token_value, line, col, delim_set_name):
-        """Adds token if delimiter is valid, otherwise adds error."""
+    def _add_or_error(self, token_type, token_value, start_line, start_col, delim_set_name):
+        """Adds token if delimiter is valid, otherwise adds a formatted error."""
         if self._is_valid_delimiter(delim_set_name):
-            self.tokens.append(Token(token_type, token_value, line, col))
+            self.tokens.append(Token(token_type, token_value, start_line, start_col))
+            return True
         else:
             char = self.current_char if self.current_char else "EOF"
-            error_msg = f"Invalid delimiter '{char}' after {token_type}."
+            
+            general = "Invalid Delimiter"
+            specific = f"Invalid character '{char}' following {token_type}."
 
-            # --- specific error messages ---
+            # --- Add specific error details ---
             if delim_set_name == "digit_delim":
-                error_msg = f"Invalid character '{char}' after number. Valid delimiters are: space, newline, or an operator (e.g., +, -, ), ], }})."
+                specific = f"Encountered '{char}'. Expected space, newline, or an operator (e.g., +, -, ), ], }})."
             elif delim_set_name == "id_delim":
-                error_msg = f"Invalid character '{char}' after identifier. Valid delimiters are: space, newline, or an operator (e.g., +, -, (, ], }})."
-            elif delim_set_name == "gen_op_delim":
-                error_msg = f"Invalid delimiter '{char}' after operator. Valid delimiters are: space, newline, an alphanumeric character, '-', or '('."
-            elif delim_set_name == "log_op_delim":
-                error_msg = f"Invalid delimiter '{char}' after operator. Valid delimiters are: space, newline, an alphanumeric character, 'A', 'N', '\"', or '('."
-            elif delim_set_name == "assign_delim":
-                error_msg = f"Invalid delimiter '{char}' after operator. Valid delimiters are: space, newline, an alphanumeric character, 'A', 'N', '\"', '(', or '['."
-            elif delim_set_name == "not_delim":
-                error_msg = f"Invalid delimiter '{char}' after '!'. Valid delimiters are: space, newline, a lowercase letter, 'A', 'N', or '('."
-            elif delim_set_name == "unary_hash_delim":
-                error_msg = f"Invalid delimiter '{char}' after unary operator. Must be followed by an alphanumeric character."
-            elif delim_set_name == "scr_delim":
-                error_msg = f"Invalid delimiter '{char}' after SCROLL literal. Valid delimiters are: space, newline, '!', ')', '&', or ','."
-            elif delim_set_name == "parch_delim":
-                error_msg = f"Invalid delimiter '{char}' after PARCH literal. Valid delimiters are: space, newline, '!', or ':'."
-            elif delim_set_name == "opencb_delim":
-                error_msg = f"Invalid delimiter '{char}' after '{{'. Valid delimiters are: space, newline, '}}', or an alphanumeric character."
-            elif delim_set_name == "closecb_delim":
-                error_msg = f"Invalid delimiter '{char}' after '}}'. Valid delimiters are: space, newline, '!', or '='."
-            elif delim_set_name == "openp_delim":
-                error_msg = f"Invalid delimiter '{char}' after '('. Valid delimiters are: space, newline, an alphanumeric character, 'C', 'D', 'P', 'S', '(', ')', or '\"'."
-            elif delim_set_name == "closep_delim":
-                error_msg = f"Invalid delimiter '{char}' after ')'. Valid delimiters are: space, newline, an operator, ')', '[', or '!'."
-            elif delim_set_name == "opensb_delim":
-                error_msg = f"Invalid delimiter '{char}' after '['. Valid delimiters are: space, newline, an alphanumeric character, an uppercase letter (C, D, P, S...), '\"', or '['."
-            elif delim_set_name == "closesb_delim":
-                error_msg = f"Invalid delimiter '{char}' after ']'. Valid delimiters are: space, newline, an uppercase letter, ']', '!', or ','."
+                specific = f"Encountered '{char}'. Expected space, newline, or an operator (e.g., +, -, (, ], }})."
             elif delim_set_name == "at_delim":
-                error_msg = f"Invalid delimiter '{char}' after '@'. Must be followed by a lowercase letter."
+                specific = f"Encountered '{char}'. '@' must be followed by a lowercase letter."
             elif delim_set_name == "colon_delim":
-                error_msg = f"Invalid delimiter '{char}' after ':'. Valid delimiters are: space, newline, or an uppercase letter (A, B, C...)."
-            elif delim_set_name == "dollar_delim":
-                error_msg = f"Invalid delimiter '{char}' after '$'. Must be followed by a lowercase letter."
+                specific = f"Encountered '{char}'. ':' must be followed by space, newline, or an uppercase letter."
+            elif delim_set_name == "unary_hash_delim":
+                 specific = f"Encountered '{char}'. Unary operator '{token_value}' must be followed by an alphanumeric character."
 
             self.errors.append(
                 Token(
                     "ERROR",
-                    token_value + (char if char != "EOF" else ""),
-                    line,
-                    col,
-                    error_msg
+                    token_value, # The value that was *supposed* to be a token
+                    start_line, 
+                    start_col,
+                    self._format_error(self.line, self.col, general, specific) # Error is at the current position
                 )
             )
+            return False
 
-    # --- FOR SKIP COMMENT ---
+    # --- Token Handlers ---
+
     def skip_comment(self):
         """Handles single-line (~) and multi-line ~( ... )~ comments."""
         if self.current_char != "~":
@@ -224,7 +237,6 @@ class Lexer:
 
             while self.current_char is not None:
                 if self.current_char == ")":
-                    # Peek to see if next char is '~' to close comment
                     if self.peek() == "~":
                         self.advance()  # consume ')'
                         self.advance()  # consume '~'
@@ -242,7 +254,10 @@ class Lexer:
             # Unterminated multi-line comment
             self.errors.append(
                 Token(
-                    "ERROR", comment_text, line, col, "Unterminated multi-line comment. Expected ')~'."
+                    "ERROR", 
+                    comment_text, 
+                    line, col, 
+                    self._format_error(self.line, self.col, "Unterminated Comment", "Multi-line comment is missing closing ')~'.")
                 )
             )
             return True
@@ -256,498 +271,449 @@ class Lexer:
             return True
 
     def _make_number(self):
-        """Handles COIN and DIME literals (DFA pg 81, 83)."""
+        """
+        Handles COIN and DIME literals (DFA pg 70, 73).
+        This function now ONLY handles POSITIVE numbers.
+        The '-' sign is handled by _make_symbol.
+        """
         line, col = self.line, self.col
-        result = ""
-
-        # --- Handle optional minus sign ---
-        if self.current_char == "-":
-            result += "-"
+        int_part = ""
+        dec_part = ""
+        has_decimal = False
+        full_lexeme = "" 
+        
+        # --- 1. Integer Part (States 227-258) ---
+        int_start_col = self.col 
+        while self.current_char is not None and self.current_char.isdigit():
+            int_part += self.current_char
             self.advance()
+        
+        full_lexeme += int_part
 
-        # --- COIN integer part (1–16 digits) ---
-        if self.current_char is not None and self.current_char in self.isDigit:
-            # Need to capture the *start* of the integer part in case of leading zeros
-            int_part_start = self.pos
+        # --- 2. Decimal Part (State 260) ---
+        if self.current_char == ".":
+            has_decimal = True
+            full_lexeme += "."
+            self.advance() # Consume '.'
             
-            result += self.current_char
-            self.advance()
-
-            # Digit 2
-            if self.current_char is not None and self.current_char in self.isDigit:
-                result += self.current_char
+            # Must have a decimal part if '.' is present
+            if self.current_char is None or not self.current_char.isdigit():
+                self.errors.append(Token("ERROR", full_lexeme, line, col,
+                    self._format_error(self.line, self.col, "Invalid DIME", "Missing digits after decimal point.")
+                ))
+                return
+            
+            while self.current_char is not None and self.current_char.isdigit():
+                dec_part += self.current_char
                 self.advance()
-                # Digit 3
-                if self.current_char is not None and self.current_char in self.isDigit:
-                    result += self.current_char
-                    self.advance()
-                    # Digit 4
-                    if self.current_char is not None and self.current_char in self.isDigit:
-                        result += self.current_char
-                        self.advance()
-                        # Digit 5
-                        if self.current_char is not None and self.current_char in self.isDigit:
-                            result += self.current_char
-                            self.advance()
-                            # Digit 6
-                            if self.current_char is not None and self.current_char in self.isDigit:
-                                result += self.current_char
-                                self.advance()
-                                # Digit 7
-                                if self.current_char is not None and self.current_char in self.isDigit:
-                                    result += self.current_char
-                                    self.advance()
-                                    # Digit 8
-                                    if self.current_char is not None and self.current_char in self.isDigit:
-                                        result += self.current_char
-                                        self.advance()
-                                        # Digit 9
-                                        if self.current_char is not None and self.current_char in self.isDigit:
-                                            result += self.current_char
-                                            self.advance()
-                                            # Digit 10
-                                            if self.current_char is not None and self.current_char in self.isDigit:
-                                                result += self.current_char
-                                                self.advance()
-                                                # Digit 11
-                                                if self.current_char is not None and self.current_char in self.isDigit:
-                                                    result += self.current_char
-                                                    self.advance()
-                                                    # Digit 12
-                                                    if self.current_char is not None and self.current_char in self.isDigit:
-                                                        result += self.current_char
-                                                        self.advance()
-                                                        # Digit 13
-                                                        if self.current_char is not None and self.current_char in self.isDigit:
-                                                            result += self.current_char
-                                                            self.advance()
-                                                            # Digit 14
-                                                            if self.current_char is not None and self.current_char in self.isDigit:
-                                                                result += self.current_char
-                                                                self.advance()
-                                                                # Digit 15
-                                                                if self.current_char is not None and self.current_char in self.isDigit:
-                                                                    result += self.current_char
-                                                                    self.advance()
-                                                                    # Digit 16
-                                                                    if self.current_char is not None and self.current_char in self.isDigit:
-                                                                        result += self.current_char
-                                                                        self.advance()
-
-                                                                        # Digit 17 → Error but still record full lexeme
-                                                                        if self.current_char is not None and self.current_char in self.isDigit:
-                                                                            while self.current_char is not None and self.current_char in self.isDigit:
-                                                                                result += self.current_char
-                                                                                self.advance()
-                                                                            # Append error for exceeding limit
-                                                                            self.errors.append(
-                                                                                Token(
-                                                                                    "ERROR",
-                                                                                    result,
-                                                                                    line,
-                                                                                    col,
-                                                                                    "COIN integer part exceeds 16 digits",
-                                                                                )
-                                                                            )
-                                                                            return  # Do not add to lexeme table if error occurs
-        else:
-            # This handles the case of just "-" which is not a number
-            # We restore and let _make_symbol handle it.
-            self.restore((self.pos - 1, line, col, "-"))
+            
+            full_lexeme += dec_part
+                
+        # --- 3. Validation and Formatting ---
+        
+        # Leading zeroes are allowed but ignored
+        stripped_int = int_part.lstrip("0")
+        
+        # Check Integer Length 
+        if len(stripped_int) > 16:
+            # Find column of the 17th *significant* digit
+            error_col = int_start_col + (len(int_part) - len(stripped_int))
+            self.errors.append(Token("ERROR", full_lexeme, line, col,
+                self._format_error(line, error_col, "Invalid Number", f"Integer part has {len(stripped_int)} significant digits, which exceeds the 16-digit limit.")
+            ))
             return
 
-        # Get the integer part of the string, handling the minus sign
-        int_part = self.text[int_part_start:self.pos]
-        if result.startswith("-"):
-            int_part = "-" + int_part
+        if has_decimal:
+            # "trailing zeroes... must only be ignored IF they exceed the 8 digit limit"
+            
+            final_dec_part = dec_part
+            
+            if len(dec_part) > 8:
+                valid_dec_part = dec_part[:8]
+                extra_dec_part = dec_part[8:]
+                
+                # Check if all extra digits are '0'
+                if all(c == '0' for c in extra_dec_part):
 
-        # Ignore leading zeroes in COIN
-        # Handle "0" and "-0" correctly
-        if int_part == "0" or int_part == "-0":
-             result = int_part
-        elif int_part.startswith("-"):
-             result = "-" + int_part[1:].lstrip("0")
-             if result == "-": result = "-0" # case "-000"
-        else:
-             result = int_part.lstrip("0")
-        
-        if result == "": result = "0" # case "000"
-
-
-        # --- Decimal part (DIME) ---
-        if self.current_char == ".":
-            result += "."
-            self.advance()
-
-            # Require at least one digit after dot
-            if self.current_char is not None and self.current_char in self.isDigit:
-                decimal_part = ""
-                while self.current_char is not None and self.current_char in self.isDigit:
-                    decimal_part += self.current_char
-                    self.advance()
-
-                # Check if the decimal part exceeds the limit
-                if len(decimal_part) > 8:
-                    # Append error for exceeding limit
-                    self.errors.append(
-                        Token(
-                            "ERROR",
-                            result + decimal_part,
-                            line,
-                            col,
-                            "DIME decimal part exceeds 8 digits",
-                        )
-                    )
-                    return  # Do not add to lexeme table if error occurs
-
-                # Remove trailing zeroes in DIME, but keep at least one zero if it's the only digit
-                if decimal_part.rstrip("0") == "":
-                    # Keep at least one zero if all are zeroes
-                    decimal_part = "0"
+                    final_dec_part = valid_dec_part
                 else:
-                    decimal_part = decimal_part.rstrip("0")
-
-                result += decimal_part
-
-                # Record the full DIME token if within limit
-                self._add_or_error("DIME-lit", result, line, col, "digit_delim")
-            else:
-                self.errors.append(
-                    Token("ERROR", result, line, col, "DIME requires at least 1 digit after dot")
-                )
+                    error_col = col + len(int_part) + 1 + 8 
+                    self.errors.append(Token("ERROR", full_lexeme, line, col,
+                        self._format_error(line, error_col, "Invalid DIME", f"Decimal part exceeds 8-digit limit.")
+                    ))
+                    return
+            
+            # Format Value
+            formatted_int = stripped_int or "0" # "00" becomes "0"
+            
+            # Final Decimal Part
+            if final_dec_part == "":
+                final_dec_part = "0" 
+                
+            final_val = f"{formatted_int}.{final_dec_part}"
+            self._add_or_error("DIME-lit", final_val, line, col, "digit_delim")
         else:
-            # No dot → emit COIN token
-            self._add_or_error("COIN-lit", result, line, col, "digit_delim")
-
+            # COIN
+            formatted_int = stripped_int or "0" # "000" becomes "0"
+            final_val = f"{formatted_int}"
+            self._add_or_error("COIN-lit", final_val, line, col, "digit_delim")
         return
 
     def _make_identifier(self):
-        """Handles identifiers (DFA pg 79)."""
+        """Handles identifiers (DFA pg 69-70)."""
         line, col = self.line, self.col
         result = ""
 
-        if not (self.current_char.islower() or self.current_char == "_"):
-            # This should be unreachable if called from get_next_token
-            return
+        # This function is now only called if current_char is 'a'-'z'
+        if not self.current_char.islower():
+            return # Should be unreachable
 
         result += self.current_char
         self.advance()
 
-        # Identifier loop
+        # Identifier loop (States 189, 191, ...)
         while self.current_char is not None and (
             self.current_char.islower()
             or self.current_char.isdigit()
             or self.current_char == "_"
         ):
+            # Check length (max 20 chars) *before* adding
+            if len(result) >= 20:
+                # Consume the rest of the invalid identifier
+                while self.current_char is not None and (
+                    self.current_char.islower() or self.current_char.isdigit() or self.current_char == "_"
+                ):
+                    result += self.current_char
+                    self.advance()
+                
+                self.errors.append(
+                    Token(
+                        "ERROR",
+                        result,
+                        line,
+                        col,
+                        self._format_error(line, col + 20, "Invalid Identifier", "Exceeds 20-character limit.")
+                    )
+                )
+                return
+
             result += self.current_char
             self.advance()
-
-        # Check length (max 20 chars)
-        if len(result) > 20:
-            self.errors.append(
-                Token(
-                    "ERROR",
-                    result,
-                    line,
-                    col,
-                    f"identifier '{result}' exceeds 20 character limit",
-                )
-            )
-            return
 
         # We have a valid identifier. Check our Symbol Table.
         if result not in self.identifier_table:
             # New identifier, add it to the table
-            self.identifier_table[result] = f"id{len(self.identifier_table) + 1}"
+            self.identifier_table[result] = f"id{len(self.identifier_table) - len(self.RESERVED_WORDS) + 1}"
 
-        token_type = self.identifier_table[result]
+        token_type = "id" # The token *type* is 'id'
         
+        # Check delimiter
         self._add_or_error(token_type, result, line, col, "id_delim")
         return
 
     def _make_keyword(self):
-        """Handles all keywords by following the DFA Trie."""
+        """Handles all keywords by following the DFA Trie (pg 63-65)."""
         state = self.save()
         line, col = self.line, self.col
-        char = "" # Helper to build error message
+        char_build = "" # Helper to build error message
 
         # --- Branch A WORDS ---
         if self.current_char == 'A':
-            char = "A"
+            char_build = "A"
             self.advance()
             if self.current_char == 'B':  # ABYSS
-                char = "AB"
+                char_build = "AB"
                 self.advance()
                 if self.current_char == 'Y':
-                    char = "ABY"
+                    char_build = "ABY"
                     self.advance()
                     if self.current_char == 'S':
-                        char = "ABYS"
+                        char_build = "ABYS"
                         self.advance()
                         if self.current_char == 'S':
-                            char = "ABYSS"
+                            char_build = "ABYSS"
                             self.advance()
-                            # Delimiter: whitespace
+                            # Delimiter: whitespace 
                             if self.current_char is None or self.current_char.isspace():
                                 self.tokens.append(Token("ABYSS", "ABYSS", line, col))
                                 return
                             else:
                                 err_char = self.current_char if self.current_char else "EOF"
                                 self.errors.append(
-                                    Token("ERROR", char + err_char, line, col,
-                                          f"Invalid delimiter '{err_char}' after keyword ABYSS. Valid delimiters are: space, newline.")
+                                    Token("ERROR", char_build, line, col,
+                                          self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace after 'ABYSS', but got '{err_char}'.")
+                                    )
                                 )
                                 return
             elif self.current_char == 'D':  # ADRIFT
-                char = "AD"
+                char_build = "AD"
                 self.advance()
                 if self.current_char == 'R':
-                    char = "ADR"
+                    char_build = "ADR"
                     self.advance()
                     if self.current_char == 'I':
-                        char = "ADRI"
+                        char_build = "ADRI"
                         self.advance()
                         if self.current_char == 'F':
-                            char = "ADRIF"
+                            char_build = "ADRIF"
                             self.advance()
                             if self.current_char == 'T':
-                                char = "ADRIFT"
+                                char_build = "ADRIFT"
                                 self.advance()
-                                # Delimiter: whitespace, ':'
+                                # Delimiter: whitespace, ':' (TD pg 63, state 12)
                                 if self.current_char is None or self.current_char.isspace() or self.current_char == ':':
                                     self.tokens.append(Token("ADRIFT", "ADRIFT", line, col))
                                     return
                                 else:
                                     err_char = self.current_char if self.current_char else "EOF"
                                     self.errors.append(
-                                        Token("ERROR", char + err_char, line, col,
-                                              f"Invalid delimiter '{err_char}' after keyword ADRIFT. Valid delimiters are: space, newline, ':'")
+                                        Token("ERROR", char_build, line, col,
+                                              self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or ':' after 'ADRIFT', but got '{err_char}'.")
+                                        )
                                     )
                                     return
             elif self.current_char == 'H':  # AHOY
-                char = "AH"
+                char_build = "AH"
                 self.advance()
                 if self.current_char == 'O':
-                    char = "AHO"
+                    char_build = "AHO"
                     self.advance()
                     if self.current_char == 'Y':
-                        char = "AHOY"
+                        char_build = "AHOY"
                         self.advance()
-                        # Delimiter: '(' or whitespace
+                        # Delimiter: '(', whitespace (TD pg 63, state 16)
                         if self.current_char is None or self.current_char.isspace() or self.current_char == '(':
                             self.tokens.append(Token("AHOY", "AHOY", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword AHOY. Valid delimiters are: space, newline, '('")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or '(' after 'AHOY', but got '{err_char}'.")
+                                )
                             )
                             return
             elif self.current_char == 'S':  # ASK
-                char = "AS"
+                char_build = "AS"
                 self.advance()
                 if self.current_char == 'K':
-                    char = "ASK"
+                    char_build = "ASK"
                     self.advance()
-                    # Delimiter: '(' or whitespace
+                    # Delimiter: '(', whitespace (TD pg 63, state 19)
                     if self.current_char is None or self.current_char.isspace() or self.current_char == '(':
                         self.tokens.append(Token("ASK", "ASK", line, col))
                         return
                     else:
                         err_char = self.current_char if self.current_char else "EOF"
                         self.errors.append(
-                            Token("ERROR", char + err_char, line, col,
-                                  f"Invalid delimiter '{err_char}' after keyword ASK. Valid delimiters are: space, newline, '('")
-                        )
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or '(' after 'ASK', but got '{err_char}'.")
+                                )
+                            )
                         return
             elif self.current_char == 'Y':  # AYE
-                char = "AY"
+                char_build = "AY"
                 self.advance()
                 if self.current_char == 'E':
-                    char = "AYE"
+                    char_build = "AYE"
                     self.advance()
-                    # Delimiter: whitespace, &, |, ), !
-                    if self.current_char is None or self.current_char.isspace() or self.current_char in "&|!)":
+                    # Delimiter: aye_nay_delim (TD pg 63, state 22)
+                    if self._is_valid_delimiter("aye_nay_delim"):
                         self.tokens.append(Token("AYE", "AYE", line, col))
                         return
                     else:
                         err_char = self.current_char if self.current_char else "EOF"
                         self.errors.append(
-                            Token("ERROR", char + err_char, line, col,
-                                  f"Invalid delimiter '{err_char}' after keyword AYE. Valid delimiters are: space, newline, '&', '|', ')', '!'")
-                        )
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace, '&', '|', ')', or '!' after 'AYE', but got '{err_char}'.")
+                                )
+                            )
                         return
 
         # --- Branch B WORDS ---
         elif self.current_char == 'B':
-            char = "B"
+            char_build = "B"
             self.advance()
             if self.current_char == 'A':  # BACK
-                char = "BA"
+                char_build = "BA"
                 self.advance()
                 if self.current_char == 'C':
-                    char = "BAC"
+                    char_build = "BAC"
                     self.advance()
                     if self.current_char == 'K':
-                        char = "BACK"
+                        char_build = "BACK"
                         self.advance()
+                        # Delimiter: whitespace, '(', '!' (TD pg 63, state 27)
                         if self.current_char is None or self.current_char.isspace() or self.current_char in '(!':
                             self.tokens.append(Token("BACK", "BACK", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword BACK. Valid delimiters are: space, newline, '(', '!'")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace, '(', or '!' after 'BACK', but got '{err_char}'.")
+                                )
                             )
                             return
             elif self.current_char == 'O':  # BOOL
-                char = "BO"
+                char_build = "BO"
                 self.advance()
                 if self.current_char == 'O':
-                    char = "BOO"
+                    char_build = "BOO"
                     self.advance()
                     if self.current_char == 'L':
-                        char = "BOOL"
+                        char_build = "BOOL"
                         self.advance()
+                        # Delimiter: whitespace (TD pg 63, state 31)
                         if self.current_char is None or self.current_char.isspace():
                             self.tokens.append(Token("BOOL", "BOOL", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword BOOL. Valid delimiters are: space, newline.")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace after 'BOOL', but got '{err_char}'.")
+                                )
                             )
                             return
 
         # --- Branch C WORDS ---
         elif self.current_char == 'C':
-            char = "C"
+            char_build = "C"
             self.advance()
             if self.current_char == 'H':  # CHART
-                char = "CH"
+                char_build = "CH"
                 self.advance()
                 if self.current_char == 'A':
-                    char = "CHA"
+                    char_build = "CHA"
                     self.advance()
                     if self.current_char == 'R':
-                        char = "CHAR"
+                        char_build = "CHAR"
                         self.advance()
                         if self.current_char == 'T':
-                            char = "CHART"
+                            char_build = "CHART"
                             self.advance()
+                            # Delimiter: '(', whitespace (TD pg 63, state 37)
                             if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                 self.tokens.append(Token("CHART", "CHART", line, col))
                                 return
                             else:
                                 err_char = self.current_char if self.current_char else "EOF"
                                 self.errors.append(
-                                    Token("ERROR", char + err_char, line, col,
-                                          f"Invalid delimiter '{err_char}' after keyword CHART. Valid delimiters are: space, newline, '('")
+                                    Token("ERROR", char_build, line, col,
+                                          self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or '(' after 'CHART', but got '{err_char}'.")
+                                    )
                                 )
                                 return
             elif self.current_char == 'O':  # COIN or COURSE
-                char = "CO"
+                char_build = "CO"
                 self.advance()
                 if self.current_char == 'I':  # COIN
-                    char = "COI"
+                    char_build = "COI"
                     self.advance()
                     if self.current_char == 'N':
-                        char = "COIN"
+                        char_build = "COIN"
                         self.advance()
+                        # Delimiter: whitespace (TD pg 63, state 41)
                         if self.current_char is None or self.current_char.isspace():
                             self.tokens.append(Token("COIN", "COIN", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword COIN. Valid delimiters are: space, newline.")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace after 'COIN', but got '{err_char}'.")
+                                )
                             )
                             return
                 elif self.current_char == 'U':  # COURSE
-                    char = "COU"
+                    char_build = "COU"
                     self.advance()
                     if self.current_char == 'R':
-                        char = "COUR"
+                        char_build = "COUR"
                         self.advance()
                         if self.current_char == 'S':
-                            char = "COURS"
+                            char_build = "COURS"
                             self.advance()
                             if self.current_char == 'E':
-                                char = "COURSE"
+                                char_build = "COURSE"
                                 self.advance()
+                                # Delimiter: whitespace, ':' (TD pg 63, state 46)
                                 if self.current_char is None or self.current_char.isspace() or self.current_char == ':':
                                     self.tokens.append(Token("COURSE", "COURSE", line, col))
                                     return
                                 else:
                                     err_char = self.current_char if self.current_char else "EOF"
                                     self.errors.append(
-                                        Token("ERROR", char + err_char, line, col,
-                                              f"Invalid delimiter '{err_char}' after keyword COURSE. Valid delimiters are: space, newline, ':'")
+                                        Token("ERROR", char_build, line, col,
+                                              self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or ':' after 'COURSE', but got '{err_char}'.")
+                                        )
                                     )
                                     return
 
         # --- Branch D WORDS ---
         elif self.current_char == 'D':
-            char = "D"
+            char_build = "D"
             self.advance()
             if self.current_char == 'I':  # DIME
-                char = "DI"
+                char_build = "DI"
                 self.advance()
                 if self.current_char == 'M':
-                    char = "DIM"
+                    char_build = "DIM"
                     self.advance()
                     if self.current_char == 'E':
-                        char = "DIME"
+                        char_build = "DIME"
                         self.advance()
+                        # Delimiter: whitespace (TD pg 64, state 51)
                         if self.current_char is None or self.current_char.isspace():
                             self.tokens.append(Token("DIME", "DIME", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword DIME. Valid delimiters are: space, newline.")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace after 'DIME', but got '{err_char}'.")
+                                )
                             )
                             return
             elif self.current_char == 'R':  # DROP or DROPLOOK
-                char = "DR"
+                char_build = "DR"
                 self.advance()
                 if self.current_char == 'O':
-                    char = "DRO"
+                    char_build = "DRO"
                     self.advance()
                     if self.current_char == 'P':
-                        char = "DROP"
+                        char_build = "DROP"
                         self.advance()
 
                         # Check for DROPLOOK first
                         if self.current_char == 'L':  # DROPLOOK
-                            char = "DROPL"
+                            char_build = "DROPL"
                             self.advance()
                             if self.current_char == 'O':
-                                char = "DROPLO"
+                                char_build = "DROPLO"
                                 self.advance()
                                 if self.current_char == 'O':
-                                    char = "DROPLOO"
+                                    char_build = "DROPLOO"
                                     self.advance()
                                     if self.current_char == 'K':
-                                        char = "DROPLOOK"
+                                        char_build = "DROPLOOK"
                                         self.advance()
+                                        # Delimiter: '(', whitespace (TD pg 64, state 60)
                                         if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                             self.tokens.append(Token("DROPLOOK", "DROPLOOK", line, col))
                                             return
                                         else:
                                             err_char = self.current_char if self.current_char else "EOF"
                                             self.errors.append(
-                                                Token("ERROR", char + err_char, line, col,
-                                                      f"Invalid delimiter '{err_char}' after keyword DROPLOOK. Valid delimiters are: space, newline, '('")
+                                                Token("ERROR", char_build, line, col,
+                                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or '(' after 'DROPLOOK', but got '{err_char}'.")
+                                                )
                                             )
                                             return
-
+                        
                         # If not DROPLOOK, check for DROP
+                        # Delimiter: '[', whitespace (TD pg 64, state 55)
                         elif self.current_char is None or self.current_char.isspace() or self.current_char in '[':
                             self.tokens.append(Token("DROP", "DROP", line, col))
                             return
@@ -755,284 +721,308 @@ class Lexer:
                             # Neither DROP nor DROPLOOK had valid delimiters
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword DROP. Valid delimiters are: space, newline, '[', or 'L' (for DROPLOOK).")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace, '[', or 'L' (for DROPLOOK), but got '{err_char}'.")
+                                )
                             )
                             return
 
-
         # --- Branch E WORDS ---
         elif self.current_char == 'E':
-            char = "E"
+            char_build = "E"
             self.advance()
             if self.current_char == 'C':  # ECHO
-                char = "EC"
+                char_build = "EC"
                 self.advance()
                 if self.current_char == 'H':
-                    char = "ECH"
+                    char_build = "ECH"
                     self.advance()
                     if self.current_char == 'O':
-                        char = "ECHO"
+                        char_build = "ECHO"
                         self.advance()
+                        # Delimiter: '(', whitespace (TD pg 64, state 65)
                         if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                             self.tokens.append(Token("ECHO", "ECHO", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword ECHO. Valid delimiters are: space, newline, '('")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or '(' after 'ECHO', but got '{err_char}'.")
+                                )
                             )
                             return
 
         # --- Branch H WORDS ---
         elif self.current_char == 'H':
-            char = "H"
+            char_build = "H"
             self.advance()
             if self.current_char == 'A':  # HAUL
-                char = "HA"
+                char_build = "HA"
                 self.advance()
                 if self.current_char == 'U':
-                    char = "HAU"
+                    char_build = "HAU"
                     self.advance()
                     if self.current_char == 'L':
-                        char = "HAUL"
+                        char_build = "HAUL"
                         self.advance()
+                        # Delimiter: '[', whitespace (TD pg 64, state 70)
                         if self.current_char is None or self.current_char.isspace() or self.current_char in '[':
                             self.tokens.append(Token("HAUL", "HAUL", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword HAUL. Valid delimiters are: space, newline, '['")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or '[' after 'HAUL', but got '{err_char}'.")
+                                )
                             )
                             return
             elif self.current_char == 'E':  # HEAVE
-                char = "HE"
+                char_build = "HE"
                 self.advance()
                 if self.current_char == 'A':
-                    char = "HEA"
+                    char_build = "HEA"
                     self.advance()
                     if self.current_char == 'V':
-                        char = "HEAV"
+                        char_build = "HEAV"
                         self.advance()
                         if self.current_char == 'E':
-                            char = "HEAVE"
+                            char_build = "HEAVE"
                             self.advance()
+                            # Delimiter: '(', whitespace (TD pg 64, state 75)
                             if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                 self.tokens.append(Token("HEAVE", "HEAVE", line, col))
                                 return
                             else:
                                 err_char = self.current_char if self.current_char else "EOF"
                                 self.errors.append(
-                                    Token("ERROR", char + err_char, line, col,
-                                          f"Invalid delimiter '{err_char}' after keyword HEAVE. Valid delimiters are: space, newline, '('")
+                                    Token("ERROR", char_build, line, col,
+                                          self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or '(' after 'HEAVE', but got '{err_char}'.")
+                                    )
                                 )
                                 return
             elif self.current_char == 'O':  # HOIST
-                char = "HO"
+                char_build = "HO"
                 self.advance()
                 if self.current_char == 'I':
-                    char = "HOI"
+                    char_build = "HOI"
                     self.advance()
                     if self.current_char == 'S':
-                        char = "HOIS"
+                        char_build = "HOIS"
                         self.advance()
                         if self.current_char == 'T':
-                            char = "HOIST"
+                            char_build = "HOIST"
                             self.advance()
+                            # Delimiter: '(', whitespace (TD pg 64, state 80)
                             if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                                 self.tokens.append(Token("HOIST", "HOIST", line, col))
                                 return
                             else:
                                 err_char = self.current_char if self.current_char else "EOF"
                                 self.errors.append(
-                                    Token("ERROR", char + err_char, line, col,
-                                          f"Invalid delimiter '{err_char}' after keyword HOIST. Valid delimiters are: space, newline, '('")
+                                    Token("ERROR", char_build, line, col,
+                                          self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or '(' after 'HOIST', but got '{err_char}'.")
+                                    )
                                 )
                                 return
 
         # --- Branch L WORDS ---
         elif self.current_char == 'L':
-            char = "L"
+            char_build = "L"
             self.advance()
             if self.current_char == 'A':  # LAND
-                char = "LA"
+                char_build = "LA"
                 self.advance()
                 if self.current_char == 'N':
-                    char = "LAN"
+                    char_build = "LAN"
                     self.advance()
                     if self.current_char == 'D':
-                        char = "LAND"
+                        char_build = "LAND"
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace() or self.current_char in '!':
+                        # Delimiter: '!' (TD pg 64, state 85)
+                        if self.current_char == '!':
                             self.tokens.append(Token("LAND", "LAND", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword LAND. Valid delimiters are: space, newline, '!'")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected '!' after 'LAND', but got '{err_char}'.")
+                                )
                             )
                             return
             elif self.current_char == 'O':  # LOCKE or LOOK
-                char = "LO"
+                char_build = "LO"
                 self.advance()
                 if self.current_char == 'C':  # LOCKE
-                    char = "LOC"
+                    char_build = "LOC"
                     self.advance()
                     if self.current_char == 'K':
-                        char = "LOCK"
+                        char_build = "LOCK"
                         self.advance()
                         if self.current_char == 'E':
-                            char = "LOCKE"
+                            char_build = "LOCKE"
                             self.advance()
+                            # Delimiter: whitespace (TD pg 64, state 90)
                             if self.current_char is None or self.current_char.isspace():
                                 self.tokens.append(Token("LOCKE", "LOCKE", line, col))
                                 return
                             else:
                                 err_char = self.current_char if self.current_char else "EOF"
                                 self.errors.append(
-                                    Token("ERROR", char + err_char, line, col,
-                                          f"Invalid delimiter '{err_char}' after keyword LOCKE. Valid delimiters are: space, newline.")
+                                    Token("ERROR", char_build, line, col,
+                                          self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace after 'LOCKE', but got '{err_char}'.")
+                                    )
                                 )
                                 return
                 elif self.current_char == 'O':  # LOOK
-                    char = "LOO"
+                    char_build = "LOO"
                     self.advance()
                     if self.current_char == 'K':
-                        char = "LOOK"
+                        char_build = "LOOK"
                         self.advance()
+                        # Delimiter: '(', whitespace (TD pg 64, state 93)
                         if self.current_char is None or self.current_char.isspace() or self.current_char in '(':
                             self.tokens.append(Token("LOOK", "LOOK", line, col))
+                            return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword LOOK. Valid delimiters are: space, newline, '('")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace or '(' after 'LOOK', but got '{err_char}'.")
+                                )
                             )
-                        return
-
+                            return
 
         # --- Branch M WORDS ---
         elif self.current_char == 'M':
-            char = "M"
+            char_build = "M"
             self.advance()
             if self.current_char == 'A':  # MAST
-                char = "MA"
+                char_build = "MA"
                 self.advance()
                 if self.current_char == 'S':
-                    char = "MAS"
+                    char_build = "MAS"
                     self.advance()
                     if self.current_char == 'T':
-                        char = "MAST"
+                        char_build = "MAST"
                         self.advance()
+                        # Delimiter: whitespace (TD pg 65, state 98)
                         if self.current_char is None or self.current_char.isspace():
                             self.tokens.append(Token("MAST", "MAST", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword MAST. Valid delimiters are: space, newline.")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace after 'MAST', but got '{err_char}'.")
+                                )
                             )
                             return
 
         # --- Branch N WORDS ---
         elif self.current_char == 'N':
-            char = "N"
+            char_build = "N"
             self.advance()
             if self.current_char == 'A':  # NAY
-                char = "NA"
+                char_build = "NA"
                 self.advance()
                 if self.current_char == 'Y':
-                    char = "NAY"
+                    char_build = "NAY"
                     self.advance()
-                    if self.current_char is None or self.current_char.isspace() or self.current_char in "&|!)":
+                    # Delimiter: aye_nay_delim (TD pg 65, state 102)
+                    if self._is_valid_delimiter("aye_nay_delim"):
                         self.tokens.append(Token("NAY", "NAY", line, col))
                         return
                     else:
                         err_char = self.current_char if self.current_char else "EOF"
                         self.errors.append(
-                            Token("ERROR", char + err_char, line, col,
-                                  f"Invalid delimiter '{err_char}' after keyword NAY. Valid delimiters are: space, newline, '&', '|', ')', '!'")
-                        )
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace, '&', '|', ')', or '!' after 'NAY', but got '{err_char}'.")
+                                )
+                            )
                         return
 
         # --- Branch P WORDS ---
         elif self.current_char == 'P':
-            char = "P"
+            char_build = "P"
             self.advance()
             if self.current_char == 'A':  # PARCH
-                char = "PA"
+                char_build = "PA"
                 self.advance()
                 if self.current_char == 'R':
-                    char = "PAR"
+                    char_build = "PAR"
                     self.advance()
                     if self.current_char == 'C':
-                        char = "PARC"
+                        char_build = "PARC"
                         self.advance()
                         if self.current_char == 'H':
-                            char = "PARCH"
+                            char_build = "PARCH"
                             self.advance()
+                            # Delimiter: whitespace (TD pg 65, state 108)
                             if self.current_char is None or self.current_char.isspace():
                                 self.tokens.append(Token("PARCH", "PARCH", line, col))
                                 return
                             else:
                                 err_char = self.current_char if self.current_char else "EOF"
                                 self.errors.append(
-                                    Token("ERROR", char + err_char, line, col,
-                                          f"Invalid delimiter '{err_char}' after keyword PARCH. Valid delimiters are: space, newline.")
+                                    Token("ERROR", char_build, line, col,
+                                          self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace after 'PARCH', but got '{err_char}'.")
+                                    )
                                 )
                                 return
 
         # --- Branch S WORDS ---
         elif self.current_char == 'S':
-            char = "S"
+            char_build = "S"
             self.advance()
             if self.current_char == 'A':  # SAIL
-                char = "SA"
+                char_build = "SA"
                 self.advance()
                 if self.current_char == 'I':
-                    char = "SAI"
+                    char_build = "SAI"
                     self.advance()
                     if self.current_char == 'L':
-                        char = "SAIL"
+                        char_build = "SAIL"
                         self.advance()
-                        if self.current_char is None or self.current_char.isspace() or self.current_char in '!':
+                        # Delimiter: '!' (TD pg 65, state 113)
+                        if self.current_char == '!':
                             self.tokens.append(Token("SAIL", "SAIL", line, col))
                             return
                         else:
                             err_char = self.current_char if self.current_char else "EOF"
                             self.errors.append(
-                                Token("ERROR", char + err_char, line, col,
-                                      f"Invalid delimiter '{err_char}' after keyword SAIL. Valid delimiters are: space, newline, '!'")
+                                Token("ERROR", char_build, line, col,
+                                      self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected '!' after 'SAIL', but got '{err_char}'.")
+                                )
                             )
                             return
             elif self.current_char == 'C':  # SCROLL
-                char = "SC"
+                char_build = "SC"
                 self.advance()
                 if self.current_char == 'R':
-                    char = "SCR"
+                    char_build = "SCR"
                     self.advance()
                     if self.current_char == 'O':
-                        char = "SCRO"
+                        char_build = "SCRO"
                         self.advance()
                         if self.current_char == 'L':
-                            char = "SCROL"
+                            char_build = "SCROL"
                             self.advance()
                             if self.current_char == 'L':
-                                char = "SCROLL"
+                                char_build = "SCROLL"
                                 self.advance()
+                                # Delimiter: whitespace (TD pg 65, state 119)
                                 if self.current_char is None or self.current_char.isspace():
                                     self.tokens.append(Token("SCROLL", "SCROLL", line, col))
                                     return
                                 else:
                                     err_char = self.current_char if self.current_char else "EOF"
                                     self.errors.append(
-                                        Token("ERROR", char + err_char, line, col,
-                                              f"Invalid delimiter '{err_char}' after keyword SCROLL. Valid delimiters are: space, newline.")
+                                        Token("ERROR", char_build, line, col,
+                                              self._format_error(self.line, self.col, "Invalid Delimiter", f"Expected whitespace after 'SCROLL', but got '{err_char}'.")
+                                        )
                                     )
                                     return
 
@@ -1042,7 +1032,7 @@ class Lexer:
 
 
     def _make_uppercase_error(self):
-        """Creates an ERROR token for an invalid uppercase identifier."""
+        """Creates an ERROR token for an invalid uppercase string."""
         line, col = self.line, self.col
         # We need to read the whole invalid word
         result = ""
@@ -1052,11 +1042,13 @@ class Lexer:
             result += self.current_char
             self.advance()
 
-        # --- MODIFIED: specific error ---
-        if result.isupper():
-             error_msg = f"Invalid keyword '{result}'. Check spelling or delimiters."
-        else:
-             error_msg = f"Invalid identifier or keyword '{result}'. Identifiers must start with a lowercase letter."
+        general = "Invalid Identifier"
+        specific = f"'{result}' is not a valid identifier. Identifiers must start with a lowercase letter."
+        
+        # Specific Error: Check if it's an all-caps word that *isn't* a keyword
+        if result.isupper() and result not in self.RESERVED_WORDS:
+            general = "Invalid Keyword"
+            specific = f"'{result}' is not a recognized reserved word. Check spelling."
 
         self.errors.append(
             Token(
@@ -1064,21 +1056,55 @@ class Lexer:
                 result,
                 line,
                 col,
-                error_msg,
+                self._format_error(line, col, general, specific)
             )
         )
 
-    # SCROLL LITERALS
     def _make_string_literal(self):
-        """Handles SCROLL literals (DFA pg 84)."""
+        """Handles SCROLL literals (DFA pg 74)."""
         line, col = self.line, self.col
         result = ""
         self.advance()  # consume the opening "
+        
+        # We need to build the *visual* lexeme for error reporting
+        visual_lexeme = '"'
+
+        # --- MODIFIED: Check for empty string ---
+        # Rule 2 (pg 13): "It must consist of at least one (1) ASCII character"
+        if self.current_char == '"':
+            visual_lexeme += '"'
+            self.advance() # consume closing "
+            self.errors.append(
+                Token(
+                    "ERROR",
+                    visual_lexeme,
+                    line,
+                    col,
+                    self._format_error(line, col, "Invalid SCROLL", "SCROLL literal cannot be empty.")
+                )
+            )
+            return
+        # --- End of modification ---
 
         while self.current_char is not None and self.current_char != '"':
+            if self.current_char == "\n":
+                # Unterminated string at newline
+                self.errors.append(
+                    Token("ERROR", visual_lexeme, line, col, 
+                    self._format_error(line, col, "Invalid SCROLL", "Unterminated string literal. Reached newline."))
+                )
+                return
+
             if self.current_char == "\\":
-                # Handle escape sequences
-                self.advance()
+                visual_lexeme += "\\"
+                self.advance() # consume '\'
+                
+                if self.current_char is None:
+                    self.errors.append(Token("ERROR", visual_lexeme, line, col,
+                        self._format_error(self.line, self.col, "Invalid SCROLL", "Unterminated escape sequence at end of file.")))
+                    return
+                
+                visual_lexeme += self.current_char
                 if self.current_char == "n":
                     result += "\n"
                 elif self.current_char == "t":
@@ -1090,48 +1116,61 @@ class Lexer:
                     self.errors.append(
                         Token(
                             "ERROR",
-                            f"\\{self.current_char}",
+                            visual_lexeme,
                             self.line,
                             self.col - 1,
-                            "invalid escape sequence",
+                            self._format_error(self.line, self.col - 1, "Invalid SCROLL", f"Unrecognized escape sequence '\\{self.current_char}'.")
                         )
                     )
-                    result += self.current_char  # Add it anyway to continue parsing
+                    # We consume the invalid char and continue
             else:
                 result += self.current_char
+                visual_lexeme += self.current_char
 
             self.advance()
 
         if self.current_char is None:
             # Unterminated string
             self.errors.append(
-                Token("ERROR", f'"{result}', line, col, "Unterminated SCROLL literal. Expected '\"'.")
+                Token("ERROR", visual_lexeme, line, col, self._format_error(line, col, "Unterminated SCROLL", "Reached end of file. Expected '\"'."))
             )
             return
 
         # Consume the closing "
+        visual_lexeme += '"'
         self.advance()
         # Check for valid delimiter
-        self._add_or_error("SCROLL-lit", f'"{result}"', line, col, "scr_delim")
+        self._add_or_error("SCROLL-lit", visual_lexeme, line, col, "scr_delim")
         return
 
     def _make_parch_literal(self):
-        """Handles PARCH literals (DFA pg 84)."""
+        """Handles PARCH literals (DFA pg 74)."""
         line, col = self.line, self.col
+        visual_lexeme = "'"
         self.advance()  # consume the opening '
 
         if self.current_char is None:
             self.errors.append(
-                Token("ERROR", "'", line, col, "Empty or unterminated PARCH literal. Must be 'c'.")
+                Token("ERROR", visual_lexeme, line, col, self._format_error(line, col, "Invalid PARCH", "Empty or unterminated character literal. Must be 'c'."))
+            )
+            return
+            
+        if self.current_char == "'":
+            # Empty PARCH: ''
+            visual_lexeme += "'"
+            self.advance() # consume closing '
+            self.errors.append(
+                Token("ERROR", visual_lexeme, line, col, self._format_error(line, col, "Invalid PARCH", "Empty character literal. Must be 'c'."))
             )
             return
 
         char = self.current_char
+        visual_lexeme += char
         self.advance()  # consume the char
 
         if self.current_char != "'":
-            # We found an error. Consume until the closing ' or whitespace
-            error_lexeme = f"'{char}"
+            # Error: 'ab' or 'ab...
+            error_lexeme = visual_lexeme
             while (
                 self.current_char is not None
                 and self.current_char != "'"
@@ -1141,14 +1180,15 @@ class Lexer:
                 self.advance()
 
             error_msg = ""
+            general = "Invalid PARCH"
             if self.current_char == "'":
                 # Found 'abc'
                 error_lexeme += "'"
                 self.advance()  # Consume the closing quote
-                error_msg = "PARCH literal must be exactly one character long."
+                specific = "Must be exactly one character long."
             else:
                 # Found 'abc or 'abc<space>
-                error_msg = "Unclosed PARCH literal. Must be one character followed by '."
+                specific = "Unclosed character literal. Expected '."
 
             self.errors.append(
                 Token(
@@ -1156,25 +1196,23 @@ class Lexer:
                     error_lexeme,
                     line,
                     col,
-                    error_msg,
+                    self._format_error(line, col, general, specific)
                 )
             )
             return
 
         # Consume the closing '
+        visual_lexeme += "'"
         self.advance()
         # Check for valid delimiter
-        self._add_or_error("PARCH-lit", f"'{char}'", line, col, "parch_delim")
+        self._add_or_error("PARCH-lit", visual_lexeme, line, col, "parch_delim")
         return
 
     def _make_symbol(self):
-        """Handles all symbols (DFAs pg 76-78)."""
+        """Handles all symbols (DFAs pg 66-68)."""
         char = self.current_char
         line, col = self.line, self.col
         self.advance()  # Consume the first character
-
-        # This is where all the DFAs are implemented
-        # We use our helper _add_or_error(type, value, line, col, delim_set_name)
 
         if char == "+":
             if self.current_char == "#":  # Unary +#
@@ -1188,7 +1226,7 @@ class Lexer:
             return
 
         elif char == "-":
-            # NOTE: Negative numbers are handled in tokenize()
+            # This is *only* a symbol, never part of a number.
             if self.current_char == "#":  # Unary -#
                 self.advance()
                 self._add_or_error("-#", "-#", line, col, "unary_hash_delim")
@@ -1202,7 +1240,7 @@ class Lexer:
         elif char == "!":
             if self.current_char == "!":  # Terminator !!
                 self.advance()
-                self._add_or_error("!!", "!!", line, col, "default") # No delim specified, use default
+                self._add_or_error("!!", "!!", line, col, "default") 
             elif self.current_char == "=":  # !=
                 self.advance()
                 self._add_or_error("!=", "!=", line, col, "log_op_delim")
@@ -1217,40 +1255,38 @@ class Lexer:
             if self.current_char == "=":  # ==
                 self.advance()
                 self._add_or_error("==", "==", line, col, "log_op_delim")
-            else:  # =
-                self.errors.append(
-                    Token("ERROR", "=", line, col, f"Invalid character '='. Did you mean '==' or just ' '?")
-                )
+            else:  # = (Assignment)
+                self._add_or_error("=", "=", line, col, "assign_delim")
             return
 
         # Single-char grouping symbols
-        elif char == "(":  #
+        elif char == "(":
             self._add_or_error("(", "(", line, col, "openp_delim")
             return
-        elif char == ")":  #
+        elif char == ")":
             self._add_or_error(")", ")", line, col, "closep_delim")
             return
-        elif char == "[":  #
+        elif char == "[":
             self._add_or_error("[", "[", line, col, "opensb_delim")
             return
-        elif char == "]":  #
+        elif char == "]":
             self._add_or_error("]", "]", line, col, "closesb_delim")
             return
-        elif char == "{":  #
+        elif char == "{":
             self._add_or_error("{", "{", line, col, "opencb_delim")
             return
-        elif char == "}":  #
+        elif char == "}":
             self._add_or_error("}", "}", line, col, "closecb_delim")
             return
 
         # Other single-char symbols
         elif char == ",":
-            self._add_or_error(",", ",", line, col, "default") # No delim specified, use default
+            self._add_or_error(",", ",", line, col, "default") 
             return
-        elif char == "@":  #
+        elif char == "@":
             self._add_or_error("@", "@", line, col, "at_delim")
             return
-        elif char == ":":  #
+        elif char == ":":
             self._add_or_error(":", ":", line, col, "colon_delim")
             return
 
@@ -1279,24 +1315,20 @@ class Lexer:
                 self._add_or_error("%", "%", line, col, "gen_op_delim")
             return
 
-        elif char == "^":  # No ^_op_delim in PDF, using gen_op_anim
-            if self.current_char == "=":
+        elif char == "^":
+            if self.current_char == "=": # ^=
                 self.advance()
                 self._add_or_error("^=", "^=", line, col, "assign_delim")
-            else:
-                self.errors.append(
-                    Token("ERROR", "^", line, col, f"Invalid character '^'. Did you mean '^='?")
-                )
+            else: # ^ (Exponent)
+                self._add_or_error("^", "^", line, col, "gen_op_delim")
             return
 
         elif char == "&":
             if self.current_char == "&":  # &&
                 self.advance()
                 self._add_or_error("&&", "&&", line, col, "log_op_delim")
-            else:  # &
-                self.errors.append(
-                    Token("ERROR", "&", line, col, f"Invalid character '&'. Did you mean '&&'?")
-                )
+            else:  # & (Concatenation)
+                self._add_or_error("&", "&", line, col, "concat_delim")
             return
 
         elif char == "|":
@@ -1305,7 +1337,7 @@ class Lexer:
                 self._add_or_error("||", "||", line, col, "log_op_delim")
             else: # Single '|' is not a token in the PDF
                 self.errors.append(
-                    Token("ERROR", char, line, col, f"Invalid character '{char}'. Did you mean '||'?")
+                    Token("ERROR", char, line, col, self._format_error(line, col, "Invalid Symbol", "Single '|' is not an operator. Did you mean '||'?"))
                 )
             return
 
@@ -1327,7 +1359,6 @@ class Lexer:
 
         #Checks for invalid COIN/DIME literals starting with '.' e.g .13939001
         elif char == ".":
-            # This is not a symbol in the PDF, so your error is correct.
             if self.current_char is not None and self.current_char.isdigit():
                 invalid_lexeme = "."
                 while self.current_char is not None and self.current_char.isdigit():
@@ -1339,20 +1370,20 @@ class Lexer:
                         invalid_lexeme,
                         line,
                         col,
-                        "Invalid COIN/DIME literal: Cannot start with '.'"
+                        self._format_error(line, col, "Invalid DIME", "Cannot start with '.'. Use '0.' for decimals.")
                     )
                 )
                 return
             else:
                 # A lone '.' is not in the reserved symbols
                 self.errors.append(
-                    Token("ERROR", char, line, col, f"Invalid character '{char}'.")
+                    Token("ERROR", char, line, col, self._format_error(line, col, "Invalid Token", f"Unrecognized character '{char}'."))
                 )
             return
 
         # If we get here, it's a symbol we haven't implemented
         self.errors.append(
-            Token("ERROR", char, line, col, f"Unrecognized character '{char}'.")
+            Token("ERROR", char, line, col, self._format_error(line, col, "Invalid Token", f"Unrecognized character '{char}'."))
         )
 
     # --- Public Main Method ---
@@ -1382,15 +1413,8 @@ class Lexer:
 
             # Skip comments
             if char == "~":
-                if self.skip_comment():
-                    continue  # Go back to start of while loop
-                else:
-                    # This case means we just have a '~' by itself,,, which is an invalid character.
-                    self.errors.append(
-                        Token("ERROR", char, line, col, f"Invalid character '{char}'. Comments must be '~\n' (single-line) or '~( ... )~' (multi-line).")
-                    )
-                    self.advance()
-                    continue
+                self.skip_comment() # This function appends its own tokens/errors
+                continue  # Go back to start of while loop
 
             # Check for Keywords (Uppercase)
             if char.isupper():
@@ -1398,17 +1422,25 @@ class Lexer:
                 continue
 
             # Check for Identifiers (Lowercase or _)
-            if char.islower() or char == "_":
-                self._make_identifier()
+            if char.islower():
+                self._make_identifier() # Only call if it starts with lowercase
                 continue
+            elif char == '_':
+                 self.errors.append(
+                    Token(
+                        "ERROR",
+                        "_",
+                        line,
+                        col,
+                        self._format_error(line, col, "Invalid Identifier", "Identifier must start with a lowercase letter.")
+                    )
+                )
+                 self.advance() # consume the '_' to prevent looping
+                 continue
 
             # Check for Numbers (COIN or DIME)
-            # Note: We also check for '-' here, but _make_number()
-            # needs to be smart enough to know if it's a number or
-            # the subtraction operator.
-            if char.isdigit() or (
-                char == "-" and self.peek() is not None and self.peek().isdigit()
-            ):
+            # ONLY checks for digit
+            if char.isdigit():
                 self._make_number()
                 continue
 
@@ -1424,13 +1456,13 @@ class Lexer:
 
             # Check for all other symbols
             try:
-                # This will catch symbols and any remaining invalid chars
+                # Catch any invalid symbols or characters
                 self._make_symbol()
             except Exception as e:
                 self.errors.append(
-                    Token("ERROR", char, line, col, f"Unexpected lexer error: {e}")
+                    Token("ERROR", char, line, col, self._format_error(line, col, "Lexer Crash", f"Unexpected error: {e}"))
                 )
-                self.advance()  # Ensure we don't loop forever
+                self.advance()  # Prevent looping
 
-        # End of File
+        # End of File 
         return self.tokens, self.errors
