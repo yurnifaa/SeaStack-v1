@@ -36,6 +36,9 @@ class Lexer(
         self.token_start_line = 1
         self.token_start_col = 1
 
+        # --- Digit Sets ---
+        self.isDigit = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'}
+
     # Mark the start of a new token
     def mark_token_start(self):
         self.token_start_pos = self.pos
@@ -72,6 +75,18 @@ class Lexer(
     def restore(self, state):
         self.pos, self.line, self.col, self.current_char = state
 
+    # Check if '-' should be unary negative
+    def is_negative_start(self):
+        """Return True if '-' should be treated as unary negative."""
+        if self.pos == 0:
+            return True  # start of input
+        prev_char = self.text[self.pos - 1]
+        # Pwede palitan galing sa regular definitions natin
+        operator_set = {'+', '-', '*', '/', '%', '=', '!', '<', '>', '&', '|', '(', '[', '{', ',', ':'}
+        if prev_char.isspace() or prev_char in operator_set:
+            return True
+        return False
+
     # --- Delimiter Comparison Helper ---
     def _comp_delims(self, delimiter_set):
             return self.current_char in delimiter_set or self.current_char is None
@@ -103,24 +118,25 @@ class Lexer(
         if char == "*": return self.rs132()
         if char == "/": return self.rs136()
         if char == "%": return self.rs140()
-        if char == "=": return self.rs144()
-        if char == "!": return self.rs148()
-        if char == "<": return self.rs156()
-        if char == ">": return self.rs160()
-        if char == "&": return self.rs164()
-        if char == "|": return self.rs168()
-        if char == "{": return self.rs171()
-        if char == "}": return self.rs173()
-        if char == "(": return self.rs175()
-        if char == ")": return self.rs177()
-        if char == "[": return self.rs179()
-        if char == "]": return self.rs181()
-        if char == "@": return self.rs183()
-        if char == ":": return self.rs185()
-        if char == "$": return self.rs185()
+        if char == "^": return self.rs144()
+        if char == "=": return self.rs148()
+        if char == "!": return self.rs152()
+        if char == "<": return self.rs160()
+        if char == ">": return self.rs164()
+        if char == "&": return self.rs168()
+        if char == "|": return self.rs172()
+        if char == "{": return self.rs175()
+        if char == "}": return self.rs177()
+        if char == "(": return self.rs179()
+        if char == ")": return self.rs181()
+        if char == "[": return self.rs183()
+        if char == "]": return self.rs185()
+        if char == "@": return self.rs187()
+        if char == ":": return self.rs189()
+        if char == "$": return self.rs191()
 
         # --- Numbers (COIN and DIME) ---
-        if char in Delimiters._get_delimiters()["DIGIT"]:  
+        if char in Delimiters._get_delimiters()["DIGIT"]:
             self.mark_token_start()
             return self.c233()  # NULL ENTRY
 
@@ -129,7 +145,8 @@ class Lexer(
         if char == '"': return self.s287()  # Scroll literal
 
         # --- Comments ---
-        if char == "~": return self.cm287()
+        if char == "~":
+            return self.cm293()
 
         # --- Whitespace / Newline handling ---
         if char.isspace():

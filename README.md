@@ -12,18 +12,34 @@ This built as part of an academic project in automata theory and formal language
 ### Project Structure
 ```plaintext
 SEASTACK/
+├── .gitignore                 # Tells Git which files to ignore
 ├── .vscode/
-│   └── settings.json
-├── app.py           # Main application (RUN THIS FILE)
+│   └── settings.json          # VS Code settings
+├── app.py                     # --- MAIN APPLICATION (RUN THIS FILE) ---
+│
 ├── backend/
-│   ├── __init__.py
-│   ├── lexer.py         # The core lexer logic
-│   └── compiler_interface.py # File to safely call the lexer
-└── web_ui/
-    ├── main.html      # The HTML structure for the UI
-    ├── style.css      # All CSS styling
-    ├── app.js         # All frontend JavaScript
-    └── eel.js         # Required by Eel library
+│   ├── init.py                # Makes the 'backend' folder a Python package
+│   ├── lexer.py               # The main lexer class
+│   ├── lexer_token.py         # Defines the 'Token' class
+│   │
+│   ├── compiler_interface.py  # The main bridge called by app.py
+│   │
+│   ├── delimiters.py          # Holds all constant lists (delimiters, digits, etc.)
+│   │
+│   ├── comment_handler.py     # Logic for parsing comments (e.g., ~ and ~()~)
+│   ├── digit_handler.py       # Logic for parsing COIN/DIME literals
+│   ├── identifier_handler.py  # Logic for parsing identifiers (identifier #1, identifier #2...)
+│   ├── literal_handler.py     # Logic for parsing SCROLL and PARCH
+│   ├── reservedword_handler.py # Logic for parsing all keywords (AHOY, COIN, etc.)
+│   └── symbol_handler.py      # Logic for parsing all symbols (+, =, !!, !=, etc.)
+│
+└── frontend/
+├── assets/
+│   └── LOGO.png               # The SeaStack logo
+├── app.js                     # All frontend JavaScript logic
+├── eel.js                     # Required Eel library 
+├── main.html                  # The HTML skeleton for the UI
+└── style.css                  # All CSS styling
  ```
 
 ### How to Run
