@@ -76,33 +76,25 @@ class Lexer(
     def _comp_delims(self, delimiter_set):
             return self.current_char in delimiter_set or self.current_char is None
 
-    # --- DFA Entry ---
+    # --- Transition Diagram Entry ---
     def state0(self):
         """DFA entry point for all token types"""
         if self.current_char is None:
-            return None  # End of file
+            return None 
 
         saved_state = self.save()
         char = self.current_char
 
         # --- Reserved Words ---
-        token = None
-        if char == 'A': token = self.rw1()
-        elif char == 'B': token = self.rw23()
-        elif char == 'C': token = self.rw32()
-        elif char == 'D': token = self.rw47()
-        elif char == 'E': token = self.rw61()
-        elif char == 'H': token = self.rw66()
-        elif char == 'L': token = self.rw81()
-        elif char == 'M': token = self.rw94()
-        elif char == 'N': token = self.rw99()
-        elif char == 'P': token = self.rw103()
-        elif char == 'S': token = self.rw109()
-
-        if token:
-            return token
-        else:
-            self.restore(saved_state)
+        if char.isupper():
+            # We call the MAIN entry point, not the internal states.
+            # _make_keyword() will call rw1, rw2, etc. internally.
+            # This will return a valid token OR None (if it was an error)
+            return self._make_keyword()
+        
+        # --- Identifiers ---
+        if char.islower() or char == "_":
+            return self._make_identifier()
 
         # --- Symbols / Operators ---
         delims = Delimiters._get_delimiters()
@@ -139,24 +131,24 @@ class Lexer(
         # --- Comments ---
         if char == "~": return self.cm287()
 
-        # --- Identifiers ---
-        if char.islower() or char == "_":
-            return self.c_identifier()  # Define DFA for identifier in mixin
-
         # --- Whitespace / Newline handling ---
         if char.isspace():
             self.advance()
             return None  # Skip whitespace
 
-        # --- Unknown / Error ---
-        self.errors.append(Token("ERROR", char, self.line, self.col, f"Invalid character '{char}'"))
+        # --- CATCH-ALL for invalid characters ---
+        # If we get here, no handler recognized the character.
+        err_token = Token("ERROR", char, self.line, self.col, f"Invalid character '{char}'")
+        self.errors.append(err_token)
         self.advance()
-        return None
-
+        return None # Return None so it's not tokenized
+    
     # --- Public Main Method ---
     def tokenize(self):
-        """Tokenizes the entire input using the state0 DFA."""
+        """Tokenizes the entire input using the state0 Transition Diagram."""
         while self.current_char is not None:
+            self.mark_token_start() 
+            
             tok = self.state0()
             if tok:
                 if isinstance(tok, list):
@@ -164,80 +156,3 @@ class Lexer(
                 else:
                     self.tokens.append(tok)
         return self.tokens, self.errors
-
-    """ def tokenize(self):
-        
-        The main entry point. Consumes the entire text and returns
-        a list of tokens and a list of errors.
-
-        # while self.current_char is not None:
-
-            # line, col = self.line, self.col
-            char = self.current_char
-
-            # Handle ALL whitespace (space, tab, newline, carriage return, etc.)
-            if char.isspace():
-                if char == "\n":
-                    self.tokens.append(Token("newline", "\\n", line, col))
-                elif char == " ":
-                    self.tokens.append(Token("space", "space", line, col))
-                elif char == "\t":
-                    self.tokens.append(Token("space", "space", line, col))
-                # We ignore other whitespace like \r by just advancing
-                self.advance()
-                continue  # Go back to start of while loop
-
-            # Skip comments
-            if char == "~":
-                if self.skip_comment():
-                    continue  # Go back to start of while loop
-                else:
-                    # This case means we just have a '~' by itself,,, which is an invalid character.
-                    self.errors.append(
-                        Token("ERROR", char, line, col, f"invalid character '{char}'")
-                    )
-                    self.advance()
-                    continue
-
-            # Check for Keywords (Uppercase)
-            if char.isupper():
-                self._make_keyword()
-                continue
-
-            # Check for Identifiers (Lowercase or _)
-            if char.islower() or char == "_":
-                self._make_identifier()
-                continue
-
-            # Check for Numbers (COIN or DIME)
-            # Note: We also check for '-' here, but _make_number()
-            # needs to be smart enough to know if it's a number or
-            # the subtraction operator.
-            if char.isdigit() or (
-                char == "-" and self.peek() is not None and self.peek().isdigit()
-            ):
-                self.c230()
-                continue
-
-            # Check for SCROLL literal
-            if char == '"':
-                self._make_string_literal()
-                continue
-
-            # Check for PARCH literal
-            if char == "'":
-                self._make_parch_literal()
-                continue
-
-            # Check for all other symbols
-            try:
-                # This will catch symbols and any remaining invalid chars
-                self._make_symbol()
-            except Exception as e:
-                self.errors.append(
-                    Token("ERROR", char, line, col, f"unexpected lexer error: {e}")
-                )
-                self.advance()  # Ensure we don't loop forever
-
-        # End of File
-        return self.tokens, self.errors """

@@ -4,12 +4,11 @@ from lexer_token import Token
 class IdentifierHandler:
     
     def _make_identifier(self):
-        """Handles identifiers (DFA pg 79)."""
+        """Handles identifiers (DFA pg 79) and RETURNS the token."""
         line, col = self.line, self.col
         result = ""
 
         if not (self.current_char.islower() or self.current_char == "_"):
-            # This should be unreachable if called from get_next_token
             return
 
         result += self.current_char
@@ -24,25 +23,26 @@ class IdentifierHandler:
             result += self.current_char
             self.advance()
 
-        # Do it in TD style: 187 -> 226
         # Check length (max 20 chars)
         if len(result) > 20:
-            self.errors.append(
-                Token(
-                    "ERROR",
-                    result,
-                    line,
-                    col,
-                    f"identifier '{result}' exceeds 20 character limit",
-                )
+            err_token = Token(
+                "ERROR",
+                result,
+                line,
+                col,
+                f"identifier '{result}' exceeds 20 character limit",
             )
-            return
+            self.errors.append(err_token)
+            # Return the error token so the lexer can (optionally) handle it
+            # Or just return None if you only want to log it
+            return err_token 
+            
 
         # We have a valid identifier. Check our Symbol Table.
         if result not in self.identifier_table:
             # New identifier, add it to the table
-            self.identifier_table[result] = f"id{len(self.identifier_table) + 1}"
+            self.identifier_table[result] = f"identifier #{len(self.identifier_table) + 1}"
 
         token_type = self.identifier_table[result]
-        self.tokens.append(Token(token_type, result, line, col))
-        return
+        
+        return Token(token_type, result, line, col)
