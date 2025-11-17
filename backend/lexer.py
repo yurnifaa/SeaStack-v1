@@ -36,9 +36,6 @@ class Lexer(
         self.token_start_line = 1
         self.token_start_col = 1
 
-        # --- Digit Sets ---
-        self.isDigit = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'}
-
     # Mark the start of a new token
     def mark_token_start(self):
         self.token_start_pos = self.pos
@@ -75,18 +72,6 @@ class Lexer(
     def restore(self, state):
         self.pos, self.line, self.col, self.current_char = state
 
-    # Check if '-' should be unary negative
-    def is_negative_start(self):
-        """Return True if '-' should be treated as unary negative."""
-        if self.pos == 0:
-            return True  # start of input
-        prev_char = self.text[self.pos - 1]
-        # Pwede palitan galing sa regular definitions natin
-        operator_set = {'+', '-', '*', '/', '%', '=', '!', '<', '>', '&', '|', '(', '[', '{', ',', ':'}
-        if prev_char.isspace() or prev_char in operator_set:
-            return True
-        return False
-
     # --- Delimiter Comparison Helper ---
     def _comp_delims(self, delimiter_set):
             return self.current_char in delimiter_set or self.current_char is None
@@ -122,6 +107,7 @@ class Lexer(
         # --- Symbols / Operators ---
         delims = Delimiters._get_delimiters()
         if char == "+" and self.peek() in delims["GEN_OP_DELIM"]: return self.rs120()
+        if char == "-" and self.peek() in delims["GEN_OP_DELIM"]: return self.rs126()
         if char == "*": return self.rs132()
         if char == "/": return self.rs136()
         if char == "%": return self.rs140()
@@ -139,18 +125,12 @@ class Lexer(
         if char == "]": return self.rs181()
         if char == "@": return self.rs183()
         if char == ":": return self.rs185()
-        if char == ".": return self.rs185()
+        if char == "$": return self.rs185()
 
         # --- Numbers (COIN and DIME) ---
-        if char == "-":
-            if self.is_negative_start() and self.peek() and self.peek().isdigit():
-                self.mark_token_start()
-                return self.c229()  # negative number DFA
-            else:
-                return self.rs126()  # subtraction operator
-        elif char.isdigit():
+        if char in Delimiters._get_delimiters()["DIGIT"]:  
             self.mark_token_start()
-            return self.c230() # positive number DFA
+            return self.c229()  # NULL ENTRY
 
         # --- Literals ---
         if char == "'": return self.p277()  # Parch literal
