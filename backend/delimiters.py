@@ -57,7 +57,6 @@ class Delimiters:
             "WHITESPACE": WHITESPACE,
             "ARITH_OP": ARITH_OP,
             "GEN_OP": GEN_OP,
-            "UNARY_PREV_SET": UNARY_PREV_SET,
             "ID_DELIM": ID_DELIM,
             "DIGIT_DELIM": DIGIT_DELIM,
             "GEN_OP_DELIM": GEN_OP_DELIM,
