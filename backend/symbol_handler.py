@@ -1,189 +1,708 @@
 # lexer_handlers/symbol_handler.py
 from lexer_token import Token
+from delimiters import Delimiters
 
 class SymbolHandler:
     
-    def _make_symbol(self):
-        """Handles all symbols (DFAs pg 76-78)."""
-        char = self.current_char
-        line, col = self.line, self.col
-        self.peek()  # Consume the character
+    # --- ADD '+' ---
+    def rs120(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs121()
+        if self.current_char == "#": return self.rs122()
+        if self.current_char == "=": return self.rs124()
 
-        # This is where all the DFAs.
-
-        if char == "+":
-            self.advance()
-            if self.current_char is None or self.current_char.isspace() or self.current_char in 'abcdefghijklmnop':
-                self.tokens.append(Token("+", "+", line, col))
-                return
-            if self.current_char == "#":  # Unary +#
-                self.advance()
-                self.tokens.append(Token("+#", "+#", line, col))
-                return
-            elif self.current_char == "=":  # +=
-                self.advance()
-                self.tokens.append(Token("+=", "+=", line, col))
-                return
-            self.tokens.append(Token("+", "+", line, col))
-            return
-
-        elif char == "-":
-            # NOTE: We handle negative numbers in get_next_token
-            # This is just for -# and -=
-            if self.current_char == "#":  # Unary -#
-                self.advance()
-                self.tokens.append(Token("-#", "-#", line, col))
-                return
-            elif self.current_char == "=":  # -=
-                self.advance()
-                self.tokens.append(Token("-=", "-=", line, col))
-                return
-            self.tokens.append(Token("-", "-", line, col))
-            return
-
-        elif char == "!":
-            if self.current_char == "!":  # Terminator !!
-                self.advance()
-                self.tokens.append(Token("!!", "!!", line, col))
-                return
-            elif self.current_char == "=":  # !=
-                self.advance()
-                self.tokens.append(Token("!=", "!=", line, col))
-                return
-            elif self.current_char == "#":  # Logical !#
-                self.advance()
-                self.tokens.append(Token("!#", "!#", line, col))
-                return
-            self.tokens.append(Token("!", "!", line, col))  # Single '!' is also a token
-            return
-
-        elif char == "=":
-            if self.current_char == "=":  # ==
-                self.advance()
-                self.tokens.append(Token("==", "==", line, col))
-                return
-            self.tokens.append(Token("=", "=", line, col))  # Just a regular =
-            return
-
-        elif char == "(":
-            self.tokens.append(Token("(", "(", line, col))
-            return
-        elif char == ")":
-            self.tokens.append(Token(")", ")", line, col))
-            return
-        elif char == "[":
-            self.tokens.append(Token("[", "[", line, col))
-            return
-        elif char == "]":
-            self.tokens.append(Token("]", "]", line, col))
-            return
-        elif char == "{":
-            self.tokens.append(Token("{", "{", line, col))
-            return
-        elif char == "}":
-            self.tokens.append(Token("}", "}", line, col))
-            return
-        elif char == ",":
-            self.tokens.append(Token(",", ",", line, col))
-            return
-        elif char == "@":
-            self.tokens.append(Token("@", "@", line, col))
-            return
-        elif char == ":":
-            self.tokens.append(Token(":", ":", line, col))
-            return
-
-        # *, *=, /, /=, %, %=, ^, ^=, &, &&, |, ||, <, <=, >, >=, .
-        elif char == "*":
-            if self.current_char == "=":  # *=
-                self.advance()
-                self.tokens.append(Token("*=", "*=", line, col))
-                return
-            self.tokens.append(Token("*", "*", line, col))
-            return
-
-        elif char == "/":
-            if self.current_char == "=":  # /=
-                self.advance()
-                self.tokens.append(Token("/=", "/=", line, col))
-                return
-            self.tokens.append(Token("/", "/", line, col))
-            return
-
-        elif char == "%":
-            if self.current_char == "=":  # %=
-                self.advance()
-                self.tokens.append(Token("%=", "%=", line, col))
-                return
-            self.tokens.append(Token("%", "%", line, col))
-            return
-
-        elif char == "^":
-            if self.current_char == "=":  # ^=
-                self.advance()
-                self.tokens.append(Token("^=", "^=", line, col))
-                return
-            self.tokens.append(Token("^", "^", line, col))
-            return
-
-        elif char == "&":
-            if self.current_char == "&":  # &&
-                self.advance()
-                self.tokens.append(Token("&&", "&&", line, col))
-                return
-            self.tokens.append(Token("&", "&", line, col))  # SCROLL concatenation
-            return
-
-        elif char == "|":
-            if self.current_char == "|":  # ||
-                self.advance()
-                self.tokens.append(Token("||", "||", line, col))
-                return
-            self.tokens.append(Token("|", "|", line, col))
-            return
-
-        elif char == "<":
-            if self.current_char == "=":  # <=
-                self.advance()
-                self.tokens.append(Token("<=", "<=", line, col))
-                return
-            self.tokens.append(Token("<", "<", line, col))
-            return
-
-        elif char == ">":
-            if self.current_char == "=":  # >=
-                self.advance()
-                self.tokens.append(Token(">=", ">=", line, col))
-                return
-            self.tokens.append(Token(">", ">", line, col))
-            return
-
-        elif char == ".":
-            next_char = self.peek()
-            if next_char is not None and self.current_char.isdigit():
-                invalid_lexeme = "."
-                self.advance()
-
-                while self.current_char is not None and self.current_char.isdigit():
-                        invalid_lexeme += self.current_char
-                        self.advance()
-                # This is handled in _make_number
-                self.errors.append(
-                    Token(
-                        "ERROR",
-                        char,
-                        line,
-                        col,
-                        "Invalid COIN/DIME literal: Cannot start with '.'"
-                    )
-                )
-                return
-            else:
-                self.tokens.append(Token(".", ".", line, col))
-                self.advance()
-            return
-
-        # If we get here, it's a symbol we haven't implemented yet
         self.errors.append(
-            Token("ERROR", char, line, col, f"invalid character '{char}'")
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
         )
+
+    def rs121(self):  
+        return Token("+", self.current_token_text(), self.line, self.col)
+
+    # --- INC '+#' ---
+    def rs122(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["ALPHANUMERIC"]):
+            return self.rs123()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs123(self): return Token("+#", self.current_token_text(), self.line, self.col)
+    
+    # --- ADD-ASSIGN '+=' ---
+    def rs124(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs125()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs125(self): return Token("+=", self.current_token_text(), self.line, self.col)
+    
+
+    # --- SUB '-' ---
+    def rs126(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs127()
+        if self.current_char == "#": return self.rs128()
+        if self.current_char == "=": return self.rs130()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs127(self):  
+        return Token("-", self.current_token_text(), self.line, self.col)
+
+    # --- DEC '-#' ---
+    def rs128(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["ALPHANUMERIC"]):
+            return self.rs129()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs129(self): return Token("-#", self.current_token_text(), self.line, self.col)
+    
+    # --- SUB-ASSIGN '-=' ---
+    def rs130(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs131()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs131(self): return Token("-=", self.current_token_text(), self.line, self.col)
+    
+
+    # --- MULTI '*' ---
+    def rs132(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs133()
+        if self.current_char == "=": return self.rs134()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs133(self):  
+        return Token("*", self.current_token_text(), self.line, self.col)
+
+    # --- MULTI-ASSIGN '*=' ---
+    def rs134(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs135()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs135(self): return Token("*=", self.current_token_text(), self.line, self.col)
+
+
+    # --- DIV '/' ---
+    def rs136(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs137()
+        if self.current_char == "=": return self.rs138()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs137(self):  
+        return Token("/", self.current_token_text(), self.line, self.col)
+
+    # --- DIV-ASSIGN '/=' ---
+    def rs138(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs139()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs139(self): return Token("/=", self.current_token_text(), self.line, self.col)
+
+
+    # --- MOD '%' ---
+    def rs140(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs141()
+        if self.current_char == "=": return self.rs142()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs141(self):  
+        return Token("%", self.current_token_text(), self.line, self.col)
+
+    # --- MOD-ASSIGN '%=' ---
+    def rs142(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs143()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs143(self): return Token("%=", self.current_token_text(), self.line, self.col)
+
+
+    # --- EXP '^' ---
+    def rs144(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs145()
+        if self.current_char == "=": return self.rs146()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs145(self):  
+        return Token("^", self.current_token_text(), self.line, self.col)
+
+    # --- EXP-ASSIGN '^=' ---
+    def rs146(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs147()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs147(self): return Token("^=", self.current_token_text(), self.line, self.col)
+
+
+    # --- ASSIGN '=' ---
+    def rs148(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["ASSIGN_DELIM"]):
+            return self.rs149()
+        if self.current_char == "=": return self.rs150()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs149(self):  # End after 1 digit
+        return Token("=", self.current_token_text(), self.line, self.col)
+
+    # --- EQUAL '==' ---
+    def rs150(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
+            return self.rs151()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs151(self): return Token("==", self.current_token_text(), self.line, self.col)
+
+
+    # --- NOT '!' ---
+    def rs152(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["NOT_DELIM"]):
+            return self.rs153()
+        if self.current_char == "!": return self.rs154()
+        if self.current_char == "#": return self.rs156()
+        if self.current_char == "=": return self.rs158()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs153(self):  
+        return Token("!", self.current_token_text(), self.line, self.col)
+
+    # --- STMT TERM '!!' ---
+    def rs154(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["TERM_DELIM"]):
+            return self.rs155()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs155(self): return Token("!!", self.current_token_text(), self.line, self.col)
+    
+    # --- DOUBLE-NOT '!#' ---
+    def rs156(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["NOT_DELIM"]):
+            return self.rs157()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs157(self): return Token("!#", self.current_token_text(), self.line, self.col)
+    
+    # --- NOT-EQUAL '!=' ---
+    def rs158(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
+            return self.rs159()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs159(self): return Token("!=", self.current_token_text(), self.line, self.col)
+    
+
+    # --- LESS '<' ---
+    def rs160(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs161()
+        if self.current_char == "=": return self.rs162()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs161(self):  
+        return Token("<", self.current_token_text(), self.line, self.col)
+
+    # --- LESS-EQ '<=' ---
+    def rs162(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs163()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs163(self): return Token("<=", self.current_token_text(), self.line, self.col)
+
+
+    # --- GREAT '>' ---
+    def rs164(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs165()
+        if self.current_char == "=": return self.rs166()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs165(self): 
+        return Token(">", self.current_token_text(), self.line, self.col)
+
+    # --- GREAT-E '>=' ---
+    def rs166(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs167()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs167(self): return Token(">=", self.current_token_text(), self.line, self.col)
+
+
+    # --- CONCAT '&' ---
+    def rs168(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["CONCAT_DELIM"]):
+            return self.rs169()
+        if self.current_char == "=": return self.rs170()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs169(self):  
+        return Token("&", self.current_token_text(), self.line, self.col)
+
+    # --- AND '&&' ---
+    def rs170(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
+            return self.rs171()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs171(self): return Token("&&", self.current_token_text(), self.line, self.col)
+
+
+    # --- OR '||' ---
+    def rs172(self): 
+        self.advance()
+        if self.current_char == "|": return self.rs173()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs173(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
+            return self.rs174()
+
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs174(self):  
+        return Token("||", self.current_token_text(), self.line, self.col)
+
+
+    # --- OPENCB '{' ---
+    def rs175(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["OPENCB_DELIM"]):
+            return self.rs176()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs176(self): return Token("{", self.current_token_text(), self.line, self.col)
+
+    # --- CLOSECB '}' ---
+    def rs177(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["CLOSECB_DELIM"]):
+            return self.rs178()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs178(self): return Token("}", self.current_token_text(), self.line, self.col)
+
+
+    # --- OPENP '(' ---
+    def rs179(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["OPENP_DELIM"]):
+            return self.rs180()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs180(self): return Token("(", self.current_token_text(), self.line, self.col)
+
+    # --- CLOSEP ')' ---
+    def rs181(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["CLOSEP_DELIM"]):
+            return self.rs182()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs182(self): return Token(")", self.current_token_text(), self.line, self.col)
+
+
+    # --- OPENSB '[' ---
+    def rs183(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["OPENSB_DELIM"]):
+            return self.rs184()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs184(self): return Token("[", self.current_token_text(), self.line, self.col)
+
+    # --- CLOSESB ']' ---
+    def rs185(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["CLOSESB_DELIM"]):
+            return self.rs186()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs186(self): return Token("]", self.current_token_text(), self.line, self.col)
+
+    # --- ADDR '@' ---
+    def rs187(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["ADDR_DELIM"]):
+            return self.rs188()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs188(self): return Token("@", self.current_token_text(), self.line, self.col)
+
+    # --- COLON ':' ---
+    def rs189(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["COLON_DELIM"]):
+            return self.rs190()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs190(self): return Token(":", self.current_token_text(), self.line, self.col)
+
+    # --- MEM '$' ---
+    def rs191(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
+            return self.rs192()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs192(self): return Token("@", self.current_token_text(), self.line, self.col)

@@ -72,11 +72,11 @@ class Lexer(
     def restore(self, state):
         self.pos, self.line, self.col, self.current_char = state
 
-    # --- Delimiter Comparison Helper ---
+    # --- Delimiter Comparison ---
     def _comp_delims(self, delimiter_set):
             return self.current_char in delimiter_set or self.current_char is None
 
-    # --- Transition Diagram Entry ---
+    # --- TD State 0 ---
     def state0(self):
         """DFA entry point for all token types"""
         if self.current_char is None:
@@ -98,8 +98,8 @@ class Lexer(
 
         # --- Symbols / Operators ---
         delims = Delimiters._get_delimiters()
-        if char == "+" and self.peek() in delims["GEN_OP_DELIM"]: return self.rs120()
-        if char == "-" and self.peek() in delims["GEN_OP_DELIM"]: return self.rs126()
+        if char == "+": return self.rs120()
+        if char == "-": return self.rs126()
         if char == "*": return self.rs132()
         if char == "/": return self.rs136()
         if char == "%": return self.rs140()
@@ -126,14 +126,14 @@ class Lexer(
             return self.c233()  # NULL ENTRY
 
         # --- Literals ---
-        if char == "'": return self.p283()  # Parch literal
-        if char == '"': return self.s287()  # Scroll literal
+        if char == "'": return self.p283()  # PARCH literal
+        if char == '"': return self.s287()  # SCROLL literal
 
         # --- Comments ---
         if char == "~":
             return self.cm293()
 
-        # --- Whitespace / Newline handling ---
+        # --- Whitespace / Newline ---
         if char.isspace():
             self.advance()
             return None  # Skip whitespace

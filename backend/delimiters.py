@@ -2,24 +2,28 @@
 import string
 
 class Delimiters:
+
     def _get_delimiters():
+
         # --- Base Definitions ---
-        # Note: Using sets for fast 'in' checks
         LOWLET = set(string.ascii_lowercase)
         UPLET = set("ABCDEHLMNPS")
         DIGIT = set("0123456789")
         ALPHANUMERIC = LOWLET | DIGIT
         ASCII = set(string.printable)
 
-        WHITESPACE = set(string.whitespace) # Includes '\n', '\t', ' '
 
-        # --- Operator Sets ---
+        # --- Whitespace, Newline, Tab ---
+        WHITESPACE = set(string.whitespace) 
+
+
+        # --- Operators ---
         ARITH_OP = set("+-*/%^")
 
         GEN_OP = ARITH_OP | set("<>=!&|")
 
-        # --- Delimiter Definitions  ---
 
+        # --- Delimiters ---
         ID_DELIM = WHITESPACE | GEN_OP | set("(){],")
         DIGIT_DELIM = WHITESPACE | GEN_OP | set(")}]:,")
 
@@ -41,11 +45,10 @@ class Delimiters:
         OPENSB_DELIM = WHITESPACE | ALPHANUMERIC | UPLET | set('"[')
         CLOSESB_DELIM = WHITESPACE | UPLET | set("]!,")
 
-        # Delimiter for ':
         COLON_DELIM = WHITESPACE | set("\n") | UPLET
-
-        # Delimiter for '@'
-        AT_DELIM = LOWLET
+        ADDR_DELIM = LOWLET
+        CONCAT_DELIM = WHITESPACE | set("'(") | LOWLET
+        TERM_DELIM = WHITESPACE | set("\n") 
 
     # Return everything
         return {
@@ -73,5 +76,7 @@ class Delimiters:
             "OPENSB_DELIM": OPENSB_DELIM,
             "CLOSESB_DELIM": CLOSESB_DELIM,
             "COLON_DELIM": COLON_DELIM,
-            "AT_DELIM": AT_DELIM,
+            "ADDR_DELIM": ADDR_DELIM,
+            "CONCAT_DELIM": CONCAT_DELIM,
+            "TERM_DELIM": TERM_DELIM,
         }
