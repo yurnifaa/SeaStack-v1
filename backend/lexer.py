@@ -7,7 +7,7 @@ from comment_handler import CommentHandler
 from digit_handler import DigitHandler
 from identifier_handler import IdentifierHandler
 from reservedword_handler import ReservedWordHandler
-from literal_handler import LiteralHandler
+from sp_literals_handler import LiteralHandler
 from symbol_handler import SymbolHandler
 from delimiters import Delimiters
 
@@ -122,11 +122,11 @@ class Lexer(
         # --- Numbers (COIN and DIME) ---
         if char in Delimiters._get_delimiters()["DIGIT"]:  
             self.mark_token_start()
-            return self.c229()  # NULL ENTRY
+            return self.c233()  # NULL ENTRY
 
         # --- Literals ---
-        if char == "'": return self.p277()  # Parch literal
-        if char == '"': return self.s281()  # Scroll literal
+        if char == "'": return self.p283()  # Parch literal
+        if char == '"': return self.s287()  # Scroll literal
 
         # --- Comments ---
         if char == "~": return self.cm287()
