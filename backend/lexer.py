@@ -48,6 +48,7 @@ class Lexer(
 
     # --- Helper Methods ---
     def advance(self):
+        #Moves the position forward and updates line/column counts
         if self.current_char == "\n":
             self.line += 1
             self.col = 1
@@ -61,20 +62,62 @@ class Lexer(
             self.current_char = None
 
     def peek(self):
+        #Looks at the next character without changing the position
         peek_pos = self.pos + 1
         if peek_pos < len(self.text):
             return self.text[peek_pos]
         return None
 
     def save(self):
+        #Saves the current lexer position state for backtracking
         return (self.pos, self.line, self.col, self.current_char)
 
     def restore(self, state):
+        #Restores the lexer state from a saved point
         self.pos, self.line, self.col, self.current_char = state
 
     # --- Delimiter Comparison ---
     def _comp_delims(self, delimiter_set):
+        #Checks if the current character is within the provided delimiter set
             return self.current_char in delimiter_set or self.current_char is None
+
+    def _is_valid_delimiter(self, delim_set_name):
+        #Checks if the current character is a valid delimiter for the preceding token type
+        char = self.current_char
+        delims = Delimiters._get_delimiters()
+
+        # Universal delimiters: EOF or whitespace
+        if char is None or char.isspace():
+            return True
+
+        # Check against named set
+        if delim_set_name in delims:
+            return char in delims[delim_set_name]
+
+        # Fallback for generic/unlisted symbols
+        return False
+        
+    def _add_or_error(self, token_type, token_value, line, col, delim_set_name):
+        #Adds a token if the delimiter is valid, otherwise adds a delimiter error
+        if self._is_valid_delimiter(delim_set_name):
+            self.tokens.append(Token(token_type, token_value, line, col))
+        else:
+            char = self.current_char if self.current_char else "EOF"
+            error_msg = f"Invalid delimiter '{char}' after {token_type}."
+
+            # NOTE: Custom error messages for common errors should be handled here or by the handler.
+            if delim_set_name == "id_delim":
+                 error_msg = f"Invalid character '{char}' after identifier."
+            
+            self.errors.append(
+                Token(
+                    "ERROR",
+                    token_value + (char if char != "EOF" else ""),
+                    line,
+                    col,
+                    error_msg
+                )
+            )
 
     # --- TD State 0 ---
     def state0(self):
@@ -93,7 +136,8 @@ class Lexer(
             return self._make_keyword()
         
         # --- Identifiers ---
-        if char.islower() or char == "_":
+        if char.islower():
+            self.advance() 
             return self._make_identifier()
 
         # --- Symbols / Operators ---
