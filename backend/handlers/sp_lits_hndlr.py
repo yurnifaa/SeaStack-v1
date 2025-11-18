@@ -2,16 +2,15 @@ import string
 from lexer_token import Token
 from handlers.delimiters import Delimiters
 
+# =========================================================================================
+# SCROLL and PARCH TD: ENTRY POINT
+# Key Behaviors:
+# - Token Splitting: \n -> "newline", \t -> "tab", \d -> "double quotation".
+# - Errors: Logged but hidden from the table (returns []).
+# - Validates delimiters strictly.
+# =========================================================================================
+
 class LiteralHandler:
-    """
-    Handles the DFA logic for PARCH ('c') and SCROLL ("string") literals.
-    
-    Key Behaviors:
-    - s290: Final accepting state.
-    - Token Splitting: \n -> "newline", \t -> "tab", \d -> "double quotation".
-    - Errors: Logged but hidden from the table (returns []).
-    - Validates delimiters strictly.
-    """
 
     # --- Utility Functions ---
     def _get_parch_body_allowed(self):

@@ -3,11 +3,11 @@ from handlers.delimiters import Delimiters
 import string
 
 class ReservedWordHandler:
-    
+
+    # =========================================================================================
+    # RESERVED WORDS TD: Reserved Word state machine (rw0)
+    # ========================================================================================= 
     def _make_keyword(self):
-        """
-        Entry point for the Reserved Word state machine (rw0).
-        """
         char = self.current_char
         
         # --- Reserved Words Transitions ---
@@ -30,10 +30,6 @@ class ReservedWordHandler:
         return None
 
     def _report_char_error(self, message):
-        """
-        MODIFIED: Just logs the error. DOES NOT advance.
-        The calling function must decide whether to advance.
-        """
         char = self.current_char
         if char is None: char = "EOF" # Avoid errors on None
         
@@ -44,14 +40,12 @@ class ReservedWordHandler:
             self.col,
             message # The specific message from the calling state
         )
-        self.errors.append(err_token)
-        
-        # DO NOT ADVANCE HERE.
-        # This allows 'e' in 'ECHOe' to be re-processed.
-        
+        self.errors.append(err_token)        
         return None
-    
-    # --- 'A' Branch (ABYSS, ADRIFT, AHOY, ASK, AYE) ---
+
+    # =========================================================================================
+    # RESERVED WORDS "A"": ABYSS, ADRIFT, AHOY, ASK, AYE
+    # =========================================================================================
     def rw1(self): # On 'A'
         self.advance() # Consume 'A'
         char = self.current_char
@@ -225,7 +219,9 @@ class ReservedWordHandler:
     def rw22(self): # End state for AYE
         return Token("AYE", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'B' Branch (BACK, BOOL) ---
+    # =========================================================================================
+    # RESERVED WORDS "B": BACK, BOOL
+    # =========================================================================================
     def rw23(self): # On 'B'
         self.advance() # Consume 'B'
         char = self.current_char
@@ -297,7 +293,9 @@ class ReservedWordHandler:
     def rw31(self): # End state for BOOL
         return Token("BOOL", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'C' Branch (CHART, COIN, COURSE) ---
+    # =========================================================================================
+    # RESERVED WORDS "C": CHART, COIN, COURSE
+    # =========================================================================================
     def rw32(self): # On 'C'
         self.advance() # Consume 'C'
         char = self.current_char
@@ -419,7 +417,9 @@ class ReservedWordHandler:
     def rw46(self): # End state for COURSE
         return Token("COURSE", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'D' Branch (DIME, DROP, DROPLOOK) ---
+    # =========================================================================================
+    # RESERVED WORDS "D": DIME, DROP, DROPLOOK
+    # =========================================================================================
     def rw47(self): # On 'D'
         self.advance() # Consume 'D'
         char = self.current_char
@@ -533,7 +533,9 @@ class ReservedWordHandler:
     def rw60(self): # End state for DROPLOOK
         return Token("DROPLOOK", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'E' Branch (ECHO) ---
+    # =========================================================================================
+    # RESERVED WORDS "E": ECHO
+    # =========================================================================================
     def rw61(self): # On 'E'
         self.advance() # Consume 'E'
         if self.current_char == 'C': return self.rw62()
@@ -573,7 +575,9 @@ class ReservedWordHandler:
     def rw65(self): # End state for ECHO
         return Token("ECHO", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'H' Branch (HAUL, HEAVE, HOIST) ---
+    # =========================================================================================
+    # RESERVED WORDS "H": HAUL, HEAVE, HOIST
+    # =========================================================================================
     def rw66(self): # On 'H'
         self.advance() # Consume 'H'
         char = self.current_char
@@ -694,7 +698,9 @@ class ReservedWordHandler:
     def rw80(self): # End state for HOIST
         return Token("HOIST", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'L' Branch (LAND, LOCKE, LOOK) ---
+    # =========================================================================================
+    # RESERVED WORDS "L": LAND, LOCKE, LOOK
+    # =========================================================================================
     def rw81(self): # On 'L'
         self.advance() # Consume 'L'
         char = self.current_char
@@ -798,7 +804,9 @@ class ReservedWordHandler:
     def rw93(self): # End state for LOOK
         return Token("LOOK", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'M' Branch (MAST) ---
+    # =========================================================================================
+    # RESERVED WORDS "M": MAST
+    # =========================================================================================
     def rw94(self): # On 'M'
         self.advance() # Consume 'M'
         if self.current_char == 'A': return self.rw95()
@@ -838,7 +846,9 @@ class ReservedWordHandler:
     def rw98(self): # End state for MAST
         return Token("MAST", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'N' Branch (NAY) ---
+    # =========================================================================================
+    # RESERVED WORDS "N": NAY
+    # =========================================================================================
     def rw99(self): # On 'N'
         self.advance() # Consume 'N'
         if self.current_char == 'A': return self.rw100()
@@ -868,7 +878,9 @@ class ReservedWordHandler:
     def rw102(self): # End state for NAY
         return Token("NAY", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'P' Branch (PARCH) ---
+    # =========================================================================================
+    # RESERVED WORDS "P": PARCH
+    # =========================================================================================
     def rw103(self): # On 'P'
         self.advance() # Consume 'P'
         if self.current_char == 'A': return self.rw104()
@@ -917,7 +929,9 @@ class ReservedWordHandler:
     def rw108(self): # End state for PARCH
         return Token("PARCH", self.current_token_text(), self.token_start_line, self.token_start_col)
 
-    # --- 'S' Branch (SAIL, SCROLL) ---
+    # =========================================================================================
+    # RESERVED WORDS "S": SAIL, SCROLL
+    # =========================================================================================
     def rw109(self): # On 'S'
         self.advance() # Consume 'S'
         char = self.current_char

@@ -2,9 +2,14 @@
 from lexer_token import Token
 from handlers.delimiters import Delimiters
 
+    # =========================================================================================
+    # RESERVED SYMBOLS TD: Reserved SYMBOLS state machine (rs120)
+    # ========================================================================================= 
 class SymbolHandler:
     
-    # --- ADD '+' ---
+    # =============================================
+    # ADD '+': +, +#, +=
+    # =============================================
     def rs120(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
@@ -61,8 +66,9 @@ class SymbolHandler:
 
     def rs125(self): return Token("+=", self.current_token_text(), self.line, self.col)
     
-
-    # --- SUB '-' ---
+    # =============================================
+    # SUB '-': -, -#, -=
+    # =============================================
     def rs126(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
@@ -119,8 +125,9 @@ class SymbolHandler:
 
     def rs131(self): return Token("-=", self.current_token_text(), self.line, self.col)
     
-
-    # --- MULTI '*' ---
+    # =============================================
+    # MULTI '*': *, *=
+    # =============================================
     def rs132(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
@@ -158,8 +165,9 @@ class SymbolHandler:
 
     def rs135(self): return Token("*=", self.current_token_text(), self.line, self.col)
 
-
-    # --- DIV '/' ---
+    # =============================================
+    # DIVIDE '/': /, /=
+    # =============================================
     def rs136(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
@@ -197,8 +205,9 @@ class SymbolHandler:
 
     def rs139(self): return Token("/=", self.current_token_text(), self.line, self.col)
 
-
-    # --- MOD '%' ---
+    # =============================================
+    # MOD '%': %, %=
+    # =============================================
     def rs140(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
@@ -236,8 +245,9 @@ class SymbolHandler:
 
     def rs143(self): return Token("%=", self.current_token_text(), self.line, self.col)
 
-
-    # --- EXP '^' ---
+    # =============================================
+    # EXPONENT '^': ^, ^=
+    # =============================================
     def rs144(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
@@ -275,8 +285,9 @@ class SymbolHandler:
 
     def rs147(self): return Token("^=", self.current_token_text(), self.line, self.col)
 
-
-    # --- ASSIGN '=' ---
+    # =============================================
+    # ASSIGN '=': =, ==
+    # =============================================
     def rs148(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["ASSIGN_DELIM"]):
@@ -314,8 +325,9 @@ class SymbolHandler:
 
     def rs151(self): return Token("==", self.current_token_text(), self.line, self.col)
 
-
-    # --- NOT '!' ---
+    # =============================================
+    # NOT '!': !, !!, !#, !=
+    # =============================================
     def rs152(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["NOT_DELIM"]):
@@ -391,8 +403,9 @@ class SymbolHandler:
 
     def rs159(self): return Token("!=", self.current_token_text(), self.line, self.col)
     
-
-    # --- LESS '<' ---
+    # =============================================
+    # LESS '<': <, <=
+    # =============================================
     def rs160(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
@@ -430,8 +443,9 @@ class SymbolHandler:
 
     def rs163(self): return Token("<=", self.current_token_text(), self.line, self.col)
 
-
-    # --- GREAT '>' ---
+    # =============================================
+    # GREAT '>': >, >=
+    # =============================================
     def rs164(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
@@ -469,8 +483,9 @@ class SymbolHandler:
 
     def rs167(self): return Token(">=", self.current_token_text(), self.line, self.col)
 
-
-    # --- CONCAT '&' ---
+    # =============================================
+    # CONCAT '&': &, &&, &=
+    # =============================================
     def rs168(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["CONCAT_DELIM"]):
@@ -508,8 +523,9 @@ class SymbolHandler:
 
     def rs171(self): return Token("&&", self.current_token_text(), self.line, self.col)
 
-
-    # --- OR '||' ---
+    # =============================================
+    # OR '||': ||
+    # =============================================
     def rs172(self): 
         self.advance()
         if self.current_char == "|": return self.rs173()
@@ -542,8 +558,9 @@ class SymbolHandler:
     def rs174(self):  
         return Token("||", self.current_token_text(), self.line, self.col)
 
-
-    # --- OPENCB '{' ---
+    # =============================================
+    # OPEN-CB '{'
+    # =============================================
     def rs175(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["OPENCB_DELIM"]):
@@ -561,7 +578,9 @@ class SymbolHandler:
 
     def rs176(self): return Token("{", self.current_token_text(), self.line, self.col)
 
-    # --- CLOSECB '}' ---
+    # =============================================
+    # CLOSED-CB '}'
+    # =============================================
     def rs177(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["CLOSECB_DELIM"]):
@@ -579,8 +598,9 @@ class SymbolHandler:
 
     def rs178(self): return Token("}", self.current_token_text(), self.line, self.col)
 
-
-    # --- OPENP '(' ---
+    # =============================================
+    # OPEN-P '('
+    # =============================================
     def rs179(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["OPENP_DELIM"]):
@@ -598,7 +618,9 @@ class SymbolHandler:
 
     def rs180(self): return Token("(", self.current_token_text(), self.line, self.col)
 
-    # --- CLOSEP ')' ---
+    # =============================================
+    # CLOSED-P ')'
+    # =============================================
     def rs181(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["CLOSEP_DELIM"]):
@@ -616,8 +638,9 @@ class SymbolHandler:
 
     def rs182(self): return Token(")", self.current_token_text(), self.line, self.col)
 
-
-    # --- OPENSB '[' ---
+    # =============================================
+    # OPEN-SB '['
+    # =============================================
     def rs183(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["OPENSB_DELIM"]):
@@ -635,7 +658,9 @@ class SymbolHandler:
 
     def rs184(self): return Token("[", self.current_token_text(), self.line, self.col)
 
-    # --- CLOSESB ']' ---
+    # =============================================
+    # CLOSED-SB ']'
+    # =============================================
     def rs185(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["CLOSESB_DELIM"]):
@@ -653,7 +678,9 @@ class SymbolHandler:
 
     def rs186(self): return Token("]", self.current_token_text(), self.line, self.col)
 
-    # --- ADDR '@' ---
+    # =============================================
+    # ADDR '@'
+    # =============================================
     def rs187(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["ADDR_DELIM"]):
@@ -671,7 +698,9 @@ class SymbolHandler:
 
     def rs188(self): return Token("@", self.current_token_text(), self.line, self.col)
 
-    # --- COLON ':' ---
+    # =============================================
+    # COLON ':'
+    # =============================================
     def rs189(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["COLON_DELIM"]):
@@ -689,7 +718,9 @@ class SymbolHandler:
 
     def rs190(self): return Token(":", self.current_token_text(), self.line, self.col)
 
-    # --- MEM '$' ---
+    # =============================================
+    # MEM '$'
+    # =============================================
     def rs191(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
