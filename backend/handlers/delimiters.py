@@ -1,29 +1,32 @@
-# backend/delimiters.py
 import string
 
 class Delimiters:
 
     def _get_delimiters():
 
-        # --- Base Definitions ---
+    # =========================================================================
+    # Base Definition
+    # =========================================================================
         LOWLET = set(string.ascii_lowercase)
         UPLET = set("ABCDEHLMNPS")
         DIGIT = set("0123456789")
         ALPHANUMERIC = LOWLET | DIGIT
         ASCII = set(string.printable)
 
-
-        # --- Whitespace, Newline, Tab ---
+    # =========================================================================
+    # Whitespace, Newline, Tab
+    # =========================================================================
         WHITESPACE = set(string.whitespace) 
 
-
-        # --- Operators ---
+    # =========================================================================
+    # Operators
+    # =========================================================================
         ARITH_OP = set("+-*/%^")
-
         GEN_OP = ARITH_OP | set("<>=!&|")
 
-
-        # --- Delimiters ---
+    # =========================================================================
+    # DELIMITIERS
+    # =========================================================================
         ID_DELIM = WHITESPACE | GEN_OP | set("(){],")
         DIGIT_DELIM = WHITESPACE | GEN_OP | set(")}]:,")
 
@@ -50,7 +53,6 @@ class Delimiters:
         CONCAT_DELIM = WHITESPACE | set("'(") | LOWLET
         TERM_DELIM = WHITESPACE | set("\n") 
 
-    # Return everything
         return {
             "LOWLET": LOWLET,
             "UPLET": UPLET,
