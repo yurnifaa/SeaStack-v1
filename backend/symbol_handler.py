@@ -330,7 +330,7 @@ class SymbolHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character",
+                "Invalid character after !",
             )
         )
 
