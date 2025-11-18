@@ -278,7 +278,8 @@ class DigitHandler:
     def c264(self):  # 16th digit
         self.advance()
 
-        # If the next char is a digit → EXCEEDS 16 digits
+        # If the next char is a digit → EXCEEDS 16 
+        if self.current_char == ".": return self.s266()
         if self.current_char and self.current_char.isdigit():
             # Record error for the first 16 digits
             self.errors.append(
@@ -290,6 +291,7 @@ class DigitHandler:
                     "COIN integer literal exceeds 16 digits",
                 )
             )
+            
 
             self.token_start_pos = self.pos  # start new token
             return self.state0()  # treat current digit as first digit of new COIN-lit
