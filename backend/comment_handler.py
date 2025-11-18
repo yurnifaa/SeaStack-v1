@@ -5,8 +5,8 @@ class CommentHandler:
 
     def _report_comment_error(self, message):
         """
-        Helper function to create and log an unterminated comment error.
-        It returns None so the lexer's main loop gets no token.
+        Helper function for HARD syntax errors (like '~)a' or '~( ~(').
+        This logs an error and stops tokenization for this comment.
         """
         err_token = Token(
             "ERROR",
@@ -16,45 +16,62 @@ class CommentHandler:
             message
         )
         self.errors.append(err_token)
-        
-        # We don't advance, allowing the lexer to handle the EOF
-        # or error-causing character on its next loop.
         return None
 
-    def cm287(self):
-        """
-        Entry point for comments. Consumes the initial '~' and
-        transitions to the correct next state.
-        This is the function your lexer's state0 should call.
-        """
+    # =========================================================================
+    # START STATE cm293
+    # =========================================================================
+    def cm293(self):
         self.advance() # Consume the initial '~'
-        return self.cm289()
+        return self.cm294()
 
-    def cm289(self):
+    def cm294(self):
         """
-        State 289: Decides between single-line, multi-line, or empty-single-line.
+        State 294: Controller state. Decides single-line or multi-line.
         """
         char = self.current_char
 
-        if char is None: # Case: "~"
-            return self.cm290()
+        if char is None:
+            # Case: "~"
+            return self.cm295()
         
-        if char == "\n": # Case: "~\n"
+        if char == "\n":
+            # Case: "~" followed immediately by a newline
             self.advance() # Consume the newline
-            return self.cm290()
+            return self.cm295()
         
-        if char == "(":  # Case: Start of a multi-line comment "~("
-            self.advance() # Consume the '('
-            return self.cm292()
+        if char == "(":
+            # --- Try-and-Rollback Logic ---
+            # 1. Save state before trying multi-line
+            saved_state = self.save()
+            self.advance() # Consume '('
+            
+            # 2. Attempt to parse the multi-line comment
+            multi_comment_result = self.cm297()
+            
+            # 3. Check the result
+            if multi_comment_result == "ROLLBACK":
+                # 4. Rollback on End of File
+                self.restore(saved_state)
+                # Now, re-parse as a single-line comment.
+                # The current_char is '(', which cm296 will handle.
+                return self.cm296()
+            else:
+                # It was either a valid token or a hard syntax error (None)
+                return multi_comment_result
         
-        # Case: Start of a single-line comment body ("~a", "~~")
-        # We don't advance here; cm291 will consume the character.
-        return self.cm291()
+        if char == "~":
+            # Hard error for '~~'
+            self._report_comment_error("Invalid character '~' after '~'")
+            self.advance()
+            return None
+            
+        # Default: It's a single-line comment
+        return self.cm296()
 
-    def cm290(self):
+    def cm295(self):
         """
-        State 290: Final state for a single-line comment.
-        Creates and returns the token.
+        State 295: Final state for a single-line comment.
         """
         return Token(
             "single-comment", 
@@ -63,75 +80,90 @@ class CommentHandler:
             self.token_start_col
         )
 
-    def cm291(self):
+    def cm296(self):
         """
-        State 291: Consumes all characters in a single-line comment
-        until a newline or EOF is reached.
+        State 296: Consumes all characters in a single-line comment
         """
-        # Loop: "ascii except newline"
         while self.current_char is not None and self.current_char != "\n":
+            # Check for '~' which is invalid in a single-line comment body
+            if self.current_char == "~":
+                self._report_comment_error("Invalid character '~' in single-line comment")
+                self.advance()
+                return None # Abort token
+                
             self.advance()
         
         if self.current_char == "\n":
             self.advance() # Consume the newline
             
-        return self.cm290() # Go to the final state
+        return self.cm295() # Go to the final state
 
-    def cm292(self):
+    def cm297(self):
         """
-        State 292: Inside a multi-line comment, after "~(".
+        State 297: Inside a multi-line comment, after "~(".
+        Returns:
+        - A Token on success
+        - "ROLLBACK" on EOF (soft failure)
+        - None on syntax error (hard failure)
         """
         if self.current_char is None:
-            # Unterminated comment
-            return self._report_comment_error("Invalid multi-line comment")
+            return "ROLLBACK" # Soft failure
         
         if self.current_char == ")":
             self.advance() # Consume ')'
-            return self.cm294()
+            return self.cm299() # Check for '~'
         
-        # Any ascii
-        self.advance()
-        return self.cm293()
+        if self.current_char == "~":
+            # Hard syntax error for nested '~'
+            self.advance()
+            return self._report_comment_error("Invalid nested comment: '~' not allowed in multi-line comment")
 
-    def cm293(self):
+        # Any other character, loop in cm298
+        self.advance()
+        return self.cm298()
+
+    def cm298(self):
         """
-        State 293: Looping inside a multi-line comment.
-        Looks for the closing ")".
+        State 298: Looping inside a multi-line comment.
         """
-        # Loop: "ascii except )"
         while self.current_char is not None:
             if self.current_char == ")":
                 self.advance() # Consume ')'
-                return self.cm294() # Go to check for '~'
+                return self.cm299() # Go to check for '~'
+            
+            if self.current_char == "~":
+                # Hard syntax error for nested '~'
+                self.advance()
+                return self._report_comment_error("Invalid nested comment: '~' not allowed in multi-line comment")
+            
             else:
                 self.advance()
         
-        # EOF reached before ')'
-        return self._report_comment_error(f"Invalid multi-line comment. Expected ')' after.")
+        # EOF reached
+        return "ROLLBACK" # Soft failure
 
-    def cm294(self):
+    def cm299(self):
         """
-        State 294: After a ")", checking for the final "~".
+        State 299: After a ")", checking for the final "~".
         """
         if self.current_char is None:
-            # Unterminated comment "~(... )"
-            return self._report_comment_error("Invalid multi-line comment. Expected '~' after ')'.")
+            # This is your 'Xxbrief' error
+            return "ROLLBACK" # Soft failure
             
         if self.current_char == "~":
-            # Found the end
+            # Found the end! Success!
             self.advance() # Consume the '~'
-            return self.cm295() # Go to final multi-line state
+            return self.cm300() # Go to final multi-line state
         
-        # Not a "~", so the ")" was not the end.
-        # Loop back to the "in comment" state.
-        # ascii except ~
-        self.advance() # Consume the character
-        return self.cm293()
+        # Hard syntax error (e.g., ")a")
+        err_char = self.current_char
+        self.advance()
+        return self._report_comment_error(f"Invalid character '{err_char}' after ')'. Expected '~'.")
+        
 
-    def cm295(self):
+    def cm300(self):
         """
-        State 295/296: Final state for a multi-line comment.
-        Creates and returns the token.
+        State 300: Final state for a multi-line comment.
         """
         return Token(
             "multi-comment", 
