@@ -1,12 +1,8 @@
-# token.py
-"""
-Contains the definition for the Token class.
-"""
+# =============================================================================================
+# Contains the Token Class. Represents a single token with its type, value, line, and column.
+# =============================================================================================
 
 class Token:
-    """
-    Represents a single token with its type, value, line, and column.
-    """
 
     def __init__(self, type, value, line, col, error_msg=None):
         self.type = type
