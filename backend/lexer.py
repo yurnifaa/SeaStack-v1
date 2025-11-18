@@ -85,7 +85,7 @@ class Lexer(
         char = self.current_char
         delims = Delimiters._get_delimiters()
 
-        # Universal delimiters: EOF or whitespace
+        # Universal delimiters: End of File or whitespace
         if char is None or char.isspace():
             return True
 
@@ -105,7 +105,7 @@ class Lexer(
             error_msg = f"Invalid delimiter '{char}' after {token_type}."
 
             # NOTE: Custom error messages for common errors should be handled here or by the handler.
-            if delim_set_name == "id_delim":
+            if delim_set_name == "ID_DELIM":
                  error_msg = f"Invalid character '{char}' after identifier."
             
             self.errors.append(
@@ -118,7 +118,9 @@ class Lexer(
                 )
             )
 
-    # --- TD State 0 ---
+    # =========================================================================
+    # Transition Diagram State 0
+    # =========================================================================
     def state0(self):
         """DFA entry point for all token types"""
         if self.current_char is None:
@@ -127,16 +129,15 @@ class Lexer(
         saved_state = self.save()
         char = self.current_char
 
-        # --- Reserved Words ---
+    # =========================================================================
+    # Reserved Words (rw0-rw119)
+    # =========================================================================
         if char.isupper():
             return self._make_keyword()
         
-        # --- Identifiers ---
-        if char.islower():
-            self.advance() 
-            return self._make_identifier()
-
-        # --- Symbols / Operators ---
+    # =========================================================================
+    # Symbols / Operators (rs120-rs192)
+    # =========================================================================
         delims = Delimiters._get_delimiters()
         if char == "+": return self.rs120()
         if char == "-": return self.rs126()
@@ -159,27 +160,41 @@ class Lexer(
         if char == "@": return self.rs187()
         if char == ":": return self.rs189()
         if char == "$": return self.rs191()
+        
+    # =========================================================================
+    # Identifiers (i192-i232)
+    # =========================================================================
+        if char.islower():
+            self.advance() 
+            return self._make_identifier()
 
-        # --- Numbers (COIN and DIME) ---
+    # =========================================================================
+    # Digits (COIN and DIME) (c233-c265/d266-d282)
+    # =========================================================================
         if char in Delimiters._get_delimiters()["DIGIT"]:
             self.mark_token_start()
             return self.c233()  # NULL ENTRY
 
-        # --- Literals ---
+    # =========================================================================
+    # PARCH and SCROLL Literals (p283-p286/s287-s290)
+    # =========================================================================
         if char == "'": return self.p283()  # PARCH literal
         if char == '"': return self.s287()  # SCROLL literal
 
-        # --- Comments ---
+    # =========================================================================
+    # Comments (cm293-cm300)
+    # =========================================================================
         if char == "~":
             return self.cm293()
 
-        # --- Whitespace / Newline ---
+    # =========================================================================
+    # Whitespace & Newline
+    # =========================================================================
         if char.isspace():
             # Identify type
             token_type = "newline" if char == "\n" else "whitespace"
             lexeme = char
             
-            # Save position before advancing
             l, c = self.line, self.col
             
             self.advance()
@@ -194,7 +209,9 @@ class Lexer(
         self.advance()
         return None # Return None so it's not tokenized
     
-    # --- Public Main Method ---
+    # =========================================================================
+    # PUBLIC MAIN METHOD
+    # =========================================================================
     def tokenize(self):
         """Tokenizes the entire input using the state0 Transition Diagram."""
         while self.current_char is not None:
