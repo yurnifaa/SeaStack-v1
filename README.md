@@ -5,11 +5,16 @@ SeaStack is a high-level programming language designed to combine structured pro
 
 This built as part of an academic project in automata theory and formal languages, SeaStack includes its own lexer, parser, and GUI-based IDE.
 
-### IDE Screenshots (to be added in the future)
+## IDE Screenshots (to be added in the future)
+### Light Mode
+![alt text](frontend/assets/lightmode.png)
 
-### Language Rules (to be added in the future)
+### Dark Mode
+![alt text](frontend/assets/darkmode.png)
 
-### Project Structure
+## Language Rules (to be added in the future)
+
+## Project Structure
 ```plaintext
 SEASTACK/
 ├── .gitignore                 # Tells Git which files to ignore
@@ -42,7 +47,7 @@ SEASTACK/
 └── style.css                  # All CSS styling
  ```
 
-### How to Run
+## How to Run
 Install Dependencies:
 ```plaintext 
 This project requires eel: 
@@ -56,7 +61,7 @@ python app.py
 ```
 This will start the local server and open the desktop application window.
 
-### Contributors
+## Contributors
 - ALISWAG, K. V. J.
 - ALTEZA, J. R. D.
 - CAYACAP, F. A. S.
