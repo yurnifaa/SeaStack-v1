@@ -1,6 +1,5 @@
-# backend/identifier_handler.py
 from lexer_token import Token
-from handlers.delimiters import Delimiters # Ensure this is imported if used directly
+from handlers.delimiters import Delimiters
 
 class IdentifierHandler: 
 
@@ -9,12 +8,12 @@ class IdentifierHandler:
         char = self.current_char
         return char is not None and (char.islower() or char.isdigit() or char == "_")
 
-    # --- ENTRY POINT ---
-    def _make_identifier(self):
-        # Lexer.py has already consumed the first letter.
-        # We start checking the *next* character immediately.
-        if self.current_char is None:
-            return self.i194() # End of file, finalize immediately
+    # =========================================================================
+    # IDENTIFIER TD: ASCII Character up to 20 Char
+    # =========================================================================
+    def _make_identifier(self):                                 # Lexer.py has already consumed the first letter.
+        if self.current_char is None:                           # We start checking the *next* character immediately.
+            return self.i194()                                  # End of file, finalize immediately
         
         return self.i193()
 
@@ -218,7 +217,7 @@ class IdentifierHandler:
             while self._is_alphanumeric_or_underscore():
                 self.advance()
 
-            # Return error token (don't append blindly)
+            # Return error token WHEN EXCEEDS 20 CHARACTERS
             error_token = Token(
                     "ERROR",
                     self.current_token_text(),
@@ -235,7 +234,9 @@ class IdentifierHandler:
     def i232(self):
         return self.finalize_id("id")
 
-    # --- Final Acceptance Logic ---
+    # =========================================================================================
+    # ACCEPTANCE LOGIC: checks if Indetifier already exists. If not, it creates a new ID
+    # =========================================================================================
     def finalize_id(self, lexeme_type):
         result = self.current_token_text()
         line, col = self.line, self.col
@@ -245,10 +246,10 @@ class IdentifierHandler:
             self.identifier_table[result] = f"id{len(self.identifier_table) + 1}"
 
         token_type = self.identifier_table[result]
-        
-        # --- DELIMITER CHECK ---
-        # We verify if the current character (the one after the ID) is a valid delimiter.
-        # This uses the helper from Lexer class
+
+    # =============================================================================================
+    # DELIMITER CHECK: checks if the current character (char after the ID) is a valid delimiter.
+    # =============================================================================================
         if self._is_valid_delimiter("ID_DELIM"):
             return Token(token_type, result, line, col)
         else:
