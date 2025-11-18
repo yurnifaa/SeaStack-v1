@@ -1,4 +1,3 @@
-# lexer.py
 import sys
 from lexer_token import Token
 
@@ -130,9 +129,6 @@ class Lexer(
 
         # --- Reserved Words ---
         if char.isupper():
-            # We call the MAIN entry point, not the internal states.
-            # _make_keyword() will call rw1, rw2, etc. internally.
-            # This will return a valid token OR None (if it was an error)
             return self._make_keyword()
         
         # --- Identifiers ---
@@ -179,8 +175,17 @@ class Lexer(
 
         # --- Whitespace / Newline ---
         if char.isspace():
+            # Identify type
+            token_type = "newline" if char == "\n" else "whitespace"
+            lexeme = char
+            
+            # Save position before advancing
+            l, c = self.line, self.col
+            
             self.advance()
-            return None  # Skip whitespace
+            
+            # Return token instead of None
+            return Token(token_type, lexeme, l, c)
 
         # --- CATCH-ALL for invalid characters ---
         # If we get here, no handler recognized the character.

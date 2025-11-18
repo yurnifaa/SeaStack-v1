@@ -1,105 +1,206 @@
-# lexer_handlers/sp_literals_handler.py -> scroll and parch literals
+import string
 from lexer_token import Token
 from delimiters import Delimiters
 
 class LiteralHandler:
-    # --- Parch literal DFA ---
-    def p283(self):  # Entry: expects opening single quote
+    """
+    Handles the DFA logic for PARCH ('c') and SCROLL ("string") literals.
+    
+    Corrections:
+    - Line 4 ("Hello + \n"): Now an ERROR. The string is rejected, but \n remains valid.
+    - Line 5 ("Hi... \n \t \d"): VALID. Splits tokens correctly.
+    - Errors: Logged to console but HIDDEN from the Token Table (returns []).
+    """
+
+    # --- Utility Functions ---
+    def _get_parch_body_allowed(self):
+        delims = Delimiters._get_delimiters()
+        return delims["ASCII"] - set("'\n\r")
+
+    def _get_parch_end_delims(self):
+        delims = Delimiters._get_delimiters()
+        return delims["WHITESPACE"] | set("!:")
+
+    def _get_scroll_body_allowed(self):
+        delims = Delimiters._get_delimiters()
+        return delims["ASCII"] - set("\"\\\n\r")
+
+    def _get_scroll_delims(self):
+        return Delimiters._get_delimiters()["SCR_DELIM"]
+
+    # --- Error Utility ---
+    def _error_token(self, message, current_text=""):
+        """
+        Logs an error and returns an EMPTY LIST [].
+        This ensures the invalid token does NOT appear in the Token Table,
+        but the error message still appears in the Compiler Logs.
+        """
+        error_char = self.current_char if self.current_char is not None else "EOF"
+        err_col = max(1, self.col - 1)
+        
+        # Attach error to the text we found so far
+        error_token = Token("ERROR", current_text + error_char, self.line, err_col, message)
+        self.errors.append(error_token)
+        
+        return []
+
+    # =========================================================================
+    # PARCH LITERAL (Single Character)
+    # =========================================================================
+    def p283(self):
         if self.current_char == "'":
             self.advance()
             return self.p284()
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Expected opening single quote")
-            )
+        return self._error_token("Internal Error: Expected opening single quote.")
 
-    def p284(self):  # Accept any ASCII except single quote
-        if self.current_char and ord(self.current_char) < 128 and self.current_char != "'":
-            self.advance()
-            return self.p285()
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Invalid character in parch literal")
-            )
-
-    def p285(self):  # Accept closing single quote
+    def p284(self):
+        # 1. Check Empty ('')
         if self.current_char == "'":
-            self.advance()
+            err = self._error_token("Parch literal cannot be empty.", current_text="'")
+            self.advance() 
+            return err
+
+        # 2. Check Valid Char
+        if self.current_char is not None and self._comp_delims(self._get_parch_body_allowed()):
+            self.advance() 
+            
+            # 3. Expect Closing Quote
+            if self.current_char == "'":
+                self.advance() 
+                return self.p285()
+            
+            return self._error_token("Parch literal must contain only one character.")
+
+        if self.current_char == '\n':
+            return self._error_token("Unterminated Parch literal. Newline not allowed.")
+            
+        return self._error_token("Invalid character in Parch literal.")
+
+    def p285(self):
+        if self._comp_delims(self._get_parch_end_delims()):
             return self.p286()
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Expected closing single quote")
-            )
-    
-    def p286(self):  # Accepting state: next char must be delim
-        if self._comp_delims(Delimiters._get_delimiters()["WHITESPACE"] | set("!:")):
-            return Token("PARCH-lit", self.current_token_text(), self.line, self.col)
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Expected delim after parch literal")
-            )
+        
+        char = self.current_char if self.current_char is not None else "EOF"
+        return self._error_token(f"Invalid character '{char}' after Parch literal. Expected delimiter.")
 
-    # --- Scroll literal DFA ---
-    def s287(self):  # Entry: expects opening double quote
+    def p286(self):
+        return [Token("PARCH-lit", self.current_token_text(), self.line, self.col)]
+
+    # =========================================================================
+    # SCROLL LITERAL (Splitting Logic)
+    # =========================================================================
+
+    def s287(self):
+        """Entry: Consumes opening quote."""
         if self.current_char == '"':
+            self.advance() # Consume opening "
+            
+            # [CHECK] Empty Literal ("")
+            if self.current_char == '"':
+                err = self._error_token("Scroll literal cannot be empty.", current_text='"')
+                self.advance() # Consume closing " to prevent loops
+                return err
+
+            # Start Body
+            return self.s288(current_text='"', start_line=self.line, start_col=self.col-1)
+            
+        return self._error_token("Internal Error: Expected opening double quote.")
+
+    def s288(self, current_text, start_line, start_col):
+        """State 288: Scroll Body."""
+        
+        while self.current_char is not None:
+            # 1. Closing Quote -> Finish
+            if self.current_char == '"':
+                self.advance()
+                return self.s289(current_text + '"', start_line, start_col)
+
+            # 2. Escape Sequence -> Handle split
+            if self.current_char == '\\':
+                self.advance()
+                return self.s291(current_text, start_line, start_col)
+            
+            # 3. Literal Newline -> ERROR
+            if self.current_char == '\n':
+                # [FIXED] "Hello" case: Unterminated string.
+                # We report the error for "Hello" but do NOT consume \n.
+                # The lexer loop will pick up \n as a separate NEWLINE token.
+                return self._error_token("Unterminated Scroll literal. Newline not allowed.", current_text)
+
+            # 4. Valid Body Character (Letters, Space, Symbols)
+            if self._comp_delims(self._get_scroll_body_allowed()):
+                current_text += self.current_char
+                self.advance()
+                continue
+            
+            # Fallback error
+            err_char = self.current_char
             self.advance()
-            return self.s288()
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Expected opening double quote")
-            )
+            return self._error_token(f"Invalid character '{err_char}' in Scroll literal.", current_text)
 
-    def s288(self):  # ASCII except " and \, loops
-        if self.current_char and ord(self.current_char) < 128 and self.current_char not in ['"', '\\']:
+        return self._error_token("Unclosed Scroll literal.", current_text)
+
+    def s291(self, current_text, start_line, start_col):
+        """State 291: Check Escape Char."""
+        if self.current_char is None:
+            return self._error_token("Incomplete escape sequence.", current_text)
+
+        char = self.current_char
+
+        # [SPLIT] Tokens on \n, \t, \d
+        if char in ['n', 't', 'd']:
             self.advance()
-            return self.s288()  # Loop
-        elif self.current_char == '"':
-            return self.s289()
-        elif self.current_char == '\\':
-            return self.s291()
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Invalid character in scroll literal")
-            )
+            return self.s292(current_text, start_line, start_col, escape_char=char)
 
-    def s289(self):  # Closing double quote
-        if self.current_char == '"':
+        # [KEEP] Other escapes (like \" or \\) in the string
+        if char == '"': 
             self.advance()
-            return self.s290()
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Expected closing double quote")
-            )
+            return self.s288(current_text + '"', start_line, start_col)
 
-    def s290(self):  # Accepting delim
-        SCR_DELIM = Delimiters._get_delimiters()["WHITESPACE"] | set("!)&,")
-        if self._comp_delims(SCR_DELIM):
-            return Token("SCROLL-lit", self.current_token_text(), self.line, self.col)
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Expected delim after scroll literal")
-            )
-
-    def s291(self):  # Backslash escape
-        if self.current_char == '\\':
+        if char == '\\':
             self.advance()
-            return self.s292()
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Expected backslash in scroll literal")
-            )
+            return self.s288(current_text + '\\', start_line, start_col)
+            
+        return self._error_token(f"Invalid escape sequence \\{char}", current_text)
 
-    def s292(self):  # ASCII except " or loop through escape
-        if self.current_char and ord(self.current_char) < 128 and self.current_char != '"':
-            self.advance()
-            return self.s288()  # Go back to normal ASCII loop
-        elif self.current_char == '\\':
-            return self.s291()  # Another escape
-        elif self.current_char == '"':
-            return self.s289()  # Close scroll
-        else:
-            self.errors.append(
-                Token("ERROR", self.current_token_text(), self.line, self.col, "Invalid character in scroll literal")
-            )
+    def s292(self, current_text, start_line, start_col, escape_char):
+        """State 292: Perform Split."""
+        tokens = []
+        
+        # 1. Emit current text part (if valid)
+        # Emit if it has content, or if it's just the opening quote (SCROLL-lit: ")
+        if len(current_text) > 0:
+             tokens.append(Token("SCROLL-lit", current_text, start_line, start_col))
 
-    
+        # 2. Emit Special Token
+        if escape_char == 'n':
+            tokens.append(Token("NEWLINE", "\\n", self.line, self.col))
+        elif escape_char == 't':
+            tokens.append(Token("TAB", "\\t", self.line, self.col))
+        elif escape_char == 'd':
+            tokens.append(Token("DOUBLE_QUOTE", '"', self.line, self.col))
+        
+        # 3. Continue with empty buffer
+        tokens.extend(self.s288("", self.line, self.col))
+        return tokens
+
+    def s289(self, current_text, start_line, start_col):
+        """State 289: Delimiter Check."""
+        
+        final_tokens = [Token("SCROLL-lit", current_text, start_line, start_col)]
+        
+        if self._comp_delims(self._get_scroll_delims()):
+            return final_tokens
+        
+        # Log Error for delimiter, but return valid token to table
+        char = self.current_char if self.current_char is not None else "EOF"
+        error_token = Token(
+            "ERROR", 
+            self.current_token_text() + char,
+            self.line, 
+            self.col, 
+            f"Invalid character '{char}' after Scroll literal."
+        )
+        self.errors.append(error_token)
+        
+        return final_tokens
