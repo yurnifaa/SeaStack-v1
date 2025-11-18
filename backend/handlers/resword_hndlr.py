@@ -1,5 +1,5 @@
 from lexer_token import Token
-from delimiters import Delimiters
+from handlers.delimiters import Delimiters
 import string
 
 class ReservedWordHandler:

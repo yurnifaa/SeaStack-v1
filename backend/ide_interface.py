@@ -3,16 +3,15 @@ from backend.lexer import Lexer, Token
 import sys
 import json
 
-@eel.expose  # <-- Make sure this is here, above the function
+@eel.expose 
 def get_tokens_from_code(code_string):
     """
     This is the new "driver" for the state machine lexer.
-    It implements the exact output format your professor wants.
+    It implements the exact output format.
     """
     lexer = Lexer(code_string)
     tokens, errors = lexer.tokenize()
     
-    # --- This part is new ---
     # 1. Always process the tokens that were successfully found
     ui_tokens = []
     for token in tokens:

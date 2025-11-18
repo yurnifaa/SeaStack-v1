@@ -1,17 +1,18 @@
 import sys
 from lexer_token import Token
 
-# Import all the handler mixins
-from comment_handler import CommentHandler
-from digit_handler import DigitHandler
-from identifier_handler import IdentifierHandler
-from reservedword_handler import ReservedWordHandler
-from sp_literals_handler import LiteralHandler
-from symbol_handler import SymbolHandler
-from delimiters import Delimiters
+from handlers.comment_hndlr import CommentHandler
+from handlers.digit_hndlr import DigitHandler
+from handlers.identifier_hndlr import IdentifierHandler
+from handlers.resword_hndlr import ReservedWordHandler
+from handlers.sp_lits_hndlr import LiteralHandler
+from handlers.symbol_hndlr import SymbolHandler
+from handlers.delimiters import Delimiters
 
 
-# --- Lexer Class ---
+# =========================================================================
+# Lexer Class.
+# =========================================================================
 class Lexer(
     CommentHandler,
     DigitHandler,
@@ -45,9 +46,10 @@ class Lexer(
     def current_token_text(self):
         return self.text[self.token_start_pos:self.pos]
 
-    # --- Helper Methods ---
-    def advance(self):
-        #Moves the position forward and updates line/column counts
+    # =========================================================================
+    # Helper Methods
+    # =========================================================================
+    def advance(self): # Moves the position forward and updates line/column counts
         if self.current_char == "\n":
             self.line += 1
             self.col = 1
@@ -60,28 +62,25 @@ class Lexer(
         else:
             self.current_char = None
 
-    def peek(self):
-        #Looks at the next character without changing the position
+    def peek(self): #Looks at the next character without changing the position
         peek_pos = self.pos + 1
         if peek_pos < len(self.text):
             return self.text[peek_pos]
         return None
 
-    def save(self):
-        #Saves the current lexer position state for backtracking
+    def save(self): #Saves the current lexer position state for backtracking
         return (self.pos, self.line, self.col, self.current_char)
 
-    def restore(self, state):
-        #Restores the lexer state from a saved point
+    def restore(self, state): #Restores the lexer state from a saved point
         self.pos, self.line, self.col, self.current_char = state
 
-    # --- Delimiter Comparison ---
-    def _comp_delims(self, delimiter_set):
-        #Checks if the current character is within the provided delimiter set
+    # =========================================================================
+    # Delimiter Comparison
+    # =========================================================================
+    def _comp_delims(self, delimiter_set):  #Checks if the current character is within the provided delimiter set
             return self.current_char in delimiter_set or self.current_char is None
 
-    def _is_valid_delimiter(self, delim_set_name):
-        #Checks if the current character is a valid delimiter for the preceding token type
+    def _is_valid_delimiter(self, delim_set_name):  #Checks if the current character is a valid delimiter for the preceding token type
         char = self.current_char
         delims = Delimiters._get_delimiters()
 
@@ -96,8 +95,7 @@ class Lexer(
         # Fallback for generic/unlisted symbols
         return False
         
-    def _add_or_error(self, token_type, token_value, line, col, delim_set_name):
-        #Adds a token if the delimiter is valid, otherwise adds a delimiter error
+    def _add_or_error(self, token_type, token_value, line, col, delim_set_name): #Adds a token if the delimiter is valid, otherwise adds a delimiter error
         if self._is_valid_delimiter(delim_set_name):
             self.tokens.append(Token(token_type, token_value, line, col))
         else:
@@ -111,7 +109,7 @@ class Lexer(
             self.errors.append(
                 Token(
                     "ERROR",
-                    token_value + (char if char != "EOF" else ""),
+                    token_value + (char if char != "End Of File" else ""),
                     line,
                     col,
                     error_msg
@@ -122,7 +120,6 @@ class Lexer(
     # Transition Diagram State 0
     # =========================================================================
     def state0(self):
-        """DFA entry point for all token types"""
         if self.current_char is None:
             return None 
 
@@ -209,11 +206,10 @@ class Lexer(
         self.advance()
         return None # Return None so it's not tokenized
     
-    # =========================================================================
-    # PUBLIC MAIN METHOD
-    # =========================================================================
+    # ============================================================================================
+    # PUBLIC MAIN METHOD (Tokenizes the entire input using the state0 Transition Diagram)
+    # ============================================================================================
     def tokenize(self):
-        """Tokenizes the entire input using the state0 Transition Diagram."""
         while self.current_char is not None:
             self.mark_token_start() 
             

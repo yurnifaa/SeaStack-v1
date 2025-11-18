@@ -1,6 +1,6 @@
 # lexer_handlers/symbol_handler.py
 from lexer_token import Token
-from delimiters import Delimiters
+from handlers.delimiters import Delimiters
 
 class SymbolHandler:
     

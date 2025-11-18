@@ -1,6 +1,6 @@
 # lexer_handlers/number_handler.py
 from lexer_token import Token
-from delimiters import Delimiters
+from handlers.delimiters import Delimiters
 
 class DigitHandler:
     # --- Entry point for digit DFA ---

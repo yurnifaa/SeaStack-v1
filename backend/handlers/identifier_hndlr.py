@@ -1,6 +1,6 @@
 # backend/identifier_handler.py
 from lexer_token import Token
-from delimiters import Delimiters # Ensure this is imported if used directly
+from handlers.delimiters import Delimiters # Ensure this is imported if used directly
 
 class IdentifierHandler: 
 

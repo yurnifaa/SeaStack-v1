@@ -9,7 +9,7 @@ backend_dir = os.path.join(script_dir, 'backend')
 sys.path.append(backend_dir)
 
 # import our compiler interface
-import compiler_interface
+import ide_interface
 
 # Initialize Eel to look for UI files in the 'frontend' folder
 eel.init('frontend')
@@ -25,7 +25,7 @@ def run_lexical_analysis(code):
     try:
         # Call the lexer function from our interface.
         # This function ALREADY returns the dictionary JavaScript expects.
-        result = compiler_interface.get_tokens_from_code(code)
+        result = ide_interface.get_tokens_from_code(code)
         
         # We just return the result directly now.
         return result
