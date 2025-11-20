@@ -490,7 +490,7 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["CONCAT_DELIM"]):
             return self.rs169()
-        if self.current_char == "=": return self.rs170()
+        if self.current_char == "&": return self.rs170()
 
         self.errors.append(
             Token(

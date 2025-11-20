@@ -27,7 +27,7 @@ class Delimiters:
     # =========================================================================
     # DELIMITIERS
     # =========================================================================
-        ID_DELIM = WHITESPACE | GEN_OP | set("(){]$,")
+        ID_DELIM = WHITESPACE | GEN_OP | set("(){]}$,")
         DIGIT_DELIM = WHITESPACE | GEN_OP | set(")}]:,")
 
         GEN_OP_DELIM = WHITESPACE | ALPHANUMERIC | set("-(")
