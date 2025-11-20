@@ -210,7 +210,7 @@ class ReservedWordHandler:
 
     def rw21(self): # On 'E' (AYE)
         self.advance() # Consume 'E'
-        if self._comp_delims(Delimiters._get_delimiters()["AYE_NAY_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["BOOL_DELIM"]):
             return self.rw22()
             
         # --- "Delimiter" Error ---
@@ -869,7 +869,7 @@ class ReservedWordHandler:
 
     def rw101(self): # On 'Y' (NAY)
         self.advance() # Consume 'Y'
-        if self._comp_delims(Delimiters._get_delimiters()["AYE_NAY_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["BOOL_DELIM"]):
             return self.rw102()
             
         # --- "Delimiter" Error ---

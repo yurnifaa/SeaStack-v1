@@ -27,29 +27,30 @@ class Delimiters:
     # =========================================================================
     # DELIMITIERS
     # =========================================================================
-        ID_DELIM = WHITESPACE | GEN_OP | set("(){],")
+        ID_DELIM = WHITESPACE | GEN_OP | set("(){]$,")
         DIGIT_DELIM = WHITESPACE | GEN_OP | set(")}]:,")
 
         GEN_OP_DELIM = WHITESPACE | ALPHANUMERIC | set("-(")
-        LOG_OP_DELIM = WHITESPACE | ALPHANUMERIC | set('AN"(')
-        ASSIGN_DELIM = LOG_OP_DELIM | set("[")
+        LOG_OP_DELIM = WHITESPACE | GEN_OP_DELIM | set("AN")
+        ASSIGN_DELIM = LOG_OP_DELIM | set(['[', "'", '"'])
+        MOD_DELIM = GEN_OP_DELIM | set("BCDPS")
         NOT_DELIM = LOWLET | set("AN(")
 
         BACK_DELIM = WHITESPACE | set("(!")
-        AYE_NAY_DELIM = WHITESPACE | set("&|!)")
-        SCR_DELIM = WHITESPACE | set("!)&,")
+        PARCH_DELIM = WHITESPACE | set("]:!,")
+        COMMA_DELIM = WHITESPACE | ALPHANUMERIC | set(['[', '(', "'", '"'])
+        SCR_DELIM = WHITESPACE | set(")]&!,")
+        BOOL_DELIM = WHITESPACE | SCR_DELIM | set("|")
 
-        OPENCB_DELIM = WHITESPACE | ALPHANUMERIC | set("}")
-        CLOSECB_DELIM = WHITESPACE | set("!=")
+        CLOSECB_DELIM = WHITESPACE | GEN_OP | set(")]{")
 
-        OPENP_DELIM = WHITESPACE | ALPHANUMERIC | set('CDPS()"')
-        CLOSEP_DELIM = WHITESPACE | GEN_OP | set(")[!")
+        OPENP_DELIM = WHITESPACE | ALPHANUMERIC | set(['A', 'B', 'C', 'D', 'N', 'P', 'S', '(', ')', '"'])
+        CLOSEP_DELIM = WHITESPACE | GEN_OP | set(")[],")
 
-        OPENSB_DELIM = WHITESPACE | ALPHANUMERIC | UPLET | set('"[')
-        CLOSESB_DELIM = WHITESPACE | UPLET | set("]!,")
+        OPENSB_DELIM = WHITESPACE | ALPHANUMERIC | set(['A', 'N', "'", '"', '['])
+        CLOSESB_DELIM = WHITESPACE | set("ABCDEHLS]!,")
 
         COLON_DELIM = WHITESPACE | set("\n") | UPLET
-        ADDR_DELIM = LOWLET
         CONCAT_DELIM = WHITESPACE | set("'(") | LOWLET
         TERM_DELIM = WHITESPACE | set("\n") 
 
@@ -67,18 +68,19 @@ class Delimiters:
             "GEN_OP_DELIM": GEN_OP_DELIM,
             "LOG_OP_DELIM": LOG_OP_DELIM,
             "ASSIGN_DELIM": ASSIGN_DELIM,
+            "MOD_DELIM": MOD_DELIM,
             "NOT_DELIM": NOT_DELIM,
             "BACK_DELIM": BACK_DELIM,
-            "AYE_NAY_DELIM": AYE_NAY_DELIM,
+            "PARCH_DELIM": PARCH_DELIM,
+            "COMMA_DELIM": COMMA_DELIM,
             "SCR_DELIM": SCR_DELIM,
-            "OPENCB_DELIM": OPENCB_DELIM,
+            "BOOL_DELIM": BOOL_DELIM,
             "CLOSECB_DELIM": CLOSECB_DELIM,
             "OPENP_DELIM": OPENP_DELIM,
             "CLOSEP_DELIM": CLOSEP_DELIM,
             "OPENSB_DELIM": OPENSB_DELIM,
             "CLOSESB_DELIM": CLOSESB_DELIM,
             "COLON_DELIM": COLON_DELIM,
-            "ADDR_DELIM": ADDR_DELIM,
             "CONCAT_DELIM": CONCAT_DELIM,
             "TERM_DELIM": TERM_DELIM,
         }

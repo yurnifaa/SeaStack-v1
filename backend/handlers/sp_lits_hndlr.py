@@ -19,7 +19,7 @@ class LiteralHandler:
 
     def _get_parch_end_delims(self):
         delims = Delimiters._get_delimiters()
-        return delims["WHITESPACE"] | set("!:")
+        return Delimiters._get_delimiters()["PARCH_DELIM"]
 
     def _get_scroll_body_allowed(self):
         delims = Delimiters._get_delimiters()
@@ -76,7 +76,7 @@ class LiteralHandler:
             return self.p286()
         
         char = self.current_char if self.current_char is not None else "EOF"
-        return self._error_token(f"Invalid character '{char}' after Parch literal. Expected delimiter.")
+        return self._error_token(f"Invalid character '{char}' after Parch literal.")
 
     def p286(self):
         return [Token("PARCH-lit", self.current_token_text(), self.line, self.col)]

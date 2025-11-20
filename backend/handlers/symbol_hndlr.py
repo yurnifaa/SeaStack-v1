@@ -210,7 +210,7 @@ class SymbolHandler:
     # =============================================
     def rs140(self): 
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["MOD_DELIM"]):
             return self.rs141()
         if self.current_char == "=": return self.rs142()
 
@@ -563,7 +563,7 @@ class SymbolHandler:
     # =============================================
     def rs175(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["OPENCB_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["ALPHANUMERIC"]):
             return self.rs176()
         
         self.errors.append(
@@ -683,7 +683,7 @@ class SymbolHandler:
     # =============================================
     def rs187(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["ADDR_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
             return self.rs188()
         
         self.errors.append(
@@ -736,4 +736,24 @@ class SymbolHandler:
             )
         )
 
-    def rs192(self): return Token("@", self.current_token_text(), self.line, self.col)
+    def rs192(self): return Token("$", self.current_token_text(), self.line, self.col)
+
+    # =============================================
+    # COMMA ','
+    # =============================================
+    def rs193(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["COMMA_DELIM"]):
+            return self.rs194()
+        
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid character",
+            )
+        )
+
+    def rs194(self): return Token(",", self.current_token_text(), self.line, self.col)

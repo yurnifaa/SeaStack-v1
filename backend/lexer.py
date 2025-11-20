@@ -157,6 +157,7 @@ class Lexer(
         if char == "@": return self.rs187()
         if char == ":": return self.rs189()
         if char == "$": return self.rs191()
+        if char == ",": return self.rs193()
         
     # =========================================================================
     # Identifiers (i192-i232)
