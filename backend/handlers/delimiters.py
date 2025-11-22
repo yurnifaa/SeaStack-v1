@@ -47,7 +47,7 @@ class Delimiters:
         OPENP_DELIM = WHITESPACE | ALPHANUMERIC | set(['A', 'B', 'C', 'D', 'N', 'P', 'S', '(', ')', '"'])
         CLOSEP_DELIM = WHITESPACE | GEN_OP | set(")[],")
 
-        OPENSB_DELIM = WHITESPACE | ALPHANUMERIC | set(['A', 'N', "'", '"', '['])
+        OPENSB_DELIM = WHITESPACE | ALPHANUMERIC | set(['A', 'N', "'", '"', '[', '-'])
         CLOSESB_DELIM = WHITESPACE | set("ABCDEHLS]!,")
 
         COLON_DELIM = WHITESPACE | set("\n") | UPLET
