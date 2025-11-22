@@ -4,8 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SeaStack IDE</title>
-    <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/jpg" href="assets/LOGO.jpg">
+    
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/mode/simple.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/display/placeholder.min.js"></script>
 </head>
 <body>
 
@@ -34,16 +41,14 @@
         </header>
 
         <main class="main-content">
-        <div class="panel panel-left">
-            <div class="panel-tab-bar" id="file-tabs-container">
+            <div class="panel panel-left">
+                <div class="panel-tab-bar" id="file-tabs-container">
+                    </div>
+                
+                <div class="code-editor-area">
+                    <textarea class="code-input" placeholder="Enter your code here..."></textarea>
                 </div>
-            <div class="code-editor-area">
-                <div class="line-numbers">
-                    1
-                </div>
-                <textarea class="code-input" placeholder="Enter your code here..."></textarea>
             </div>
-        </div>
 
             <div class="panel panel-right">
                 <div class="table-container">
@@ -55,17 +60,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td></td><td></td></tr>
-                            <tr><td></td><td></td></tr>
-                            <tr><td></td><td></td></tr>
-                            <tr><td></td><td></td></tr>
-                            <tr><td></td><td></td></tr>
-                            <tr><td></td><td></td></tr>
-                            <tr><td></td><td></td></tr>
-                            <tr><td></td><td></td></tr>
-                            <tr><td></td><td></td></tr>
-                            <tr><td></td><td></td></tr>
-                        </tbody>
+                            </tbody>
                     </table>
                 </div>
             </div>
@@ -79,10 +74,8 @@
                 </ul>
             </nav>
             <div class="footer-content">
-                <div id="logs" class="tab-content active">
-                    </div>
-                <div id="errors" class="tab-content">
-                    </div>
+                <div id="logs" class="tab-content active"></div>
+                <div id="errors" class="tab-content"></div>
             </div>
         </footer>
     </div>

@@ -488,3 +488,91 @@ body.dark-mode table tr:hover {
     color: #ff6b6b; /* bright red for error messages */
     font-weight: 600;
 }
+
+/* --- CodeMirror Base Setup --- */
+.CodeMirror {
+    height: 100%;    
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+}
+
+/* --- SeaStack Syntax Highlighting Colors --- */
+
+/* 1. Reserved Words - Red */
+.cm-s-seastack .cm-keyword { color: #b32c1d; font-weight: bold; }
+/* 2. Digit, Scroll (""), and Parch ('') Literals - Orange */
+.cm-s-seastack .cm-number, 
+.cm-s-seastack .cm-string { color: #ce8209; }
+/* 3. Identifiers - Green */
+.cm-s-seastack .cm-variable { color: #0e8f43; }
+/* 4. Symbols - Blue */
+.cm-s-seastack .cm-operator, 
+.cm-s-seastack .cm-punctuation { color: #18679c; font-weight: bold; }
+/* 5. Comments - Light Grey */
+.cm-s-seastack .cm-comment { color: #505252; font-style: italic; }
+
+
+/* --- Dark Mode Adjustment (Optional) --- */
+body.dark-mode .cm-s-seastack .cm-keyword { color: #FF6B6B; }
+body.dark-mode .cm-s-seastack .cm-variable { color: #26DE81; }
+body.dark-mode .cm-s-seastack .cm-number, .cm-s-seastack .cm-string{ color: #e49f30;}
+body.dark-mode .cm-s-seastack .cm-operator, .cm-s-seastack .cm-punctuation { color: #3ea4e9; font-weight: bold; }
+body.dark-mode .cm-s-seastack .cm-comment { color: #949c9c; font-style: italic; }
+
+/* Force CodeMirror to fill the container */
+.CodeMirror {
+    height: 100% !important;
+    width: 100% !important;
+    flex-grow: 1;
+}
+
+/* Ensure the parent container lays out the editor correctly */
+.code-editor-area {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* --- CodeMirror Dark Mode --- */
+/* 1. The Editor Background & Default Text */
+body.dark-mode .CodeMirror {
+    background-color: #1a202c; 
+    color: #e2e8f0;            
+}
+
+/* 2. The Line Number Gutter (Left Side) */
+body.dark-mode .CodeMirror-gutters {
+    background-color: #2d3748;
+    border-right: 1px solid #4a5568;
+}
+
+/* 3. The Line Numbers themselves */
+body.dark-mode .CodeMirror-linenumber {
+    color: #a0aec0;
+}
+
+/* 4. The Blinking Cursor */
+body.dark-mode .CodeMirror-cursor {
+    border-left: 1px solid #ffffff;
+}
+
+/* 5. Selection Color (When you highlight text) */
+body.dark-mode .CodeMirror-selected {
+    background: #3e4c62 !important;
+}
+body.dark-mode .CodeMirror-line::selection, 
+body.dark-mode .CodeMirror-line > span::selection, 
+body.dark-mode .CodeMirror-line > span > span::selection {
+    background: #3e4c62 !important;
+}
+
+/* --- Placeholder Text Styling --- */
+.CodeMirror-placeholder {
+    color: #6b6b6b !important; /* Grey color */
+    font-style: italic;
+}
+
+/* Ensure it looks good in Dark Mode too */
+body.dark-mode .CodeMirror-placeholder {
+    color: #69707a !important; /* Darker grey for dark mode */
+}

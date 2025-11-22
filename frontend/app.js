@@ -14,15 +14,45 @@ let openFiles = [
 /** @type {string} */
 let activeFilePath = 'file.sea';
 let newFileCounter = 1;
+/** @type {CodeMirror.Editor} */
+let myEditor = null; // Global reference to the CodeMirror instance
 
+
+// --- Define SeaStack Syntax Rules (CodeMirror Mode) ---
+if (typeof CodeMirror !== 'undefined') {
+    CodeMirror.defineSimpleMode("seastack", {
+      start: [
+        // A. Comments (Light Grey) - Matches ~ followed by anything
+        {regex: /~.*/, token: "comment"},
+
+        // B. Scroll & Parch Literals (Orange) - Strings
+        {regex: /"(?:[^\\]|\\.)*?(?:"|$)/, token: "string"}, 
+        {regex: /'(?:[^\\]|\\.)*?(?:'|$)/, token: "string"},
+
+        // C. Reserved Words (Red)
+        {regex: /\b(ABYSS|ADRIFT|AHOY|ASK|AYE|BACK|BOOL|CHART|COIN|COURSE|DIME|DROP|DROPLOOK|ECHO|HAUL|HEAVE|HOIST|LAND|LOCKE|LOOK|MAST|NAY|PARCH|SAIL|SCROLL)\b/, token: "keyword"},
+
+        // D. Digit Literals (Orange) - Hex or Decimals
+        {regex: /0x[a-f\d]+|[-+]?(?:\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/i, token: "number"},
+
+        // E. Symbols (Blue) - Operators and Delimiters
+        {regex: /[-+\/*=<>!]+/, token: "operator"},
+        {regex: /[\{\[\(]/, indent: true, token: "operator"}, 
+        {regex: /[\}\]\)]/, dedent: true, token: "operator"},
+
+        // F. Identifiers (Green) - Variables
+        {regex: /[a-z$][\w$]*/, token: "variable"},
+      ],
+      meta: {
+        lineComment: "~"
+      }
+    });
+}
 
 // --- DOM Element References ---
 const lexicalBtn = document.querySelector('a[data-tab="lexical"]');
 const syntaxBtn = document.querySelector('a[data-tab="syntax"]');
 const semanticBtn = document.querySelector('a[data-tab="semantic"]');
-
-const codeEditor = document.querySelector(".code-input");
-const lineNumbers = document.querySelector(".line-numbers");
 
 const tokenTableBody = document.querySelector(".panel-right table tbody");
 
@@ -33,7 +63,6 @@ const fileBtn = document.getElementById("file-btn");
 const saveBtn = document.getElementById("save-btn");
 const fileInput = document.getElementById("file-input");
 
-// This is the new container for our file tabs
 const fileTabsContainer = document.getElementById("file-tabs-container"); 
 
 const logsTabBtn = document.querySelector('.footer-nav a[data-tab="logs"]');
@@ -44,18 +73,6 @@ const errorsContent = document.getElementById("errors");
 
 
 // --- Event Listeners ---
-codeEditor.addEventListener('scroll', () => {
-  lineNumbers.scrollTop = codeEditor.scrollTop;
-});
-
-codeEditor.addEventListener("input", () => {
-    updateLineNumbers();
-    // Update the content of the active file in our state
-    const file = openFiles.find(f => f.path === activeFilePath);
-    if (file) {
-        file.content = codeEditor.value;
-    }
-});
 
 lexicalBtn.addEventListener("click", handleLexicalAnalysis);
 
@@ -70,7 +87,34 @@ fileInput.addEventListener("change", handleFileSelection);
 
 saveBtn.addEventListener("click", handleSave);
 
+
 // --- Functions ---
+
+/**
+ * Initializes CodeMirror on the textarea.
+ */
+function initEditor() {
+    const textArea = document.querySelector(".code-input");
+    
+    myEditor = CodeMirror.fromTextArea(textArea, {
+        mode: "seastack",       // Use the custom mode defined at the top
+        theme: "seastack",      // Use the CSS theme class
+        lineNumbers: true,      // Built-in line numbers
+        indentUnit: 4,
+        tabSize: 4,
+        lineWrapping: false,
+        matchBrackets: true,    // Highlight matching brackets
+        autoCloseBrackets: true, // Auto-close brackets (optional)
+        placeholder: "Enter your code here..."
+    });
+
+    myEditor.on("change", () => {
+        const file = openFiles.find(f => f.path === activeFilePath);
+        if (file) {
+            file.content = myEditor.getValue();
+        }
+    });
+}
 
 /**
  * Updates the file tabs in the UI based on the openFiles array.
@@ -98,7 +142,7 @@ function renderTabs() {
             switchToFile(file.path);
         });
 
-        // *** NEW: Double-click to rename ***
+        // Double-click to rename
         fileNameSpan.addEventListener('dblclick', () => {
             handleRename(tab, fileNameSpan);
         });
@@ -119,6 +163,8 @@ function renderTabs() {
         activeFilePath = `new_file_${newFileCounter++}.sea`;
         openFiles.push({ path: activeFilePath, content: '' });
         renderTabs(); // Re-render
+        // Ensure editor is updated for the new file
+        if(myEditor) myEditor.setValue(""); 
     }
     
     // Ensure the active tab is visible
@@ -129,12 +175,9 @@ function renderTabs() {
 }
 
 /**
- * NEW: Handles the logic for renaming a tab.
- * @param {HTMLElement} tab - The tab element.
- * @param {HTMLElement} fileNameSpan - The span element containing the name.
+ * Handles the logic for renaming a tab.
  */
 function handleRename(tab, fileNameSpan) {
-    // Hide the span and create an input
     fileNameSpan.classList.add('hidden');
     const oldPath = fileNameSpan.textContent;
     
@@ -143,60 +186,41 @@ function handleRename(tab, fileNameSpan) {
     renameInput.className = 'rename-input';
     renameInput.value = oldPath;
     
-    // Insert the input before the close button
     tab.insertBefore(renameInput, fileNameSpan.nextSibling);
     renameInput.focus();
     renameInput.select();
 
-    // Create a function to commit the change
     const commitChange = () => {
         const newPathRaw = renameInput.value.trim();
         
-        // --- Validation ---
-        // 1. Check for empty string
-        if (newPathRaw === "") {
-            revert();
-            return;
-        }
+        if (newPathRaw === "") { revert(); return; }
 
-        // 2. Ensure it ends with .sea
         const newPath = newPathRaw.toLowerCase().endsWith('.sea') ? newPathRaw : `${newPathRaw}.sea`;
         
-        // 3. Check if it's the same as the old path
-        if (newPath === oldPath) {
-            revert();
-            return;
-        }
+        if (newPath === oldPath) { revert(); return; }
 
-        // 4. Check if a file with that name already exists
         const alreadyExists = openFiles.some(f => f.path === newPath);
         if (alreadyExists) {
             handleError(`A file named ${newPath} is already open.`);
-            renameInput.focus(); // Let the user try again
+            renameInput.focus();
             return;
         }
 
-        // --- All checks passed, apply the change ---
-        
-        // Update the file in the global state
         const file = openFiles.find(f => f.path === oldPath);
         if (file) {
             file.path = newPath;
         }
 
-        // Update the active file path if it was the one renamed
         if (activeFilePath === oldPath) {
             activeFilePath = newPath;
         }
 
-        // Update the UI
         fileNameSpan.textContent = newPath;
         tab.dataset.filepath = newPath;
         revert();
         log(`Renamed ${oldPath} to ${newPath}`);
     };
 
-    // Create a function to revert (cancel)
     const revert = () => {
         if (document.body.contains(renameInput)) {
             tab.removeChild(renameInput);
@@ -204,11 +228,10 @@ function handleRename(tab, fileNameSpan) {
         fileNameSpan.classList.remove('hidden');
     };
 
-    // Add event listeners to the input
     renameInput.addEventListener('blur', commitChange);
     renameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
-            e.preventDefault(); // Stop form submission or line breaks
+            e.preventDefault();
             commitChange();
         } else if (e.key === 'Escape') {
             e.preventDefault();
@@ -220,63 +243,46 @@ function handleRename(tab, fileNameSpan) {
 
 /**
  * Switches the editor view to the specified file.
- * @param {string} filePath - The path of the file to switch to.
  */
 function switchToFile(filePath) {
     const file = openFiles.find(f => f.path === filePath);
     if (file) {
         activeFilePath = filePath;
-        codeEditor.value = file.content;
-        updateLineNumbers();
+        
+        // UPDATE: Set content into CodeMirror
+        if (myEditor) {
+            myEditor.setValue(file.content);
+            // Reset history so you can't "undo" into the previous file's content
+            myEditor.clearHistory(); 
+        }
+        
         clearResults();
-        renderTabs(); // Update active tab highlighting
+        renderTabs();
         log(`Switched to ${filePath}`);
     }
 }
 
 /**
  * Closes a file tab.
- * @param {string} filePath - The path of the file to close.
  */
 function closeFile(filePath) {
     const fileIndex = openFiles.findIndex(f => f.path === filePath);
     if (fileIndex === -1) return;
 
-    // Remove the file
     openFiles.splice(fileIndex, 1);
 
-    // If we closed the active file, switch to another one
     if (activeFilePath === filePath) {
         if (openFiles.length > 0) {
-            // Switch to the previous tab, or the first one if it was the first
             const newIndex = Math.max(0, fileIndex - 1);
             switchToFile(openFiles[newIndex].path);
         } else {
-            // No files left, create a new blank one
             activeFilePath = `new_file_${newFileCounter++}.sea`;
             openFiles.push({ path: activeFilePath, content: '' });
             switchToFile(activeFilePath);
         }
     } else {
-      // Just re-render to remove the closed tab
       renderTabs();
     }
-}
-
-/**
- * Updates the line number gutter to match the text area.
- */
-function updateLineNumbers() {
-  const lineCount = Math.max(1, codeEditor.value.split("\n").length);
-  lineNumbers.innerHTML = ""; // Clear existing numbers
-  
-  const fragment = document.createDocumentFragment();
-  for (let i = 1; i <= lineCount; i++) {
-    const span = document.createElement("span");
-    span.textContent = i;
-    fragment.appendChild(span);
-  }
-  lineNumbers.appendChild(fragment);
 }
 
 /**
@@ -289,11 +295,10 @@ function handleFileSelection(event) {
   const file = files[0];
   if (!file.name.toLowerCase().endsWith('.sea')) {
     handleError('Invalid file type. Please select a .sea file.');
-    fileInput.value = ''; // Clear the selection
+    fileInput.value = '';
     return;
   }
 
-  // Check if file is already open
   const existingFile = openFiles.find(f => f.path === file.name);
   if (existingFile) {
       switchToFile(file.name);
@@ -306,7 +311,7 @@ function handleFileSelection(event) {
     const content = reader.result;
     const newFile = { path: file.name, content: content };
     openFiles.push(newFile);
-    switchToFile(newFile.path); // This will also call renderTabs and updateLineNumbers
+    switchToFile(newFile.path);
     log(`Loaded file: ${file.name}`);
   };
   reader.onerror = () => {
@@ -314,7 +319,7 @@ function handleFileSelection(event) {
   };
 
   reader.readAsText(file);
-  fileInput.value = ''; // Clear selection to allow re-opening same file
+  fileInput.value = '';
 }
 
 /**
@@ -327,7 +332,8 @@ async function handleSave() {
       return;
   }
   
-  const content = fileToSave.content; // Get content from our state
+  // Logic: fileToSave.content is already updated via the 'change' listener
+  const content = fileToSave.content; 
   let suggested = fileToSave.path;
   if (!suggested.toLowerCase().endsWith('.sea')) suggested += '.sea';
 
@@ -353,7 +359,6 @@ async function handleSave() {
       await writable.write(content);
       await writable.close();
       
-      // Update the file's path in our state and re-render tabs
       fileToSave.path = newName;
       activeFilePath = newName;
       renderTabs();
@@ -368,7 +373,7 @@ async function handleSave() {
       }
     }
   } else {
-    // Fallback for browsers that don't support showSaveFilePicker
+    // Fallback
     try {
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -409,16 +414,23 @@ function initializeDarkMode() {
 
 /**
  * Handles the click event for the 'Lexical' button.
- * Gets code from the *active tab*, calls Python, and displays the results.
+ * Gets code from the *CodeMirror Editor*, calls Python, and displays the results.
  */
 async function handleLexicalAnalysis() {
-  const code = codeEditor.value; // This is already the content of the active file
+  if (!myEditor) {
+      handleError("Editor not initialized.");
+      return;
+  }
+
+  // UPDATE: Get value from CodeMirror instance
+  const code = myEditor.getValue(); 
 
   clearResults();
   log(`Starting lexical analysis for ${activeFilePath}...`);
 
   try {
-    const result = await eel.run_lexical_analysis(code)();
+    // UPDATE: Called 'get_tokens_from_code' based on your ide_interface.py file
+    const result = await eel.get_tokens_from_code(code)();
 
     if (result.log) {
         log(result.log);
@@ -450,10 +462,9 @@ async function handleLexicalAnalysis() {
 
 /**
  * Populates the token table with data from the lexer.
- * @param {Array<Object>} tokens - An array of token objects.
  */
 function populateTokenTable(tokens) {
-  tokenTableBody.innerHTML = ""; // Clear the table body
+  tokenTableBody.innerHTML = ""; 
 
   if (!tokens || tokens.length === 0) {
     const row = document.createElement("tr");
@@ -490,48 +501,32 @@ function clearResults() {
   errorsContent.textContent = "";
 }
 
-/**
- * Adds a message to the compiler logs tab.
- * @param {string} message - The message to log.
- */
 function log(message) {
   logsContent.textContent += `[${new Date().toLocaleTimeString()}] ${message}\n`;
-  logsContent.scrollTop = logsContent.scrollHeight; // Scroll to bottom
+  logsContent.scrollTop = logsContent.scrollHeight; 
 }
 
-/**
- * Adds a success message to the compiler errors tab with green color.
- * @param {string} message - The success message.
- */
 function logSuccess(message) {
   const timestampSpan = document.createElement('span');
   timestampSpan.textContent = `[${new Date().toLocaleTimeString()}] `;
   
   const messageSpan = document.createElement('span');
   messageSpan.textContent = message + '\n';
-  messageSpan.style.color = '#28a745'; // Green color
+  messageSpan.style.color = '#28a745'; 
   messageSpan.style.fontWeight = 'bold';
   
   errorsContent.appendChild(timestampSpan);
   errorsContent.appendChild(messageSpan);
   switchTab("errors");
-  errorsContent.scrollTop = errorsContent.scrollHeight; // Scroll to bottom
+  errorsContent.scrollTop = errorsContent.scrollHeight; 
 }
 
-/**
- * Adds an error message to the compiler errors tab and switches to it.
- * @param {string} error - The error message.
- */
 function handleError(error) {
   errorsContent.textContent += `[${new Date().toLocaleTimeString()}] ${error}\n`;
   switchTab("errors");
-  errorsContent.scrollTop = errorsContent.scrollHeight; // Scroll to bottom
+  errorsContent.scrollTop = errorsContent.scrollHeight; 
 }
 
-/**
- * Switches the active tab in the output panel.
- * @param {'logs' | 'errors'} tabName - The name of the tab to switch to.
- */
 function switchTab(tabName) {
   if (tabName === "logs") {
     logsTabBtn.classList.add("active");
@@ -546,23 +541,15 @@ function switchTab(tabName) {
   }
 }
 
-/**
- * Utility function to escape HTML characters to prevent XSS.
- * @param {string} str - The string to escape.
- */
-function escapeHTML(str) {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
 // --- Initial Setup ---
-// Run functions on page load
 document.addEventListener('DOMContentLoaded', () => {
     initializeDarkMode();
-    switchToFile(activeFilePath); // Load the initial file into the editor
+    
+    // 1. Initialize CodeMirror first
+    initEditor();
+    
+    // 2. Then load the file data
+    switchToFile(activeFilePath); 
+    
     log("SeaStack UI Initialized. Ready for analysis.");
 });
