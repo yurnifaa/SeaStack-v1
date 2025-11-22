@@ -26,8 +26,12 @@ class ReservedWordHandler:
         # --- "Path" Error ---
         # This is an invalid path. We must log, advance, and return None.
         self._report_char_error(f"Invalid character '{char}'")
-        self.advance() # MUST ADVANCE on path error
+        self.advance() # Consume the invalid character
         return None
+    
+    # =========================================================================================
+    # Error Reporting Helper
+    # =========================================================================================
 
     def _report_char_error(self, message):
         char = self.current_char
@@ -57,7 +61,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{char}' after 'A'. Expected 'B', 'D', 'H', 'S', or 'Y'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw2(self): # On 'B' (AB)
@@ -66,7 +69,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'AB'. Expected 'Y'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw3(self): # On 'Y' (ABY)
@@ -75,7 +78,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'ABY'. Expected 'S'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw4(self): # On 'S' (ABYS)
@@ -84,7 +87,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'ABYS'. Expected 'S'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
         
     def rw5(self): # On 'S' (ABYSS)
@@ -106,7 +109,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'AD'. Expected 'R'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw8(self): # On 'R' (ADR)
@@ -115,7 +118,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'ADR'. Expected 'I'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw9(self): # On 'I' (ADRI)
@@ -124,7 +127,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'ADRI'. Expected 'F'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw10(self): # On 'F' (ADRIF)
@@ -133,7 +136,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'ADRIF'. Expected 'T'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw11(self): # On 'T' (ADRIFT)
@@ -154,7 +157,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'AH'. Expected 'O'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
     
     def rw14(self): # On 'O' (AHO)
@@ -163,7 +166,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'AHO'. Expected 'Y'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw15(self): # On 'Y' (AHOY)
@@ -184,7 +187,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'AS'. Expected 'K'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
         
     def rw18(self): # On 'K' (ASK)
@@ -205,7 +208,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'AY'. Expected 'E'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw21(self): # On 'E' (AYE)
@@ -230,7 +233,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{char}' after 'B'. Expected 'A' or 'O'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw24(self): # On 'A' (BA)
@@ -239,7 +241,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'BA'. Expected 'C'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw25(self): # On 'C' (BAC)
@@ -248,7 +250,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'BAC'. Expected 'K'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw26(self): # On 'K' (BACK)
@@ -269,7 +271,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'BO'. Expected 'O'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw29(self): # On 'O' (BOO)
@@ -278,7 +280,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'BOO'. Expected 'L'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw30(self): # On 'L' (BOOL)
@@ -304,7 +306,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{char}' after 'C'. Expected 'H' or 'O'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw33(self): # On 'H' (CH)
@@ -313,7 +314,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'CH'. Expected 'A'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw34(self): # On 'A' (CHA)
@@ -322,7 +323,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'CHA'. Expected 'R'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw35(self): # On 'R' (CHAR)
@@ -331,7 +332,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'CHAR'. Expected 'T'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw36(self): # On 'T' (CHART)
@@ -354,7 +355,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{char}' after 'CO'. Expected 'I' or 'U'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw39(self): # On 'I' (COI)
@@ -363,7 +364,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'COI'. Expected 'N'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw40(self): # On 'N' (COIN)
@@ -384,7 +385,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'COU'. Expected 'R'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw43(self): # On 'R' (COUR)
@@ -393,7 +394,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'COUR'. Expected 'S'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw44(self): # On 'S' (COURS)
@@ -402,7 +403,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'COURS'. Expected 'E'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw45(self): # On 'E' (COURSE)
@@ -428,7 +429,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{char}' after 'D'. Expected 'I' or 'R'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw48(self): # On 'I' (DI)
@@ -437,7 +437,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'DI'. Expected 'M'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw49(self): # On 'M' (DIM)
@@ -446,7 +446,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'DIM'. Expected 'E'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw50(self): # On 'E' (DIME)
@@ -467,7 +467,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'DR'. Expected 'O'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw53(self): # On 'O' (DRO)
@@ -476,7 +476,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'DRO'. Expected 'P'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw54(self): # On 'P' (DROP)
@@ -500,7 +500,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'DROPL'. Expected 'O'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw57(self): # On 'O' (DROPLO)
@@ -509,7 +509,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'DROPLO'. Expected 'O'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw58(self): # On 'O' (DROPLOO)
@@ -518,7 +518,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'DROPLOO'. Expected 'K'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw59(self): # On 'K' (DROPLOOK)
@@ -542,7 +542,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'E'. Expected 'C'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw62(self): # On 'C' (EC)
@@ -551,7 +550,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'EC'. Expected 'H'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw63(self): # On 'H' (ECH)
@@ -560,7 +559,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'ECH'. Expected 'O'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw64(self): # On 'O' (ECHO)
@@ -587,7 +586,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{char}' after 'H'. Expected 'A', 'E', or 'O'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw67(self): # On 'A' (HA)
@@ -596,7 +594,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'HA'. Expected 'U'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw68(self): # On 'U' (HAU)
@@ -605,7 +603,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'HAU'. Expected 'L'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw69(self): # On 'L' (HAUL)
@@ -626,7 +624,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'HE'. Expected 'A'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw72(self): # On 'A' (HEA)
@@ -635,7 +633,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'HEA'. Expected 'V'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw73(self): # On 'V' (HEAV)
@@ -644,7 +642,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'HEAV'. Expected 'E'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw74(self): # On 'E' (HEAVE)
@@ -665,7 +663,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'HO'. Expected 'I'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw77(self): # On 'I' (HOI)
@@ -674,7 +672,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'HOI'. Expected 'S'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw78(self): # On 'S' (HOIS)
@@ -683,7 +681,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'HOIS'. Expected 'T'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw79(self): # On 'T' (HOIST)
@@ -709,7 +707,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{char}' after 'L'. Expected 'A' or 'O'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw82(self): # On 'A' (LA)
@@ -718,7 +715,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'LA'. Expected 'N'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw83(self): # On 'N' (LAN)
@@ -727,7 +724,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'LAN'. Expected 'D'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw84(self): # On 'D' (LAND)
@@ -750,7 +747,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{char}' after 'LO'. Expected 'C' or 'O'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw87(self): # On 'C' (LOC)
@@ -759,7 +756,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'LOC'. Expected 'K'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw88(self): # On 'K' (LOCK)
@@ -768,7 +765,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'LOCK'. Expected 'E'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw89(self): # On 'E' (LOCKE)
@@ -789,7 +786,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'LOO'. Expected 'K'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw92(self): # On 'K' (LOOK)
@@ -813,7 +810,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'M'. Expected 'A'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw95(self): # On 'A' (MA)
@@ -822,7 +818,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'MA'. Expected 'S'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw96(self): # On 'S' (MAS)
@@ -831,7 +827,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'MAS'. Expected 'T'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw97(self): # On 'T' (MAST)
@@ -855,7 +851,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'N'. Expected 'A'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw100(self): # On 'A' (NA)
@@ -864,7 +859,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'NA'. Expected 'Y'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw101(self): # On 'Y' (NAY)
@@ -887,7 +882,6 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'P'. Expected 'A'.")
-        self.advance() # MUST ADVANCE on path error
         return None
 
     def rw104(self): # On 'A' (PA)
@@ -896,7 +890,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'PA'. Expected 'R'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw105(self): # On 'R' (PAR)
@@ -905,7 +899,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'PAR'. Expected 'C'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw106(self): # On 'C' (PARC)
@@ -914,7 +908,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'PARC'. Expected 'H'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw107(self): # On 'H' (PARCH)
@@ -940,7 +934,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{char}' after 'S'. Expected 'A' or 'C'.")
-        self.advance() # MUST ADVANCE on path error
+
         return None
 
     def rw110(self): # On 'A' (SA)
@@ -949,7 +943,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'SA'. Expected 'I'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw111(self): # On 'I' (SAI)
@@ -958,7 +952,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'SAI'. Expected 'L'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw112(self): # On 'L' (SAIL)
@@ -979,7 +973,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'SC'. Expected 'R'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw115(self): # On 'R' (SCR)
@@ -988,7 +982,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'SCR'. Expected 'O'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw116(self): # On 'O' (SCRO)
@@ -997,7 +991,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'SCRO'. Expected 'L'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw117(self): # On 'L' (SCROL)
@@ -1006,7 +1000,7 @@ class ReservedWordHandler:
         
         # --- "Path" Error ---
         self._report_char_error(f"Invalid character '{self.current_char}' after 'SCROL'. Expected 'L'.")
-        self.advance() # MUST ADVANCE on path error
+        
         return None
 
     def rw118(self): # On 'L' (SCROLL)
