@@ -12,7 +12,7 @@ def get_tokens_from_code(code_string):
     lexer = Lexer(code_string)
     tokens, errors = lexer.tokenize()
     
-    # 1. Always process the tokens that were successfully found
+    # Processes the tokens that were successfully found
     ui_tokens = []
     for token in tokens:
         if token.type == 'newline':
@@ -22,7 +22,7 @@ def get_tokens_from_code(code_string):
         else:
             ui_tokens.append({"lexeme": token.value, "token": token.type})
 
-    # 2. Now, check if there were errors and prepare the response
+    # Checks if there were errors and prepare the response
     if errors:
         # Join all error messages together, separated by a newline
         error_msg = "\n".join([f"Lexical error: line {e.line} col {e.col} - {e.error_msg}" for e in errors])
@@ -33,7 +33,7 @@ def get_tokens_from_code(code_string):
         log_msg = f"Lexical analysis successful. {len(ui_tokens)} tokens found."
         success = True
 
-    # 3. Always return all information
+    # Return all information
     return {
         "success": success,
         "tokens": ui_tokens,  # The tokens are now always included
