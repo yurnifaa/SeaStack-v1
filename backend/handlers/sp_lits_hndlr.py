@@ -13,10 +13,6 @@ from handlers.delimiters import Delimiters
 class LiteralHandler:
 
     # --- Utility Functions ---
-    def _get_parch_body_allowed(self):
-        delims = Delimiters._get_delimiters()
-        return delims["ASCII"] - set("'\n\r")
-
     def _get_parch_end_delims(self):
         delims = Delimiters._get_delimiters()
         return Delimiters._get_delimiters()["PARCH_DELIM"]
@@ -46,38 +42,84 @@ class LiteralHandler:
         if self.current_char == "'":
             self.advance()
             return self.p284()
-        return self._error_token("Internal Error: Expected opening single quote.")
 
     def p284(self):
         # 1. Check Empty ('')
         if self.current_char == "'":
-            err = self._error_token("Parch literal cannot be empty. Expected a character.", current_text="'")
-            self.advance() 
+            err = self._error_token(f"Invalid character '{self.current_char}' after '") 
+            # REMOVED: self.advance() 
             return err
-
-        # 2. Check Valid Char
-        if self.current_char is not None and self._comp_delims(self._get_parch_body_allowed()):
+        
+        # 2. Consume the character inside
+        if self.current_char is not None:
             self.advance() 
-            
-            # 3. Expect Closing Quote
-            if self.current_char == "'":
-                self.advance() 
-                return self.p285()
-            
-            return self._error_token("Parch literal must contain only one character.")
+            return self.p285()
 
-        if self.current_char == '\n':
-            return self._error_token("Unterminated Parch literal. Newline not allowed.")
-            
-        return self._error_token("Invalid character in Parch literal.")
+        err_token = Token(
+            "ERROR", 
+            "'",          # The lexeme causing the issue
+            self.line, 
+            self.col - 1, # Point back to the opening quote we just consumed
+            "Invalid character ' : Unterminated single quote"
+        )
+        self.errors.append(err_token)
+        return []
 
     def p285(self):
-        if self._comp_delims(self._get_parch_end_delims()):
-            return self.p286()
-        
-        char = self.current_char if self.current_char is not None else "EOF"
-        return self._error_token(f"Invalid character '{char}' after Parch literal.")
+        # 1. Check if we are at the closing quote
+        if self.current_char == "'":
+            
+            # --- PEEK LOGIC ---
+            next_pos = self.pos + 1
+            if next_pos < len(self.text):
+                peek_char = self.text[next_pos]
+            else:
+                peek_char = None 
+            
+            valid_delims = self._get_parch_end_delims() 
 
+            # 2. Check Neighbor
+            if peek_char is None or peek_char in valid_delims:
+                self.advance() 
+                return self.p286()
+            
+            else:
+                # ERROR 1: Invalid Neighbor (e.g., 'd' followed by d)
+                # Current self.col is the closing quote (3). 
+                # We want the error to point to the neighbor (4).
+                err_col = self.col + 1
+                
+                err_token = Token(
+                    "ERROR", 
+                    peek_char if peek_char else "EOF", 
+                    self.line, 
+                    err_col, # <--- Points to the neighbor 'd'
+                    f"Invalid character {peek_char} after '"
+                )
+                self.errors.append(err_token)
+                
+                # Consume the closing quote so we move forward
+                self.advance() 
+                return []
+
+        # 3. Malformed Literal Case (e.g., 'da)
+        else:    
+            char = self.current_char if self.current_char is not None else "EOF"
+            
+            # ERROR 2: Invalid char inside literal (e.g., the 'a' in 'da)
+            # Current self.col is exactly on 'a' (11).
+            # We use self.col directly (no subtraction).
+            err_token = Token(
+                "ERROR", 
+                char, 
+                self.line, 
+                self.col, # <--- Points exactly to 'a'
+                f"Expected closing ' for parch literal."
+            )
+            self.errors.append(err_token)
+            
+            return []
+    
     def p286(self):
         return [Token("PARCH-lit", self.current_token_text(), self.line, self.col)]
 

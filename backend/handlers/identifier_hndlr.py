@@ -223,7 +223,7 @@ class IdentifierHandler:
                     self.current_token_text(),
                     self.line,
                     self.col,
-                    f"identifier '{self.current_token_text()}' exceeds 20 character limit",
+                    f"identifier {self.current_token_text()} exceeds 20 character limit",
                 )
             self.errors.append(error_token)
             return None 
@@ -259,7 +259,7 @@ class IdentifierHandler:
             # The counter will not increment for this invalid token.
             
             char = self.current_char if self.current_char else "EOF"
-            error_msg = f"Invalid character '{char}' after identifier."
+            error_msg = f"Invalid character {char} after identifier."
             
             err_token = Token(
                 "ERROR",
@@ -270,7 +270,4 @@ class IdentifierHandler:
             )
             self.errors.append(err_token)
             
-            # Advance past the bad character to prevent loops
-            if self.current_char is not None:
-                self.advance()
             return None
