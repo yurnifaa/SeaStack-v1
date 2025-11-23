@@ -364,7 +364,9 @@ class DigitHandler:
     
     def d268(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
 
-# Digit 2 (AFTER decimal)
+    # =============================================
+    # DIME-lit TD: Digit 2 (AFTER decimal)
+    # =============================================
     def d269(self):
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d270()
@@ -383,7 +385,9 @@ class DigitHandler:
     
     def d270(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
 
-    # Digit 3 (AFTER decimal)
+    # =============================================
+    # DIME-lit TD: Digit 3 (AFTER decimal)
+    # =============================================
     def d271(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d272()
@@ -402,7 +406,9 @@ class DigitHandler:
     
     def d272(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
 
-    # Digit 4 (AFTER decimal)
+    # =============================================
+    # DIME-lit TD: Digit 4 (AFTER decimal)
+    # =============================================
     def d273(self):
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d274()
@@ -421,7 +427,9 @@ class DigitHandler:
     
     def d274(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
 
-    # Digit 5 (AFTER decimal)
+    # =============================================
+    # DIME-lit TD: Digit 5 (AFTER decimal)
+    # =============================================
     def d275(self):
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d276()
@@ -440,7 +448,9 @@ class DigitHandler:
     
     def d276(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
 
-    # Digit 6 (AFTER decimal)
+    # =============================================
+    # DIME-lit TD: Digit 6 (AFTER decimal)
+    # =============================================
     def d277(self):
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d278()
@@ -459,7 +469,9 @@ class DigitHandler:
     
     def d278(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
 
-    # Digit 7 (AFTER decimal)
+    # =============================================
+    # DIME-lit TD: Digit 7 (AFTER decimal)
+    # =============================================
     def d279(self):
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d280()
@@ -478,7 +490,9 @@ class DigitHandler:
     
     def d280(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
 
-    # Digit 8 (AFTER decimal)
+    # =============================================
+    # DIME-lit TD: Digit 8 (AFTER decimal)
+    # =============================================
     def d281(self):
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d282()
