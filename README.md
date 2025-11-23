@@ -5,7 +5,7 @@ SeaStack is a high-level programming language designed to combine structured pro
 
 This built as part of an academic project in automata theory and formal languages, SeaStack includes its own lexer, parser, and GUI-based IDE.
 
-## IDE Screenshots (to be added in the future)
+## IDE Screenshots
 ### Light Mode
 ![alt text](frontend/assets/lightmode.png)
 
