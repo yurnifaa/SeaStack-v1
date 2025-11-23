@@ -18,10 +18,6 @@ eel.init('frontend')
 
 @eel.expose  # This makes the function callable from JavaScript
 def run_lexical_analysis(code):
-    """
-    Runs the lexical analysis on the given code string and returns
-    a dictionary with tokens or an error message.
-    """
     try:
         # Call the lexer function from our interface.
         # This function ALREADY returns the dictionary JavaScript expects.
