@@ -175,73 +175,6 @@ function renderTabs() {
 }
 
 /**
- * Handles the logic for renaming a tab.
- */
-function handleRename(tab, fileNameSpan) {
-    fileNameSpan.classList.add('hidden');
-    const oldPath = fileNameSpan.textContent;
-    
-    const renameInput = document.createElement('input');
-    renameInput.type = 'text';
-    renameInput.className = 'rename-input';
-    renameInput.value = oldPath;
-    
-    tab.insertBefore(renameInput, fileNameSpan.nextSibling);
-    renameInput.focus();
-    renameInput.select();
-
-    const commitChange = () => {
-        const newPathRaw = renameInput.value.trim();
-        
-        if (newPathRaw === "") { revert(); return; }
-
-        const newPath = newPathRaw.toLowerCase().endsWith('.sea') ? newPathRaw : `${newPathRaw}.sea`;
-        
-        if (newPath === oldPath) { revert(); return; }
-
-        const alreadyExists = openFiles.some(f => f.path === newPath);
-        if (alreadyExists) {
-            handleError(`A file named ${newPath} is already open.`);
-            renameInput.focus();
-            return;
-        }
-
-        const file = openFiles.find(f => f.path === oldPath);
-        if (file) {
-            file.path = newPath;
-        }
-
-        if (activeFilePath === oldPath) {
-            activeFilePath = newPath;
-        }
-
-        fileNameSpan.textContent = newPath;
-        tab.dataset.filepath = newPath;
-        revert();
-        log(`Renamed ${oldPath} to ${newPath}`);
-    };
-
-    const revert = () => {
-        if (document.body.contains(renameInput)) {
-            tab.removeChild(renameInput);
-        }
-        fileNameSpan.classList.remove('hidden');
-    };
-
-    renameInput.addEventListener('blur', commitChange);
-    renameInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            commitChange();
-        } else if (e.key === 'Escape') {
-            e.preventDefault();
-            revert();
-        }
-    });
-}
-
-
-/**
  * Switches the editor view to the specified file.
  */
 function switchToFile(filePath) {
@@ -521,8 +454,30 @@ function logSuccess(message) {
   errorsContent.scrollTop = errorsContent.scrollHeight; 
 }
 
+/**
+ * Corrected handleError to fix indentation alignment
+ */
 function handleError(error) {
-  errorsContent.textContent += `[${new Date().toLocaleTimeString()}] ${error}\n`;
+  const timeStr = new Date().toLocaleTimeString();
+  const timestamp = `[${timeStr}] `;
+  
+  // "Invisible Padding"
+  const padding = " ".repeat(timestamp.length);
+
+  // Split the incoming error block into individual lines
+  const lines = error.split('\n');
+
+  // Format the output
+  //    - First line gets the actual Timestamp
+  //    - All subsequent lines get the Padding
+  let formattedMessage = `${timestamp}${lines[0]}\n`;
+
+  for (let i = 1; i < lines.length; i++) {
+      formattedMessage += `${padding}${lines[i]}\n`;
+  }
+
+  errorsContent.textContent += formattedMessage;
+  
   switchTab("errors");
   errorsContent.scrollTop = errorsContent.scrollHeight; 
 }
