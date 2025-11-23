@@ -202,7 +202,7 @@ class Lexer(
 
         # --- CATCH-ALL for invalid characters ---
         # If we get here, no handler recognized the character.
-        err_token = Token("ERROR", char, self.line, self.col, f"Invalid character '{char}'")
+        err_token = Token("ERROR", char, self.line, self.col, f"Invalid character")
         self.errors.append(err_token)
         self.advance()
         return None # Return None so it's not tokenized

@@ -24,8 +24,9 @@ def get_tokens_from_code(code_string):
 
     # Checks if there were errors and prepare the response
     if errors:
-        # Join all error messages together, separated by a newline
-        error_msg = "\n".join([f"Lexical error: line {e.line} col {e.col} - {e.error_msg}" for e in errors])
+        PREFIX_WIDTH = 16
+        error_msg = "\n".join([f"{f'Line {e.line}, Col {e.col}'.ljust(PREFIX_WIDTH)}| {e.error_msg}: '{e.value}'" for e in errors])
+        
         log_msg = f"Lexical analysis completed with {len(errors)} error(s)."
         success = False
     else:

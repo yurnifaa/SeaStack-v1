@@ -455,28 +455,17 @@ function logSuccess(message) {
 }
 
 /**
- * Corrected handleError to fix indentation alignment
+ * ERROR HANDLER
  */
 function handleError(error) {
   const timeStr = new Date().toLocaleTimeString();
-  const timestamp = `[${timeStr}] `;
   
-  // "Invisible Padding"
-  const padding = " ".repeat(timestamp.length);
+  // Header Line
+  const header = `[${timeStr}] Lexical Error/s\n`;
+  
+  const body = error + "\n"; 
 
-  // Split the incoming error block into individual lines
-  const lines = error.split('\n');
-
-  // Format the output
-  //    - First line gets the actual Timestamp
-  //    - All subsequent lines get the Padding
-  let formattedMessage = `${timestamp}${lines[0]}\n`;
-
-  for (let i = 1; i < lines.length; i++) {
-      formattedMessage += `${padding}${lines[i]}\n`;
-  }
-
-  errorsContent.textContent += formattedMessage;
+  errorsContent.textContent += header + body;
   
   switchTab("errors");
   errorsContent.scrollTop = errorsContent.scrollHeight; 
