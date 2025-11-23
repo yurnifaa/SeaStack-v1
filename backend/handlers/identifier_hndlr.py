@@ -235,25 +235,29 @@ class IdentifierHandler:
         return self.finalize_id("id")
 
     # =========================================================================================
-    # ACCEPTANCE LOGIC: checks if Indetifier already exists. If not, it creates a new ID
+    # ACCEPTANCE LOGIC & DELIMITER CHECK: checks if Identifier ends correctly. 
+    #                                     If valid, ONLY THEN check/create the ID number.
     # =========================================================================================
     def finalize_id(self, lexeme_type):
         result = self.current_token_text()
         line, col = self.line, self.col
 
-        # Look up/assign an ID number
-        if result not in self.identifier_table:
-            self.identifier_table[result] = f"id{len(self.identifier_table) + 1}"
-
-        token_type = self.identifier_table[result]
-
-    # =============================================================================================
-    # DELIMITER CHECK: checks if the current character (char after the ID) is a valid delimiter.
-    # =============================================================================================
+        # DELIMITER CHECK FIRST -> only cares about assigning an ID if the token is actually valid.
         if self._is_valid_delimiter("ID_DELIM"):
+            
+            # NOW it will Look up/assign an ID number
+            # Since we know it's valid, we can safely add it to our table or look it up.
+            if result not in self.identifier_table:
+                self.identifier_table[result] = f"id{len(self.identifier_table) + 1}"
+
+            token_type = self.identifier_table[result]
+            
             return Token(token_type, result, line, col)
+            
         else:
-            # Error!
+            # ERROR CASE -> does NOT touch self.identifier_table here. 
+            # The counter will not increment for this invalid token.
+            
             char = self.current_char if self.current_char else "EOF"
             error_msg = f"Invalid character '{char}' after identifier."
             
@@ -265,6 +269,7 @@ class IdentifierHandler:
                 error_msg
             )
             self.errors.append(err_token)
+            
             # Advance past the bad character to prevent loops
             if self.current_char is not None:
                 self.advance()
