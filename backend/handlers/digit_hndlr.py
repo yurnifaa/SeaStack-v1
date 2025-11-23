@@ -25,7 +25,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid DIME-lit",
             )
         )
 
@@ -46,7 +46,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
 
@@ -64,7 +64,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
 
@@ -81,7 +81,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
     
@@ -98,7 +98,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
     
@@ -115,7 +115,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
 
@@ -133,7 +133,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
     
@@ -150,7 +150,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
     
@@ -167,7 +167,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
     
@@ -184,7 +184,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
     
@@ -201,7 +201,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
     
@@ -218,7 +218,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
     
@@ -235,7 +235,7 @@ class DigitHandler:
                 self.current_token_text() + (self.current_char or ""),
                 self.line,
                 self.col,
-                "Invalid character in COIN literal",
+                "Invalid COIN-lit",
             )
         )
 
@@ -248,14 +248,14 @@ class DigitHandler:
         if self.current_char and self.current_char.isdigit(): return self.c262()
         if self.current_char == ".": return self.s266()
         self.errors.append(
-                Token(
-                    "ERROR",
-                    self.current_token_text() + (self.current_char or ""),
-                    self.line,
-                    self.col,
-                    "Invalid character in COIN literal",
-                )
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid COIN-lit",
             )
+        )
     
     def c261(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
@@ -265,14 +265,14 @@ class DigitHandler:
         if self.current_char and self.current_char.isdigit(): return self.c264()
         if self.current_char == ".": return self.s266()
         self.errors.append(
-                Token(
-                    "ERROR",
-                    self.current_token_text() + (self.current_char or ""),
-                    self.line,
-                    self.col,
-                    "Invalid character in COIN literal",
-                )
+            Token(
+                "ERROR",
+                self.current_token_text() + (self.current_char or ""),
+                self.line,
+                self.col,
+                "Invalid COIN-lit",
             )
+        )
     
     def c263(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
 
@@ -332,8 +332,8 @@ class DigitHandler:
                 "ERROR",
                 self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid Character after dot",
+                self.col - 1,
+                "Invalid DIME-lit",
             )
         )
         return None
@@ -355,8 +355,8 @@ class DigitHandler:
                 "ERROR",
                 self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character or delimiter in DIME literal",
+                self.col - 1,
+                "Invalid DIME-lit",
             )
         )
         # We DO NOT advance here. The cursor stays on the second '.', allowing the main loop to catch it next.
@@ -377,8 +377,8 @@ class DigitHandler:
                 "ERROR",
                 self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character or delimiter in DIME literal",
+                self.col - 1,
+                "Invalid DIME-lit",
             )
         )
         return None
@@ -398,8 +398,8 @@ class DigitHandler:
                 "ERROR",
                 self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character or delimiter in DIME literal",
+                self.col - 1,
+                "Invalid DIME-lit",
             )
         )
         return None
@@ -419,8 +419,8 @@ class DigitHandler:
                 "ERROR",
                 self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character or delimiter in DIME literal",
+                self.col - 1,
+                "Invalid DIME-lit",
             )
         )
         return None
@@ -440,8 +440,8 @@ class DigitHandler:
                 "ERROR",
                 self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character or delimiter in DIME literal",
+                self.col - 1,
+                "Invalid DIME-lit",
             )
         )
         return None
@@ -461,8 +461,8 @@ class DigitHandler:
                 "ERROR",
                 self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character or delimiter in DIME literal",
+                self.col - 1,
+                "Invalid DIME-lit",
             )
         )
         return None
@@ -482,8 +482,8 @@ class DigitHandler:
                 "ERROR",
                 self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character or delimiter in DIME literal",
+                self.col - 1,
+                "Invalid DIME-lit",
             )
         )
         return None
@@ -504,7 +504,7 @@ class DigitHandler:
                     "ERROR",
                     self.current_token_text() + self.current_char,
                     self.line,
-                    self.col,
+                    self.col - 1,
                     "DIME decimal part exceeds 8 digits",
                 )
             )
@@ -518,7 +518,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col,
-                "Invalid character or delimiter in DIME literal",
+                "Invalid DIME-lit",
             )
         )
         return None

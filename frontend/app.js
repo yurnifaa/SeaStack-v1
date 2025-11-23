@@ -36,7 +36,7 @@ if (typeof CodeMirror !== 'undefined') {
         {regex: /0x[a-f\d]+|[-+]?(?:\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/i, token: "number"},
 
         // E. Symbols (Blue) - Operators and Delimiters
-        {regex: /[-+\/*=<>!%^&|@:$,]+/, token: "operator"},
+        {regex: /[-+\/*=<>!%^&#|@:$,]+/, token: "operator"},
         {regex: /[\{\[\(]/, indent: true, token: "operator"}, 
         {regex: /[\}\]\)]/, dedent: true, token: "operator"},
 
