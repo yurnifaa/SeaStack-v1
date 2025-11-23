@@ -24,7 +24,7 @@ class ReservedWordHandler:
         if char == 'S': return self.rw109()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Character")
         self.advance() # Consume the invalid character
         return None
     

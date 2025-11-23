@@ -20,15 +20,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs121(self):  
-        return Token("+", self.current_token_text(), self.line, self.col)
+        return Token("+", self.current_token_text(), self.line, self.col - 1)
 
     # --- INC '+#' ---
     def rs122(self):  
@@ -39,14 +39,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs123(self): return Token("+#", self.current_token_text(), self.line, self.col)
+    def rs123(self): return Token("+#", self.current_token_text(), self.line, self.col - 1)
     
     # --- ADD-ASSIGN '+=' ---
     def rs124(self):  
@@ -57,14 +57,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs125(self): return Token("+=", self.current_token_text(), self.line, self.col)
+    def rs125(self): return Token("+=", self.current_token_text(), self.line, self.col - 1)
     
     # =============================================
     # SUB '-': -, -#, -=
@@ -79,15 +79,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs127(self):  
-        return Token("-", self.current_token_text(), self.line, self.col)
+        return Token("-", self.current_token_text(), self.line, self.col - 1)
 
     # --- DEC '-#' ---
     def rs128(self): 
@@ -98,14 +98,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs129(self): return Token("-#", self.current_token_text(), self.line, self.col)
+    def rs129(self): return Token("-#", self.current_token_text(), self.line, self.col - 1)
     
     # --- SUB-ASSIGN '-=' ---
     def rs130(self):  
@@ -116,14 +116,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs131(self): return Token("-=", self.current_token_text(), self.line, self.col)
+    def rs131(self): return Token("-=", self.current_token_text(), self.line, self.col - 1)
     
     # =============================================
     # MULTI '*': *, *=
@@ -137,15 +137,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs133(self):  
-        return Token("*", self.current_token_text(), self.line, self.col)
+        return Token("*", self.current_token_text(), self.line, self.col - 1)
 
     # --- MULTI-ASSIGN '*=' ---
     def rs134(self):  
@@ -156,14 +156,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs135(self): return Token("*=", self.current_token_text(), self.line, self.col)
+    def rs135(self): return Token("*=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # DIVIDE '/': /, /=
@@ -177,15 +177,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs137(self):  
-        return Token("/", self.current_token_text(), self.line, self.col)
+        return Token("/", self.current_token_text(), self.line, self.col - 1)
 
     # --- DIV-ASSIGN '/=' ---
     def rs138(self):  
@@ -196,14 +196,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs139(self): return Token("/=", self.current_token_text(), self.line, self.col)
+    def rs139(self): return Token("/=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # MOD '%': %, %=
@@ -217,15 +217,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs141(self):  
-        return Token("%", self.current_token_text(), self.line, self.col)
+        return Token("%", self.current_token_text(), self.line, self.col - 1)
 
     # --- MOD-ASSIGN '%=' ---
     def rs142(self):  
@@ -236,14 +236,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs143(self): return Token("%=", self.current_token_text(), self.line, self.col)
+    def rs143(self): return Token("%=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # EXPONENT '^': ^, ^=
@@ -257,15 +257,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs145(self):  
-        return Token("^", self.current_token_text(), self.line, self.col)
+        return Token("^", self.current_token_text(), self.line, self.col - 1)
 
     # --- EXP-ASSIGN '^=' ---
     def rs146(self):  
@@ -276,14 +276,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs147(self): return Token("^=", self.current_token_text(), self.line, self.col)
+    def rs147(self): return Token("^=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # ASSIGN '=': =, ==
@@ -297,15 +297,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs149(self):  # End after 1 digit
-        return Token("=", self.current_token_text(), self.line, self.col)
+        return Token("=", self.current_token_text(), self.line, self.col - 1)
 
     # --- EQUAL '==' ---
     def rs150(self):  
@@ -316,14 +316,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs151(self): return Token("==", self.current_token_text(), self.line, self.col)
+    def rs151(self): return Token("==", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # NOT '!': !, !!, !#, !=
@@ -339,15 +339,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character after !",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs153(self):  
-        return Token("!", self.current_token_text(), self.line, self.col)
+        return Token("!", self.current_token_text(), self.line, self.col - 1)
 
     # --- STMT TERM '!!' ---
     def rs154(self):  
@@ -358,14 +358,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs155(self): return Token("!!", self.current_token_text(), self.line, self.col)
+    def rs155(self): return Token("!!", self.current_token_text(), self.line, self.col - 1)
     
     # --- DOUBLE-NOT '!#' ---
     def rs156(self):  
@@ -376,14 +376,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs157(self): return Token("!#", self.current_token_text(), self.line, self.col)
+    def rs157(self): return Token("!#", self.current_token_text(), self.line, self.col - 1)
     
     # --- NOT-EQUAL '!=' ---
     def rs158(self):  
@@ -394,14 +394,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs159(self): return Token("!=", self.current_token_text(), self.line, self.col)
+    def rs159(self): return Token("!=", self.current_token_text(), self.line, self.col - 1)
     
     # =============================================
     # LESS '<': <, <=
@@ -415,15 +415,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs161(self):  
-        return Token("<", self.current_token_text(), self.line, self.col)
+        return Token("<", self.current_token_text(), self.line, self.col - 1)
 
     # --- LESS-EQ '<=' ---
     def rs162(self):  
@@ -434,14 +434,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs163(self): return Token("<=", self.current_token_text(), self.line, self.col)
+    def rs163(self): return Token("<=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # GREAT '>': >, >=
@@ -455,15 +455,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs165(self): 
-        return Token(">", self.current_token_text(), self.line, self.col)
+        return Token(">", self.current_token_text(), self.line, self.col - 1)
 
     # --- GREAT-E '>=' ---
     def rs166(self):  
@@ -474,14 +474,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs167(self): return Token(">=", self.current_token_text(), self.line, self.col)
+    def rs167(self): return Token(">=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # CONCAT '&': &, &&, &=
@@ -495,15 +495,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs169(self):  
-        return Token("&", self.current_token_text(), self.line, self.col)
+        return Token("&", self.current_token_text(), self.line, self.col - 1)
 
     # --- AND '&&' ---
     def rs170(self):  
@@ -514,14 +514,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs171(self): return Token("&&", self.current_token_text(), self.line, self.col)
+    def rs171(self): return Token("&&", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # OR '||': ||
@@ -533,10 +533,10 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
@@ -548,15 +548,15 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
     def rs174(self):  
-        return Token("||", self.current_token_text(), self.line, self.col)
+        return Token("||", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # OPEN-CB '{'
@@ -569,14 +569,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs176(self): return Token("{", self.current_token_text(), self.line, self.col)
+    def rs176(self): return Token("{", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # CLOSED-CB '}'
@@ -589,14 +589,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs178(self): return Token("}", self.current_token_text(), self.line, self.col)
+    def rs178(self): return Token("}", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # OPEN-P '('
@@ -609,14 +609,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs180(self): return Token("(", self.current_token_text(), self.line, self.col)
+    def rs180(self): return Token("(", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # CLOSED-P ')'
@@ -629,14 +629,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs182(self): return Token(")", self.current_token_text(), self.line, self.col)
+    def rs182(self): return Token(")", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # OPEN-SB '['
@@ -649,14 +649,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs184(self): return Token("[", self.current_token_text(), self.line, self.col)
+    def rs184(self): return Token("[", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # CLOSED-SB ']'
@@ -669,14 +669,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs186(self): return Token("]", self.current_token_text(), self.line, self.col)
+    def rs186(self): return Token("]", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # ADDR '@'
@@ -689,14 +689,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs188(self): return Token("@", self.current_token_text(), self.line, self.col)
+    def rs188(self): return Token("@", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # COLON ':'
@@ -709,14 +709,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs190(self): return Token(":", self.current_token_text(), self.line, self.col)
+    def rs190(self): return Token(":", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # MEM '$'
@@ -729,14 +729,14 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs192(self): return Token("$", self.current_token_text(), self.line, self.col)
+    def rs192(self): return Token("$", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # COMMA ','
@@ -749,11 +749,11 @@ class SymbolHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid character",
+                self.col - 1,
+                "Invalid Character",
             )
         )
 
-    def rs194(self): return Token(",", self.current_token_text(), self.line, self.col)
+    def rs194(self): return Token(",", self.current_token_text(), self.line, self.col - 1)

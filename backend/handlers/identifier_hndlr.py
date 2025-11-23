@@ -222,8 +222,8 @@ class IdentifierHandler:
                     "ERROR",
                     self.current_token_text(),
                     self.line,
-                    self.col,
-                    f"identifier {self.current_token_text()} exceeds 20 character limit",
+                    self.col - 1,
+                    f"Identifier {self.current_token_text()} exceeds 20 character limit",
                 )
             self.errors.append(error_token)
             return None 
@@ -252,20 +252,19 @@ class IdentifierHandler:
 
             token_type = self.identifier_table[result]
             
-            return Token(token_type, result, line, col)
+            return Token(token_type, result, line, col - 1) # Added - 1
             
         else:
             # ERROR CASE -> does NOT touch self.identifier_table here. 
             # The counter will not increment for this invalid token.
             
-            char = self.current_char if self.current_char else "EOF"
-            error_msg = f"Invalid character {char} after identifier."
+            error_msg = f"Invalid Identifier"
             
             err_token = Token(
                 "ERROR",
-                result + (char if char != "EOF" else ""),
+                result,
                 line,
-                col,
+                col - 1,
                 error_msg
             )
             self.errors.append(err_token)
