@@ -2,7 +2,7 @@
 body, html {
     height: 100%;
     margin: 0;
-    font-family: Monaco, Consolas, "Lucida Console", monospace;
+    font-family: "Ubuntu Mono", monospace;
     background-color: #E9EDFF;
     overflow: hidden;
 }
@@ -232,7 +232,7 @@ body, html {
     border-bottom: 1px solid #bdc3c7;
     font-weight: 500;
     color: #ffffff;
-    font-size: 0.9em;
+    font-size: 18px;
 }
 
 /* ----- Tab Bar Styles ----- */
@@ -319,7 +319,7 @@ body.dark-mode .tab .close-tab:hover {
     border: 1px solid #3498db;
     border-radius: 3px;
     padding: 2px 5px;
-    font-family: inherit;
+    font-family: "Ubuntu Mono", monospace;
     font-size: 0.9em;
     font-weight: 600;
     color: #2c3e50;
@@ -344,7 +344,7 @@ body.dark-mode .tab input.rename-input {
     padding: 10px 8px;
     background-color: #9CBAD2;
     color: #000000;
-    font-family: monospace;
+    font-family: "Ubuntu Mono", monospace;
     font-size: 14px;
     text-align: right;
     border-right: 1px solid #eee;
@@ -358,7 +358,7 @@ body.dark-mode .tab input.rename-input {
     border: none;
     outline: none;
     padding: 10px;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: "Ubuntu Mono", monospace;
     font-size: 14px;
     line-height: 1.5;
     resize: none; 
@@ -377,7 +377,7 @@ body.dark-mode .tab input.rename-input {
     border: none;
     outline: none;
     padding: 10px;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: "Ubuntu Mono", monospace;
     font-size: 14px;
     line-height: 1.5;
     resize: none; 
@@ -403,7 +403,7 @@ th, td {
     padding: 12px 15px; 
     text-align: center;
     border-bottom: 1px solid #eee; 
-    font-family: 'Courier New', Courier, monospace;
+    font-family: "Ubuntu Mono", monospace;
     white-space: pre-wrap; 
 }
 
@@ -473,8 +473,8 @@ tr:hover {
     overflow-y: auto;
     background-color: #3c4a5c; 
     color: #e0e0e0;
-    font-family: 'Consolas', 'Monaco', monospace;
-    font-size: 0.9em;
+    font-family: "Ubuntu Mono", monospace;
+    font-size: 16px;
 }
 
 #logs {
@@ -548,8 +548,8 @@ body.dark-mode table tr:hover {
 /* --- CodeMirror Base Setup --- */
 .CodeMirror {
     height: 100%;    
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 14px;
+    font-family: "Ubuntu Mono", monospace;
+    font-size: 16px;
 }
 
 /* --- SeaStack Syntax Highlighting Colors --- */
