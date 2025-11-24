@@ -30,13 +30,13 @@ if (typeof CodeMirror !== 'undefined') {
         {regex: /'(?:[^\\]|\\.)*?(?:'|$)/, token: "string"},
 
         // C. Reserved Words (Red)
-        {regex: /\b(ABYSS|ADRIFT|AHOY|ASK|AYE|BACK|BOOL|CHART|COIN|COURSE|DIME|DROP|DROPLOOK|ECHO|HAUL|HEAVE|HOIST|LAND|LOCKE|LOOK|MAST|NAY|PARCH|SAIL|SCROLL|A|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z)\b/, token: "keyword"},
+        {regex: /(ABYSS|ADRIFT|AHOY|ASK|AYE|BACK|BOOL|CHART|COIN|COURSE|DIME|DROP|DROPLOOK|ECHO|HAUL|HEAVE|HOIST|LAND|LOCKE|LOOK|MAST|NAY|PARCH|SAIL|SCROLL|A|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z)/, token: "keyword"},
 
-        // D. Digit Literals (Orange) - Hex or Decimals
+        // D. Digit Literals (Pink) - Hex or Decimals
         {regex: /0x[a-f\d]+|[-+]?(?:\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/i, token: "number"},
 
         // E. Symbols (Blue) - Operators and Delimiters
-        {regex: /[-+\/*=<>!%^&#|@:$,]+/, token: "operator"},
+        {regex: /[\-_+*=/<>!%^&#|@:$,.;\\]+/, token: "operator"},
         {regex: /[\{\[\(]/, indent: true, token: "operator"}, 
         {regex: /[\}\]\)]/, dedent: true, token: "operator"},
 

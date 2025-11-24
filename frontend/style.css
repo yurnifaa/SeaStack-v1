@@ -61,28 +61,28 @@ body, html {
 }
 
 .main-nav li a {
-  background: #fbca1f;
-  font-family: inherit;
-  padding: 8px 12px;
-  font-weight: 900;
-  font-size: 14px;
-  border: 2px solid black;
-  border-radius: 0.4em;
-  box-shadow: 0.1em 0.1em;
-  cursor: pointer;
-  line-height: 1;
+    background: #fbca1f;
+    font-family: inherit;
+    padding: 8px 12px;
+    font-weight: 900;
+    font-size: 14px;
+    border: 2px solid black;
+    border-radius: 0.4em;
+    box-shadow: 0.1em 0.1em;
+    cursor: pointer;
+    line-height: 1;
 }
 
 .main-nav li a:hover {
-  background: #c8a31c;
-  transform: translate(-0.1em, -0.1em);
-  box-shadow: 0.30em 0.30em;
+    background: #c8a31c;
+    transform: translate(-0.1em, -0.1em);
+    box-shadow: 0.30em 0.30em;
 }
 
 .main-nav li a:active {
-  background: #fbca1f;
-  transform: translate(-0.03em, -0.03em);
-  box-shadow: 0.15em 0.15em;
+    background: #fbca1f;
+    transform: translate(-0.03em, -0.03em);
+    box-shadow: 0.15em 0.15em;
 }
 
 .header-right {
@@ -99,6 +99,7 @@ body, html {
     padding: 8px 12px;
     border-radius: 5px;
     cursor: pointer;
+    font-family: "Fira Code", monospace;
     font-weight: 500;
     transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -376,8 +377,8 @@ body.dark-mode .tab input.rename-input {
     outline: none;
     padding: 10px;
     font-family: "Fira Code", monospace;
-    font-weight: 400;
-    font-size: 14px;
+    font-weight: 600;
+    font-size: 16px;
     line-height: 1.5;
     resize: none; 
     background-color: #fafafa; 
@@ -421,7 +422,6 @@ table {
 th, td {
     padding: 12px 15px; 
     text-align: center;
-    border-bottom: 1px solid #eee; 
     font-family: "Fira Code", monospace;
     font-weight: 400;
     white-space: pre-wrap; 
@@ -575,27 +575,24 @@ body.dark-mode table tr:hover {
     font-size: 16px;
 }
 
-/* --- SeaStack Syntax Highlighting Colors --- */
+/* --- Light Mode - Syntax Highlighting --- */
 
-/* 1. Reserved Words - Red */
 .cm-s-seastack .cm-keyword { color: #b32c1d; font-weight: bold; }
-/* 2. Digit, Scroll (""), and Parch ('') Literals - Orange */
-.cm-s-seastack .cm-number, 
+.cm-s-seastack .cm-number { color: #b33787; }
 .cm-s-seastack .cm-string { color: #ce8209; }
-/* 3. Identifiers - Green */
 .cm-s-seastack .cm-variable { color: #0e8f43; }
-/* 4. Symbols - Blue */
 .cm-s-seastack .cm-operator, 
 .cm-s-seastack .cm-punctuation { color: #18679c; font-weight: bold; }
-/* 5. Comments - Light Grey */
 .cm-s-seastack .cm-comment { color: #505252; font-style: italic; }
 
 
-/* --- Dark Mode Adjustment (Optional) --- */
+/* --- Dark Mode Syntax Highlighting --- */
 body.dark-mode .cm-s-seastack .cm-keyword { color: #FF6B6B; }
 body.dark-mode .cm-s-seastack .cm-variable { color: #26DE81; }
-body.dark-mode .cm-s-seastack .cm-number, .cm-s-seastack .cm-string{ color: #e49f30;}
-body.dark-mode .cm-s-seastack .cm-operator, .cm-s-seastack .cm-punctuation { color: #3ea4e9; font-weight: bold; }
+body.dark-mode .cm-s-seastack .cm-string { color: #e49f30;}
+body.dark-mode .cm-s-seastack .cm-number { color: #e161b4;}
+body.dark-mode .cm-s-seastack .cm-operator, 
+.cm-s-seastack .cm-punctuation { color: #3ea4e9; font-weight: bold; }
 body.dark-mode .cm-s-seastack .cm-comment { color: #949c9c; font-style: italic; }
 
 /* Force CodeMirror to fill the container */
@@ -648,7 +645,6 @@ body.dark-mode .CodeMirror-line > span > span::selection {
 /* --- Placeholder Text Styling --- */
 .CodeMirror-placeholder {
     color: #6b6b6b !important; /* Grey color */
-    font-style: italic;
 }
 
 /* Ensure it looks good in Dark Mode too */
