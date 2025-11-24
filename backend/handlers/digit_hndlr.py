@@ -12,7 +12,25 @@ class DigitHandler:
     # COIN-lit TD: Digit up to 16 digits
     # =========================================================================
     def c234(self):             # Digit 1
-        self.advance()
+        
+        # ======================================
+        # LEADING ZEROS LOGIC
+        # ======================================
+        if self.current_char == '0':
+            self.advance() # Consume the '0'
+            
+            # If the NEXT character is NON-ZERO, the previous '0' was a leading zero.
+            if self.current_char is not None and self.current_char.isdigit():
+                self.token_start_pos += 1   # Discard the '0' from the token text
+                return self.c234()          # Recurse: The next digit becomes the new "Digit 1"
+            
+            # If the next character is NOT a digit (a '.', delimiter, or End of File),
+            # then the '0' we just consumed is significant.
+            
+        else:
+            self.advance()
+
+        # --- NON ZERO DIGIT 1 LOGIC ---
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]):
             return self.c235()
         if self.current_char and self.current_char.isdigit(): 
@@ -22,15 +40,15 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
-                "Invalid DIME-lit",
+                self.col - 1,
+                "Invalid COIN-lit",
             )
         )
 
     def c235(self):             # End after 1 digit
-        return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+        return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c236(self):             # Digit 2
         self.advance()
@@ -43,14 +61,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
 
-    def c237(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c237(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
     
     def c238(self):             # Digit 3
         self.advance()
@@ -61,14 +79,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
 
-    def c239(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c239(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c240(self):             # Digit 4
         self.advance()
@@ -78,14 +96,14 @@ class DigitHandler:
         self.errors.append(
             Token(
             "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c241(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c241(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c242(self):             # Digit 5
         self.advance()
@@ -95,14 +113,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c243(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c243(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c244(self):             # Digit 6
         self.advance()
@@ -112,15 +130,15 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
 
     
-    def c245(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c245(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c246(self):             # Digit 7
         self.advance()
@@ -130,14 +148,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c247(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c247(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c248(self):             # Digit 8
         self.advance()
@@ -147,14 +165,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c249(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c249(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c250(self):             # Digit 9
         self.advance()
@@ -164,14 +182,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c251(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c251(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c252(self):             # Digit 10
         self.advance()
@@ -181,14 +199,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c253(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c253(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c254(self):             # Digit 11
         self.advance()
@@ -198,14 +216,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c255(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c255(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c256(self):             # Digit 12
         self.advance()
@@ -215,14 +233,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c257(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c257(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c258(self):             # Digit 13
         self.advance()
@@ -232,15 +250,15 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
 
     
-    def c259(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c259(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c260(self):             # Digit 14
         self.advance()
@@ -250,14 +268,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c261(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c261(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     def c262(self):             # Digit 15
         self.advance()
@@ -267,14 +285,14 @@ class DigitHandler:
         self.errors.append(
             Token(
                 "ERROR",
-                self.current_token_text() + (self.current_char or ""),
+                self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
                 "Invalid COIN-lit",
             )
         )
     
-    def c263(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col)
+    def c263(self): return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     # =========================================================================
     # COIN-lit TD: 16th Digit
@@ -291,11 +309,10 @@ class DigitHandler:
                     "ERROR",
                     self.text[self.token_start_pos:self.pos],  # the first 16 digits
                     self.line,
-                    self.col,
-                    "COIN integer literal exceeds 16 digits",
+                    self.col - 1, 
+                    "COIN-Lit exceeds 16 digits",
                 )
             )
-            
 
             self.token_start_pos = self.pos  # start new token
             return self.state0()  # treat current digit as first digit of new COIN-lit
@@ -303,18 +320,7 @@ class DigitHandler:
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c265()
         
     def c265(self):
-        return Token("COIN-lit", self.current_token_text(), self.line, self.col)
-
-    # =========================================================================
-    # def c261(self, peek_excess=False):
-        # When peek_excess=True → do not include the extra digit in the token
-        #token_text = self.text[self.token_start_pos:self.pos]
-
-        # If peek_excess → remove last character (the 17th digit)
-        #if peek_excess:
-            #token_text = token_text[:-16]  # Keep only first 16 digits
-    # =========================================================================    
-
+        return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
     # =========================================================================
     # DIME-lit TD: Digit up to 8 digits
@@ -349,7 +355,7 @@ class DigitHandler:
         if self.current_char and self.current_char.isdigit(): 
             return self.d269()
             
-        # ERROR: Invalid Character OR Delimiter (099.008 followed by .)
+        # ERROR: Invalid Character OR Delimiter
         self.errors.append(
             Token(
                 "ERROR",
@@ -359,10 +365,9 @@ class DigitHandler:
                 "Invalid DIME-lit",
             )
         )
-        # We DO NOT advance here. The cursor stays on the second '.', allowing the main loop to catch it next.
         return None
     
-    def d268(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+    def d268(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # DIME-lit TD: Digit 2 (AFTER decimal)
@@ -383,7 +388,7 @@ class DigitHandler:
         )
         return None
     
-    def d270(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+    def d270(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # DIME-lit TD: Digit 3 (AFTER decimal)
@@ -404,7 +409,7 @@ class DigitHandler:
         )
         return None
     
-    def d272(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+    def d272(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # DIME-lit TD: Digit 4 (AFTER decimal)
@@ -425,7 +430,7 @@ class DigitHandler:
         )
         return None
     
-    def d274(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+    def d274(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # DIME-lit TD: Digit 5 (AFTER decimal)
@@ -446,7 +451,7 @@ class DigitHandler:
         )
         return None
     
-    def d276(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+    def d276(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # DIME-lit TD: Digit 6 (AFTER decimal)
@@ -467,7 +472,7 @@ class DigitHandler:
         )
         return None
     
-    def d278(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+    def d278(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # DIME-lit TD: Digit 7 (AFTER decimal)
@@ -488,36 +493,85 @@ class DigitHandler:
         )
         return None
     
-    def d280(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col)
+    def d280(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # DIME-lit TD: Digit 8 (AFTER decimal)
     # =============================================
     def d281(self):
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.d282()
         
-        # Specific error: Exceeds 8 digits
+        # 1. Check for Delimiter (Valid DIME)
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): 
+            return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
+        
+        # 2. Check for Excess Digits
         if self.current_char and self.current_char.isdigit():
+            # ALLOW trailing zeros
+            if self.current_char == '0':
+                return self.d_extra_zeros()
+            
+            # REJECT non-zeros immediately
             self.errors.append(
                 Token(
                     "ERROR",
-                    self.current_token_text() + self.current_char,
+                    self.current_token_text(), 
                     self.line,
-                    self.col - 1,
-                    "DIME decimal part exceeds 8 digits",
+                    self.col - 1, 
+                    "Invalid DIME-Lit",
                 )
             )
-            # We return error and let the next loop handle the excessive digit(s)
             return None
-            
-        # Specific error: Invalid delimiter (e.g. another dot)
+
+        # 3. Invalid Delimiter Error
         self.errors.append(
             Token(
                 "ERROR",
                 self.current_token_text(),
                 self.line,
-                self.col,
+                self.col - 1,
+                "Invalid DIME-lit",
+            )
+        )
+        return None
+    
+    def d282(self): return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
+
+    # =============================================
+    # DIME-lit TD: EXTRA/TRAILING Zeroes
+    # =============================================
+    def d_extra_zeros(self):
+        # Saw a '0' after the 8th digit.
+        self.advance() # Consume the zero
+        
+        # IF Delimiter kasunod? edi Done
+        if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): 
+            return Token("DIME-lit", self.current_token_text(), self.line, self.col - 1)
+        
+        # IF More Zeros kasunod? edi Keep going
+        if self.current_char == '0':
+            return self.d_extra_zeros()
+            
+        # IF Non-Zero Digit kasunod? edi Error
+        if self.current_char and self.current_char.isdigit():
+             self.errors.append(
+                Token(
+                    "ERROR",
+                    self.current_token_text(), 
+                    self.line,
+                    self.col - 1, 
+                    "Invalid DIME-Lit",
+                )
+            )
+             return None
+             
+        # Invalid Char/Delimiter
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text(),
+                self.line,
+                self.col - 1,
                 "Invalid DIME-lit",
             )
         )
