@@ -86,16 +86,18 @@ class LiteralHandler:
                 return self.p286()
             
             else:
-                # ERROR 1: Invalid Neighbor (e.g., 'd' followed by d)
-                # Current self.col is the closing quote (3). 
-                # We want the error to point to the neighbor (4).
-                err_col = self.col + 1
+                # ERROR 1: Invalid Neighbor (e.g., 'a' followed by +)
+                # FIX: We construct the full literal text ('a') as the error lexeme
+                # instead of using the peek_char (+).
+                
+                # current_token_text() has "'a", we add current_char "'" to make "'a'"
+                full_text = self.current_token_text() + "'"
                 
                 err_token = Token(
                     "ERROR", 
-                    peek_char if peek_char else "EOF", 
+                    full_text, 
                     self.line, 
-                    err_col, # <--- Points to the neighbor 'd'
+                    self.col - 1, 
                     f"Invalid PARCH-Lit"
                 )
                 self.errors.append(err_token)
