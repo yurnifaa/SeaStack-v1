@@ -27,7 +27,7 @@ class LiteralHandler:
     # --- Error Utility ---
     def _error_token(self, message, current_text=""):
         """Logs error and returns empty list (hides from table)."""
-        error_char = self.current_char if self.current_char is not None else "EOF"
+        error_char = self.current_char if self.current_char is not None else ""
         err_col = max(1, self.col - 1)
         
         error_token = Token("ERROR", current_text + error_char, self.line, err_col, message)
@@ -124,7 +124,7 @@ class LiteralHandler:
         return [Token("PARCH-lit", self.current_token_text(), self.line, self.col)]
 
     # =========================================================================
-    # SCROLL LITERAL (Splitting Logic)
+    # SCROLL LITERAL (Double Quoted String)
     # =========================================================================
 
     def s287(self):
@@ -134,9 +134,36 @@ class LiteralHandler:
             
             # Check Empty ("")
             if self.current_char == '"':
-                err = self._error_token("Scroll literal cannot be empty.", current_text='"')
+                
+                # --- FIX FOR EMPTY STRING ERRORS (Cols 12 & 13) ---
+                
+                # 1. Error for the literal '""' (Point to Opening Quote: Col 12)
+                # self.col is currently at the closing quote.
+                lit_col = self.col - 1
+                lit_err = Token(
+                    "ERROR", 
+                    '""', 
+                    self.line, 
+                    lit_col, 
+                    "Invalid SCROLL literal"
+                )
+                self.errors.append(lit_err)
+
+                # 2. Error for the character '"' (Point to Closing Quote: Col 13)
+                # This treats the second quote as the invalid char.
+                char_col = self.col
+                char_err = Token(
+                    "ERROR", 
+                    '"', 
+                    self.line, 
+                    char_col, 
+                    "Invalid character '\"'"
+                )
+                self.errors.append(char_err)
+
+                # Consume the closing quote so we don't loop on it
                 self.advance() 
-                return err
+                return []
 
             return self.s288(current_text='"', start_line=self.line, start_col=self.col-1)
             
@@ -144,34 +171,30 @@ class LiteralHandler:
 
     def s288(self, current_text, start_line, start_col):
         """State 288: Scroll Body."""
-        
         while self.current_char is not None:
-            # 1. Closing Quote -> Finish
             if self.current_char == '"':
                 self.advance()
                 return self.s289(current_text + '"', start_line, start_col)
 
-            # 2. Escape Sequence -> Handle split
             if self.current_char == '\\':
                 self.advance()
                 return self.s291(current_text, start_line, start_col)
             
-            # 3. Literal Newline -> ERROR (Unterminated)
             if self.current_char == '\n':
-                return self._error_token("Unterminated Scroll literal. Newline not allowed.", current_text)
+                # Updated message
+                return self._error_token("Invalid SCROLL literal", current_text)
 
-            # 4. Valid Body Character
             if self._comp_delims(self._get_scroll_body_allowed()):
                 current_text += self.current_char
                 self.advance()
                 continue
             
-            # Fallback error
             err_char = self.current_char
             self.advance()
             return self._error_token(f"Invalid character '{err_char}' in Scroll literal.", current_text)
 
-        return self._error_token("Unclosed Scroll literal.", current_text)
+        # Updated message for EOF case
+        return self._error_token("Invalid SCROLL literal", current_text)
 
     def s291(self, current_text, start_line, start_col):
         """State 291: Check Escape Char."""
@@ -180,12 +203,10 @@ class LiteralHandler:
 
         char = self.current_char
 
-        # [SPLIT] Tokens on n, t, d
         if char in ['n', 't', 'd']:
             self.advance()
             return self.s292(current_text, start_line, start_col, escape_char=char)
 
-        # [KEEP] Other escapes (like \" or \\) in the string
         if char == '"': 
             self.advance()
             return self.s288(current_text + '"', start_line, start_col)
@@ -197,14 +218,10 @@ class LiteralHandler:
         return self._error_token(f"Invalid escape sequence \\{char}", current_text)
 
     def s292(self, current_text, start_line, start_col, escape_char):
-        """State 292: Perform Split."""
         tokens = []
-        
-        # 1. Emit current text part (if valid)
         if len(current_text) > 0:
              tokens.append(Token("SCROLL-lit", current_text, start_line, start_col))
 
-        # 2. Emit Special Token
         if escape_char == 'n':
             tokens.append(Token("newline", "\\n", self.line, self.col))
         elif escape_char == 't':
@@ -212,33 +229,44 @@ class LiteralHandler:
         elif escape_char == 'd':
             tokens.append(Token("double quotation", '\\d', self.line, self.col))
         
-        # 3. Continue with empty buffer
         tokens.extend(self.s288("", self.line, self.col))
         return tokens
 
     def s289(self, current_text, start_line, start_col):
         """State 289: Delimiter Check."""
         
-        # Create the final token list
         final_tokens = self.s290(current_text, start_line, start_col)
         
-        # Check delimiter
         if self._comp_delims(self._get_scroll_delims()):
             return final_tokens
         
-        # Log Error for delimiter (Invalid Character), but return valid token
         char = self.current_char if self.current_char is not None else "EOF"
-        error_token = Token(
-            "ERROR", 
-            self.current_token_text() + char,
-            self.line, 
-            self.col, 
-            f"Invalid character '{char}' after Scroll literal."
-        )
-        self.errors.append(error_token)
         
-        return final_tokens
+        # --- FIX FOR STANDARD STRING ERRORS (Cols 11 & 12) ---
+
+        # 1. Error for Literal (Point to Closing Quote: Col 11)
+        lit_error_col = self.col - 1
+        token_error = Token(
+            "ERROR", 
+            current_text, 
+            start_line, 
+            lit_error_col, 
+            "Invalid SCROLL literal"
+        )
+        self.errors.append(token_error)
+
+        # 2. Error for Neighbor (Point to Neighbor: Col 12)
+        neighbor_error_col = self.col 
+        char_error = Token(
+            "ERROR",
+            char,
+            self.line,
+            neighbor_error_col,
+            f"Invalid character '{char}'"
+        )
+        self.errors.append(char_error)
+        
+        return []
 
     def s290(self, current_text, start_line, start_col):
-        """State 290: Final State. Returns the final token list."""
         return [Token("SCROLL-lit", current_text, start_line, start_col)]
