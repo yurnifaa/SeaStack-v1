@@ -167,14 +167,12 @@ class LiteralHandler:
 
                 # Consume the closing quote so we don't loop on it
                 # FIX: We now explicitly pass '""' as the current_text
-                err = self._error_token("Invalid SCROLL-Lit", current_text='""')
+                err = self._error_token("Invalid SCROLL literal", current_text='""')
                 self.advance() 
                 return []
 
             return self.s288(current_text='"', start_line=self.line, start_col=self.col-1)
             
-        return self._error_token("Internal Error: Expected opening double quote.")
-
     def s288(self, current_text, start_line, start_col):
         """State 288: Scroll Body."""
         while self.current_char is not None:
@@ -271,19 +269,6 @@ class LiteralHandler:
             f"Invalid character '{char}'"
         )
         self.errors.append(char_error)
-        
-        # Log Error for delimiter (Invalid Character)
-        char = self.current_char if self.current_char is not None else "EOF"
-        error_token = Token(
-            "ERROR", 
-            self.current_token_text(),
-            self.line, 
-            self.col - 1, 
-            f"Invalid SCROLL-Lit"
-        )
-        self.errors.append(error_token)
-        
-        return []
 
     def s290(self, current_text, start_line, start_col):
         return [Token("SCROLL-lit", current_text, start_line, start_col)]
