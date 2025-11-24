@@ -38,9 +38,11 @@ class Delimiters:
 
         BACK_DELIM = WHITESPACE | set("(!")
         PARCH_DELIM = WHITESPACE | set("]:!,")
-        COMMA_DELIM = WHITESPACE | ALPHANUMERIC | set(['[', '(', "'", '"'])
+        
         SCR_DELIM = WHITESPACE | set(")]&!,")
         BOOL_DELIM = WHITESPACE | SCR_DELIM | set("|")
+        
+        COMMA_DELIM = WHITESPACE | ALPHANUMERIC | set(['[', '(', "'", '"'])
 
         CLOSECB_DELIM = WHITESPACE | GEN_OP | set(")]{")
 
@@ -72,9 +74,9 @@ class Delimiters:
             "NOT_DELIM": NOT_DELIM,
             "BACK_DELIM": BACK_DELIM,
             "PARCH_DELIM": PARCH_DELIM,
-            "COMMA_DELIM": COMMA_DELIM,
             "SCR_DELIM": SCR_DELIM,
             "BOOL_DELIM": BOOL_DELIM,
+            "COMMA_DELIM": COMMA_DELIM,
             "CLOSECB_DELIM": CLOSECB_DELIM,
             "OPENP_DELIM": OPENP_DELIM,
             "CLOSEP_DELIM": CLOSEP_DELIM,
