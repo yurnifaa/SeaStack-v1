@@ -2,7 +2,8 @@
 body, html {
     height: 100%;
     margin: 0;
-    font-family: "Ubuntu Mono", monospace;
+    font-family: "Fira Code", monospace;
+    font-weight: 500;
     background-color: #E9EDFF;
     overflow: hidden;
 }
@@ -39,7 +40,7 @@ body, html {
 
 .title {
     font-size: 1.2rem;
-    font-weight: bold;
+    font-weight: 500;
     margin-right: 20px;
 }
 
@@ -64,7 +65,7 @@ body, html {
 
 .main-nav li a.active {
     background-color: #3498db;
-    font-weight: bold;
+    font-weight: 500;
 }
 
 .header-right {
@@ -80,7 +81,7 @@ body, html {
     padding: 8px 12px;
     border-radius: 5px;
     cursor: pointer;
-    font-weight: bold;
+    font-weight: 500;
     transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -232,7 +233,7 @@ body, html {
     border-bottom: 1px solid #bdc3c7;
     font-weight: 500;
     color: #ffffff;
-    font-size: 18px;
+    font-size: 20px;
 }
 
 /* ----- Tab Bar Styles ----- */
@@ -319,9 +320,9 @@ body.dark-mode .tab .close-tab:hover {
     border: 1px solid #3498db;
     border-radius: 3px;
     padding: 2px 5px;
-    font-family: "Ubuntu Mono", monospace;
+    font-family: "Fira Code", monospace;
+    font-weight: 500;
     font-size: 0.9em;
-    font-weight: 600;
     color: #2c3e50;
     width: 150px; /* Give it a fixed width */
     outline: none;
@@ -344,8 +345,8 @@ body.dark-mode .tab input.rename-input {
     padding: 10px 8px;
     background-color: #9CBAD2;
     color: #000000;
-    font-family: "Ubuntu Mono", monospace;
-    font-size: 14px;
+    font-family: "Fira Code", monospace;
+    font-weight: 600;
     text-align: right;
     border-right: 1px solid #eee;
     user-select: none;
@@ -358,7 +359,8 @@ body.dark-mode .tab input.rename-input {
     border: none;
     outline: none;
     padding: 10px;
-    font-family: "Ubuntu Mono", monospace;
+    font-family: "Fira Code", monospace;
+    font-weight: 400;
     font-size: 14px;
     line-height: 1.5;
     resize: none; 
@@ -377,7 +379,8 @@ body.dark-mode .tab input.rename-input {
     border: none;
     outline: none;
     padding: 10px;
-    font-family: "Ubuntu Mono", monospace;
+    font-family: "Fira Code", monospace;
+    font-weight: 400;
     font-size: 14px;
     line-height: 1.5;
     resize: none; 
@@ -403,7 +406,8 @@ th, td {
     padding: 12px 15px; 
     text-align: center;
     border-bottom: 1px solid #eee; 
-    font-family: "Ubuntu Mono", monospace;
+    font-family: "Fira Code", monospace;
+    font-weight: 400;
     white-space: pre-wrap; 
 }
 
@@ -473,7 +477,8 @@ tr:hover {
     overflow-y: auto;
     background-color: #3c4a5c; 
     color: #e0e0e0;
-    font-family: "Ubuntu Mono", monospace;
+    font-family: "Fira Code", monospace;
+    font-weight: 400;
     font-size: 16px;
 }
 
@@ -548,7 +553,8 @@ body.dark-mode table tr:hover {
 /* --- CodeMirror Base Setup --- */
 .CodeMirror {
     height: 100%;    
-    font-family: "Ubuntu Mono", monospace;
+    font-family: "Fira Code", monospace;
+    font-weight: 400;
     font-size: 16px;
 }
 
