@@ -136,28 +136,38 @@ class Lexer(
     # Symbols / Operators (rs120-rs192)
     # =========================================================================
         delims = Delimiters._get_delimiters()
+        
+        # Arithmetic
         if char == "+": return self.rs120()
         if char == "-": return self.rs126()
         if char == "*": return self.rs132()
         if char == "/": return self.rs136()
         if char == "%": return self.rs140()
-        if char == "^": return self.rs144()
-        if char == "=": return self.rs148()
-        if char == "!": return self.rs152()
-        if char == "<": return self.rs160()
-        if char == ">": return self.rs164()
-        if char == "&": return self.rs168()
-        if char == "|": return self.rs172()
-        if char == "{": return self.rs175()
-        if char == "}": return self.rs177()
-        if char == "(": return self.rs179()
-        if char == ")": return self.rs181()
-        if char == "[": return self.rs183()
-        if char == "]": return self.rs185()
-        if char == "@": return self.rs187()
-        if char == ":": return self.rs189()
-        if char == "$": return self.rs191()
-        if char == ",": return self.rs193()
+
+        # Assignment & Equality
+        if char == "=": return self.rs144()
+
+        # Logical / Relational
+        if char == "!": return self.rs148()
+        if char == "<": return self.rs156()
+        if char == ">": return self.rs160()
+        if char == "&": return self.rs164()
+        if char == "|": return self.rs168()
+
+        # Others
+        if char == ":": return self.rs171()
+        if char == "@": return self.rs173()
+        if char == "$": return self.rs175()
+        if char == ",": return self.rs177()
+        if char == "\n": return self.rs179() 
+
+        # Brackets and Parentheses
+        if char == "{": return self.rs181() 
+        if char == "}": return self.rs183()
+        if char == "(": return self.rs185() 
+        if char == ")": return self.rs187() 
+        if char == "[": return self.rs189() 
+        if char == "]": return self.rs191()
         
     # =========================================================================
     # Identifiers (i192-i232)

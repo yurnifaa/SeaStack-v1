@@ -18,33 +18,49 @@ let newFileCounter = 1;
 let myEditor = null; // Global reference to the CodeMirror instance
 
 
-// --- Define SeaStack Syntax Rules (CodeMirror Mode) ---
 if (typeof CodeMirror !== 'undefined') {
     CodeMirror.defineSimpleMode("seastack", {
       start: [
-        // A. Comments (Light Grey) - Matches ~ followed by anything
+        // --- 1. BLOCK COMMENT (Start) ---
+        // If we see "~(", switch to "comment" state
+        {regex: /~\(/, token: "comment", next: "comment"},
+
+        // --- 2. SINGLE LINE COMMENT (Existing) ---
+        // If we see "~", just color the rest of the line
         {regex: /~.*/, token: "comment"},
 
-        // B. Scroll & Parch Literals (Orange) - Strings
+        // B. Strings (Orange)
         {regex: /"(?:[^\\]|\\.)*?(?:"|$)/, token: "string"}, 
         {regex: /'(?:[^\\]|\\.)*?(?:'|$)/, token: "string"},
 
         // C. Reserved Words (Red)
         {regex: /(ABYSS|ADRIFT|AHOY|ASK|AYE|BACK|BOOL|CHART|COIN|COURSE|DIME|DROP|DROPLOOK|ECHO|HAUL|HEAVE|HOIST|LAND|LOCKE|LOOK|MAST|NAY|PARCH|SAIL|SCROLL|A|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z)/, token: "keyword"},
 
-        // D. Digit Literals (Pink) - Hex or Decimals
+        // D. Numbers (Pink)
         {regex: /0x[a-f\d]+|[-+]?(?:\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/i, token: "number"},
 
-        // E. Symbols (Blue) - Operators and Delimiters
+        // E. Symbols (Blue)
         {regex: /[\-_+*=/<>!%^&#|@:$,.;\\]+/, token: "operator"},
         {regex: /[\{\[\(]/, indent: true, token: "operator"}, 
         {regex: /[\}\]\)]/, dedent: true, token: "operator"},
 
-        // F. Identifiers (Green) - Variables
+        // F. Identifiers (Green)
         {regex: /[a-z$][\w$]*/, token: "variable"},
       ],
+
+      // --- THE NEW "COMMENT" STATE ---
+      comment: [
+        // If we see ")~", switch back to "start" state
+        {regex: /.*?\)~/, token: "comment", next: "start"},
+        
+        // Otherwise, color everything gray and stay in this state
+        {regex: /.*/, token: "comment"}
+      ],
+      
       meta: {
-        lineComment: "~"
+        lineComment: "~",
+        blockCommentStart: "~(",
+        blockCommentEnd: ")~"
       }
     });
 }

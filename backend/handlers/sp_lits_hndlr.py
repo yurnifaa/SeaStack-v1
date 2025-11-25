@@ -24,11 +24,9 @@ class LiteralHandler:
     def _get_scroll_delims(self):
         return Delimiters._get_delimiters()["SCR_DELIM"]
 
-    # --- Error Utility ---
+    # --- Error Utility : Logs error and returns empty list (hides from table) ---
     def _error_token(self, message, current_text=""):
-        """Logs error and returns empty list (hides from table)."""
         error_char = self.current_char if self.current_char is not None else ""        
-        # Fix: We calculate err_col but we DO NOT append error_char to the token text anymore.
         err_col = max(1, self.col - 1)
         
         # CHANGED: 'current_text' is used alone. 
@@ -50,7 +48,6 @@ class LiteralHandler:
         # 1. Check Empty ('')
         if self.current_char == "'":
             err = self._error_token(f"Invalid PARCH-Lit") 
-            # REMOVED: self.advance() 
             return err
         
         # 2. Consume the character inside
@@ -60,16 +57,16 @@ class LiteralHandler:
 
         err_token = Token(
             "ERROR", 
-            "'",          # The lexeme causing the issue
+            "'",            # The lexeme causing the issue
             self.line, 
-            self.col - 1, # Point back to the opening quote we just consumed
+            self.col - 1,   # Point back to the opening quote we just consumed
             "Invalid PARCH-Lit"
         )
         self.errors.append(err_token)
         return []
 
     def p285(self):
-        # 1. Check if we are at the closing quote
+        # 3. Check if we are at the closing quote
         if self.current_char == "'":
             
             # --- PEEK LOGIC ---
@@ -107,18 +104,18 @@ class LiteralHandler:
                 self.advance() 
                 return []
 
-        # 3. Malformed Literal Case (e.g., 'da)
+        # 3. Malformed Literal Case (e.g., 'da or 'adas...)
         else:    
             char = self.current_char if self.current_char is not None else "EOF"
             
-            # ERROR 2: Invalid char inside literal (e.g., the 'a' in 'da)
-            # Current self.col is exactly on 'a' (11).
-            # We use self.col directly (no subtraction).
+            # ERROR 2: Invalid char inside literal
+            # CHANGED: Use self.current_token_text() instead of 'char'.
+            # This captures the partial literal (e.g., "'a") instead of the invalid next char ("d").
             err_token = Token(
                 "ERROR", 
-                char, 
+                self.current_token_text(), # <--- UPDATED HERE
                 self.line, 
-                self.col - 1, # <--- Points exactly to 'a'
+                self.col - 1,
                 f"Invalid PARCH-Lit"
             )
             self.errors.append(err_token)
@@ -132,16 +129,15 @@ class LiteralHandler:
     # SCROLL LITERAL (Double Quoted String)
     # =========================================================================
 
+    # ENTRY POINT: Consumes opening quote
     def s287(self):
-        """Entry: Consumes opening quote."""
         if self.current_char == '"':
             self.advance() 
             
-            # Check Empty ("")
+            # Check IF Empty SCROLL ("")
             if self.current_char == '"':              
-                # --- FIX FOR EMPTY STRING ERRORS (Cols 12 & 13) ---
                 
-                # 1. Error for the literal '""' (Point to Opening Quote: Col 12)
+                # 1. Error for the literal '""'
                 # self.col is currently at the closing quote.
                 lit_col = self.col - 1
                 lit_err = Token(
@@ -153,7 +149,7 @@ class LiteralHandler:
                 )
                 self.errors.append(lit_err)
 
-                # 2. Error for the character '"' (Point to Closing Quote: Col 13)
+                # 2. Error for the character '"'
                 # This treats the second quote as the invalid char.
                 char_col = self.col
                 char_err = Token(
@@ -166,15 +162,14 @@ class LiteralHandler:
                 self.errors.append(char_err)
 
                 # Consume the closing quote so we don't loop on it
-                # FIX: We now explicitly pass '""' as the current_text
                 err = self._error_token("Invalid SCROLL literal", current_text='""')
                 self.advance() 
                 return []
 
             return self.s288(current_text='"', start_line=self.line, start_col=self.col-1)
-            
+    
+    # SCROLL BODY
     def s288(self, current_text, start_line, start_col):
-        """State 288: Scroll Body."""
         while self.current_char is not None:
             if self.current_char == '"':
                 self.advance()
@@ -207,9 +202,15 @@ class LiteralHandler:
 
         char = self.current_char
 
+        # --- CHANGED SECTION ---
+        # Instead of calling s292 (which splits the token), 
+        # we append the backslash + char and go back to s288 (the body loop).
+        
         if char in ['n', 't', 'd']:
             self.advance()
-            return self.s292(current_text, start_line, start_col, escape_char=char)
+            # We append "\\" (the backslash we consumed previously) + char ('n', 't', or 'd')
+            return self.s288(current_text + '\\' + char, start_line, start_col)
+        # -----------------------
 
         if char == '"': 
             self.advance()
@@ -225,13 +226,6 @@ class LiteralHandler:
         tokens = []
         if len(current_text) > 0:
              tokens.append(Token("SCROLL-lit", current_text, start_line, start_col))
-
-        if escape_char == 'n':
-            tokens.append(Token("newline", "\\n", self.line, self.col - 1))
-        elif escape_char == 't':
-            tokens.append(Token("tab", "\\t", self.line, self.col - 1))
-        elif escape_char == 'd':
-            tokens.append(Token("double quotation", '\\d', self.line, self.col - 1))
         
         tokens.extend(self.s288("", self.line, self.col))
         return tokens

@@ -46,10 +46,11 @@ class CommentHandler:
             
             # 3. Check the result
             if multi_comment_result == "ROLLBACK":
-                # 4. Rollback on End of File
+                # 4. Rollback to state before '(' was consumed
                 self.restore(saved_state)
+                
                 # Now, re-parse as a single-line comment.
-                # The current_char is '(', which cm296 will handle.
+                # The current_char is '(', which cm296 will simply treat as text.
                 return self.cm296()
             else:
                 # It was either a valid token or a hard syntax error (None)
@@ -78,12 +79,9 @@ class CommentHandler:
     # =========================================================================
     # State cm296: Consumes all characters in a single-line comment
     # =========================================================================
-        while self.current_char is not None and self.current_char != "\n":      # Check for '~' which is invalid in a single-line comment body
-            if self.current_char == "~":
-                self._report_comment_error("Invalid character '~' in single-line comment")
-                self.advance()
-                return None # Abort token
-                
+        # CHANGED: Removed the check for '~'. 
+        # Single-line comments should consume ANY character until newline.
+        while self.current_char is not None and self.current_char != "\n":
             self.advance()
         
         if self.current_char == "\n":
@@ -94,10 +92,6 @@ class CommentHandler:
     def cm297(self):
     # =========================================================================
     # State cm297: Inside a multi-line comment, after "~(".
-    #     Returns:
-    #       - A Token on success
-    #       - "ROLLBACK" on End of FIle (soft failure)
-    #       - None on syntax error (hard failure)
     # =========================================================================
 
         if self.current_char is None:
@@ -108,9 +102,9 @@ class CommentHandler:
             return self.cm299()              # Check for '~'
         
         if self.current_char == "~":
-            # Hard syntax error for nested '~'
-            self.advance()
-            return self._report_comment_error("Invalid nested comment: '~' not allowed in multi-line comment")
+            # CHANGED: Return ROLLBACK instead of None.
+            # This allows cm294 to catch it and say "Oh, this isn't multi-line, treat as single line."
+            return "ROLLBACK"
 
         # Any other character, loop in cm298
         self.advance()
@@ -125,9 +119,10 @@ class CommentHandler:
                 self.advance()              # Consume ')'
                 return self.cm299()         # Go to check for '~'
             
-            if self.current_char == "~":    # Hard syntax error for nested '~'
-                self.advance()
-                return self._report_comment_error("Invalid nested comment: '~' not allowed in multi-line comment")
+            if self.current_char == "~":    
+                # CHANGED: Return ROLLBACK instead of None.
+                # If we see a nested '~', we assume the user meant a single-line comment containing '~'.
+                return "ROLLBACK"
             
             else:
                 self.advance()
@@ -140,16 +135,15 @@ class CommentHandler:
     # State cm299: After a ")", checking for the final "~".
     # =========================================================================
         if self.current_char is None:
-            return "ROLLBACK"               # IF walang "~": Soft failure
+            return "ROLLBACK"               # Soft failure
             
-        if self.current_char == "~":        # IF meron "~": Success!
+        if self.current_char == "~":        # Success!
             self.advance()                  # Consume the '~'
             return self.cm300()             # Go to final multi-line state
         
-        # Hard syntax error (e.g., ")a")
-        err_char = self.current_char
-        self.advance()
-        return self._report_comment_error(f"Invalid character '{err_char}' after ')'. Expected '~'.")
+        # If we see something else (e.g. ")a"), it's not a valid closing sequence.
+        # CHANGED: Return ROLLBACK so we fall back to single-line logic.
+        return "ROLLBACK"
         
 
     def cm300(self):
