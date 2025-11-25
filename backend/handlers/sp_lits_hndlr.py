@@ -126,6 +126,10 @@ class LiteralHandler:
     # SCROLL LITERAL (Double Quoted String)
     # =========================================================================
 
+# =========================================================================
+    # SCROLL LITERAL (Double Quoted String)
+    # =========================================================================
+
     # ENTRY POINT: Consumes opening quote
     def s287(self):
         if self.current_char == '"':
@@ -139,12 +143,9 @@ class LiteralHandler:
                     '"', 
                     self.line, 
                     self.col - 1, 
-                    "Invalid SCROLL Cha"
+                    "Invalid Character"
                 )
-                self.errors.append(error_token)
-
-                # Consume the closing quote
-                self.advance() 
+                self.errors.append(error_token)              
                 return []
 
             return self.s288(current_text='"', start_line=self.line, start_col=self.col-1)
@@ -177,7 +178,7 @@ class LiteralHandler:
     def s291(self, current_text, start_line, start_col):
         """State 291: Check Escape Char."""
         if self.current_char is None:
-            return self._error_token("Incomplete escape sequence.", current_text)
+            return self._error_token("Invalid SCROLL literal", current_text)
 
         char = self.current_char
 
@@ -217,8 +218,6 @@ class LiteralHandler:
         if self._comp_delims(self._get_scroll_delims()):
             return final_tokens
         
-        # char = self.current_char if self.current_char is not None else "EOF"
-        
         # --- FIX FOR STANDARD STRING ERRORS ---
 
         # 1. Error for Literal (Point to Closing Quote: Col 11)
@@ -231,8 +230,6 @@ class LiteralHandler:
             "Invalid SCROLL literal"
         )
         self.errors.append(token_error)
-
-        # CHANGED: Removed the second "Invalid character" error.
         
         return []
 
