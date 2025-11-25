@@ -3,10 +3,27 @@ from lexer_token import Token
 from handlers.delimiters import Delimiters
 
 # =========================================================================================
-# RESERVED SYMBOLS TD: Reserved SYMBOLS state machine
-# Mapped strictly to Finite Automata Diagrams (rs120 - rs192)
+# RESERVED SYMBOLS TD: Reserved SYMBOLS state machine (rs120 - rs192)
+# This class recognizes and tokenizes single-character and multi-character operators/symbols 
+# using the Transition diagram.
 # ========================================================================================= 
 
+# --- Inherited Methods ---
+# self.advance(): Moves to the next character.
+# self._comp_delims(): Checks if the current character is in a specified set of valid delimiters.
+# self.current_token_text(): Retrieves the full lexeme text from the start of the token.
+# self.errors.append(Token("ERROR", ...)): Reports lexical errors.
+
+# --- Program Flow ---
+# 1. rsXXX - the "first" state entered
+# 2. Calls self.advance to the initial character
+# 3. It checks the next character (self.current_char) for possible multi-character extensions
+# 4. IF more than one character (multi-character token like +#):
+#    It calls self.advance() again to consume the second character
+#    THEN: delimiter check to ensure it's properly terminated by a valid character
+# 5. FINAL: Returns Token(type, value, line, col - 1) using the appropriate token type (e.g., "+#") 
+#    and the full lexeme ("+#").
+# ERROR HANDLING: IF unexpected character is found, ERROR token is generated, appended to self.errors, and returned.
 class SymbolHandler:
     
     # =============================================

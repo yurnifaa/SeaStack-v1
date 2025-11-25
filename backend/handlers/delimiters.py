@@ -44,7 +44,7 @@ class Delimiters:
         
         COMMA_DELIM = WHITESPACE | ALPHANUMERIC | set(['[', '(', "'", '"'])
 
-        CLOSECB_DELIM = WHITESPACE | GEN_OP | set(")]{")
+        CLOSECB_DELIM = WHITESPACE | GEN_OP | set(",)]{")
 
         OPENP_DELIM = WHITESPACE | ALPHANUMERIC | set(['A', 'B', 'C', 'D', 'N', 'P', 'S', '(', ')', '"'])
         CLOSEP_DELIM = WHITESPACE | GEN_OP | set(")[],")

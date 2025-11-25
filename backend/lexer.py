@@ -11,7 +11,7 @@ from handlers.delimiters import Delimiters
 
 
 # =========================================================================
-# Lexer Class.
+# Lexer Class (uses inheritance to call each handler)
 # =========================================================================
 class Lexer(
     CommentHandler,
@@ -31,7 +31,7 @@ class Lexer(
         self.tokens = []
         self.errors = []
 
-        # --- Token start tracking (for lexeme extraction) ---
+    # --- Token start tracking (for lexeme extraction) ---
         self.token_start_pos = 0
         self.token_start_line = 1
         self.token_start_col = 1
@@ -49,7 +49,7 @@ class Lexer(
     # =========================================================================
     # Helper Methods
     # =========================================================================
-    def advance(self): # Moves the position forward and updates line/column counts
+    def advance(self):          # FOR STATE MOVEMENT: Moves the position forward after recognizing the previous one and updates line/column counts
         if self.current_char == "\n":
             self.line += 1
             self.col = 1
@@ -62,7 +62,7 @@ class Lexer(
         else:
             self.current_char = None
 
-    def peek(self): #Looks at the next character without changing the position
+    def peek(self):             # Looks at the next character without changing the position
         peek_pos = self.pos + 1
         if peek_pos < len(self.text):
             return self.text[peek_pos]
@@ -116,9 +116,9 @@ class Lexer(
                 )
             )
 
-    # =========================================================================
-    # Transition Diagram State 0
-    # =========================================================================
+    # ============================================================================================================
+    # 3. Transition Diagram State 0 (Looks at the current character and branches out to its designated state)
+    # ============================================================================================================
     def state0(self):
         if self.current_char is None:
             return None 
@@ -218,16 +218,17 @@ class Lexer(
         return None # Return None so it's not tokenized
     
     # ============================================================================================
-    # PUBLIC MAIN METHOD (Tokenizes the entire input using the state0 Transition Diagram)
+    # 1. PUBLIC MAIN METHOD (Tokenizes the entire input using the state0 Transition Diagram)
     # ============================================================================================
-    def tokenize(self):
-        while self.current_char is not None:
-            self.mark_token_start() 
+    def tokenize(self):                 
+        while self.current_char is not None: #1. Initialize Loop as long the current character is not at the end of the file
+            self.mark_token_start()          #2. saves the current position of the character before starting to scan a new token
             
-            tok = self.state0()
-            if tok:
-                if isinstance(tok, list):
-                    self.tokens.extend(tok)
-                else:
-                    self.tokens.append(tok)
-        return self.tokens, self.errors
+            tok = self.state0()              #3. Decision Point: where the current character determines which state to pasok into
+            if tok:                          
+                if isinstance(tok, list):    #4. IF token was recognized, it's added in self.token
+                    self.tokens.extend(tok)  #5. IF state0 returns NONE,
+                else:                        #   - its a comment
+                    self.tokens.append(tok)  #   - INVALID Character
+        return self.tokens, self.errors      #6. Keeps looping starting the process of the next character
+                                             #7. IF EOF na, the loop terminates and the method returns the list of valid tokens and errors

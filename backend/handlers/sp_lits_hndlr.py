@@ -3,11 +3,33 @@ from lexer_token import Token
 from handlers.delimiters import Delimiters
 
 # =========================================================================================
-# SCROLL and PARCH TD: ENTRY POINT
-# Key Behaviors:
-# - Errors: Logged but hidden from the table (returns []).
-# - Validates delimiters strictly.
-# =========================================================================================
+# SCROLL and PARCH TD: Scroll and Parch state machine (rs120 - rs192)
+# This class recognizes and tokenizes literal values, specifically PARCH-lit & SCROLL-lit
+# ========================================================================================= 
+
+# --- Inherited Methods ---
+# _get_parch_end_delims() and _get_scroll_body_allowed(): precisely define what characters are allowed inside the literal and 
+#                                                         what characters are valid immediately following the closing quote.
+
+# --- Program Flow ---
+# 1. s287() (Entry Point): Consumes the opening double quote ("). 
+#                          IF the next character is immediately " (an empty string ""), it's logged as an ERROR 
+#                          IF not empty, it proceeds to the body loop (s288).
+# 2. s288() (Body Loop): acts as a loop that runs until the closing quote is found OR an error occurs.
+#                        Closing Quote: IF qoute is found, it advance()'s and moves to s289 for the final delimiter check.
+#                        Escape Sequence: If \ is found, it advance()'s and moves to s291 to process the escape sequence.
+#                        Newline: If a \n is found, it logs an error.
+#                        Valid Character: (via _get_scroll_body_allowed), it appends the character to current_text and advance()'s, continuing the loop (continue).
+#                        Invalid Character: Any other character results in an error and termination.
+# 3. s291() (Escape Sequence): Handles characters following the backslash (\).
+#   a. Checks for valid escape sequences (e.g., \n, \t, \d, \", \\).
+#   b. IF valid sequence, it appends the two characters (\ + char) to current_text 
+#      and returns to the body loop s288() to continue scanning the rest of the string.
+# 4. s289() (Delimiter Check): After the closing quote is consumed, this state checks 
+#      the character following the entire string literal (via _comp_delims) against the required SCR_DELIM set.
+#   a. IF the delimiter is valid, it proceeds to s290.
+#   b. IF the delimiter is invalid (e.g., "test"123), it logs an ERROR pointing to the invalid literal and returns [].
+# 5. s290() (Final Tokenize): Creates and returns the final SCROLL-lit token.
 
 class LiteralHandler:
 
