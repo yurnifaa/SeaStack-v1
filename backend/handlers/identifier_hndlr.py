@@ -1,6 +1,35 @@
 from lexer_token import Token
 from handlers.delimiters import Delimiters
 
+# =================================================================================================
+# INDENTIFIER TD: Identifiers state machine (rw0 - rw119)
+# This class recognizes and tokenizes lprocess sequences of uppercase letters that start in state0
+# It determines whether these sequences are pre-defined Reserved Words (Keywords) in the language or 
+# if they are Identifiers (variable names, function names, etc.) that the user has defined.
+# =================================================================================================
+
+# --- Inherited Methods ---
+# _make_keyword: uses a single entry point and relies on helper methods and a lookup table to resolve the token type.
+# Lookup Table: dictionary of all valid, uppercase keywords. The handler's job is to match the consumed text against this table.
+# Token Classification: IF lexeme matches a reserved word in the list, it returns the corresponding Reserved Word Token. 
+#                       ELSE, classifies the lexeme as an Identifier.
+
+# --- Program Flow & its helper method ---
+# 1. _make_keyword() (Scanning the Lexeme) Starts after the Lexer encounters the first uppercase letter (e.g., the 'I' in IF).
+#   - Initialization: Captures the starting position of the token using self.mark_token_start().
+#   - Loop: Enters while loop that runs as long as the current character (self.current_char) is an uppercase letter.
+#           Inside the loop, self.advance() is called repeatedly to consume all subsequent uppercase letters, 
+#           building up the potential keyword lexeme (e.g., consuming 'I' then 'F').
+#   - Lexeme Extraction: Once the loop terminates (bcus next char not uplet), 
+#           lexeme = self.current_token_text() is called to retrieve the full string (e.g., "IF").
+#   - Classification: The handler then calls self._is_reserved_word(lexeme) to check the nature of the scanned text.
+# 2. "LOOK UP TABLE" _is_reserved_word(lexeme)
+#   - Performs the critical distinction between reserved words and identifiers.
+#   - Check Table: It checks if the lexeme (e.g., "IF") is present in the internal set or dictionary of reserved words (self.reserved_words).
+#       - Case A: Reserved Word Match: If found (e.g., "IF" is a reserved word):
+#                 Returns the classification type for that word (e.g., "IF_KW" or just "IF").
+#       - Case B: No Match: If not found (e.g., "MYVAR" is not in the reserved word list):
+#                 Returns the generic classification type for user-defined names (e.g., "IDENTIFIER").
 class IdentifierHandler: 
 
     def _is_alphanumeric_or_underscore(self):
