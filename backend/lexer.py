@@ -100,11 +100,11 @@ class Lexer(
             self.tokens.append(Token(token_type, token_value, line, col))
         else:
             char = self.current_char if self.current_char else "EOF"
-            error_msg = f"Invalid delimiter '{char}' after {token_type}."
+            error_msg = f"Invalid Indentifier"
 
             # NOTE: Custom error messages for common errors should be handled here or by the handler.
             if delim_set_name == "ID_DELIM":
-                 error_msg = f"Invalid character '{char}' after identifier."
+                 error_msg = f"Invalid Indentifier."
             
             self.errors.append(
                 Token(

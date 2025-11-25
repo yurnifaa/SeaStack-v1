@@ -475,14 +475,26 @@ function logSuccess(message) {
  */
 function handleError(error) {
   const timeStr = new Date().toLocaleTimeString();
-  
-  // Header Line
-  const header = `[${timeStr}] Lexical Error/s\n`;
-  
-  const body = error + "\n"; 
 
-  errorsContent.textContent += header + body;
-  
+  // 1. Create a container <div> for this specific error line
+  const logLine = document.createElement('div');
+
+  // 2. Create the Span for the Time (This gets the Grey Color)
+  const timeSpan = document.createElement('span');
+  timeSpan.className = 'timeStr'; // Applies the CSS class we just made
+  timeSpan.textContent = `[${timeStr}] `; 
+
+  // 3. Create the Text for the Error (Inherits Red from #errors parent)
+  const messageText = document.createTextNode(`Lexical Error/s\n${error}\n`);
+
+  // 4. Combine them
+  logLine.appendChild(timeSpan);    // Add Grey Time
+  logLine.appendChild(messageText); // Add Red Message
+
+  // 5. Append the whole line to the console
+  errorsContent.appendChild(logLine);
+
+  // Switch tab and scroll
   switchTab("errors");
   errorsContent.scrollTop = errorsContent.scrollHeight; 
 }

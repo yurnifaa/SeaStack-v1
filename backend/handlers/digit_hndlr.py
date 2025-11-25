@@ -5,7 +5,7 @@ class DigitHandler:
     # =========================================================================
     # ENTRY POINT: COIN and DIME Transition Diagram
     # =========================================================================
-    def c233(self):  # NULL ENTRY → do not consume → go directly to 230.
+    def c233(self):         # NULL ENTRY → do not consume → go directly to 230.
         return self.c234()
     
     # =========================================================================

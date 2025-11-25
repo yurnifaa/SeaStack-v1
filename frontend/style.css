@@ -567,6 +567,12 @@ body.dark-mode table tr:hover {
     font-weight: 600;
 }
 
+.timeStr {
+    color: #e0e0e0; /* Grey color for the time */
+    font-weight: 400; /* Slightly thinner than the bold error text */
+}
+
+
 /* --- CodeMirror Base Setup --- */
 .CodeMirror {
     height: 100%;    

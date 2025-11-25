@@ -57,7 +57,7 @@ class CommentHandler:
                 return multi_comment_result
         
         if char == "~":             # Case: "~~" Hard error
-            self._report_comment_error("Invalid character '~' after '~'")
+            self._report_comment_error("Invalid Comment")
             self.advance()
             return None
             
