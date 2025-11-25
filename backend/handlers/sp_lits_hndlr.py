@@ -28,9 +28,6 @@ class LiteralHandler:
     def _error_token(self, message, current_text=""):
         error_char = self.current_char if self.current_char is not None else ""        
         err_col = max(1, self.col - 1)
-        
-        # CHANGED: 'current_text' is used alone. 
-        # We no longer do 'current_text + error_char' to avoid "EOF" or invalid chars in the token.
         error_token = Token("ERROR", current_text, self.line, err_col, message)
         self.errors.append(error_token)
         
@@ -113,7 +110,7 @@ class LiteralHandler:
             # This captures the partial literal (e.g., "'a") instead of the invalid next char ("d").
             err_token = Token(
                 "ERROR", 
-                self.current_token_text(), # <--- UPDATED HERE
+                self.current_token_text(),
                 self.line, 
                 self.col - 1,
                 f"Invalid PARCH-Lit"
@@ -137,15 +134,12 @@ class LiteralHandler:
             # Check IF Empty SCROLL ("")
             if self.current_char == '"':              
                 
-                # --- FIX: Single Error for Empty Scroll ---
-                # We report exactly one error at the closing quote (Col 2).
-                
                 error_token = Token(
                     "ERROR", 
-                    '""', 
+                    '"', 
                     self.line, 
-                    self.col, # Points to Col 2 as requested
-                    "Invalid SCROLL literal"
+                    self.col - 1, 
+                    "Invalid SCROLL Cha"
                 )
                 self.errors.append(error_token)
 
@@ -167,7 +161,6 @@ class LiteralHandler:
                 return self.s291(current_text, start_line, start_col)
             
             if self.current_char == '\n':
-                # Updated message
                 return self._error_token("Invalid SCROLL literal", current_text)
 
             if self._comp_delims(self._get_scroll_body_allowed()):
@@ -179,7 +172,6 @@ class LiteralHandler:
             self.advance()
             return self._error_token(f"Invalid character '{err_char}' in Scroll literal.", current_text)
 
-        # Updated message for EOF case
         return self._error_token("Invalid SCROLL literal", current_text)
 
     def s291(self, current_text, start_line, start_col):
@@ -225,9 +217,9 @@ class LiteralHandler:
         if self._comp_delims(self._get_scroll_delims()):
             return final_tokens
         
-        char = self.current_char if self.current_char is not None else "EOF"
+        # char = self.current_char if self.current_char is not None else "EOF"
         
-        # --- FIX FOR STANDARD STRING ERRORS (Cols 11 & 12) ---
+        # --- FIX FOR STANDARD STRING ERRORS ---
 
         # 1. Error for Literal (Point to Closing Quote: Col 11)
         lit_error_col = self.col - 1
@@ -240,16 +232,9 @@ class LiteralHandler:
         )
         self.errors.append(token_error)
 
-        # 2. Error for Neighbor (Point to Neighbor: Col 12)
-        neighbor_error_col = self.col 
-        char_error = Token(
-            "ERROR",
-            char,
-            self.line,
-            neighbor_error_col,
-            f"Invalid character '{char}'"
-        )
-        self.errors.append(char_error)
+        # CHANGED: Removed the second "Invalid character" error.
+        
+        return []
 
     def s290(self, current_text, start_line, start_col):
         return [Token("SCROLL-lit", current_text, start_line, start_col)]
