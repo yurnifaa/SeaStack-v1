@@ -137,32 +137,19 @@ class LiteralHandler:
             # Check IF Empty SCROLL ("")
             if self.current_char == '"':              
                 
-                # 1. Error for the literal '""'
-                # self.col is currently at the closing quote.
-                lit_col = self.col - 1
-                lit_err = Token(
+                # --- FIX: Single Error for Empty Scroll ---
+                # We report exactly one error at the closing quote (Col 2).
+                
+                error_token = Token(
                     "ERROR", 
                     '""', 
                     self.line, 
-                    lit_col, 
+                    self.col, # Points to Col 2 as requested
                     "Invalid SCROLL literal"
                 )
-                self.errors.append(lit_err)
+                self.errors.append(error_token)
 
-                # 2. Error for the character '"'
-                # This treats the second quote as the invalid char.
-                char_col = self.col
-                char_err = Token(
-                    "ERROR", 
-                    '"', 
-                    self.line, 
-                    char_col, 
-                    "Invalid character '\"'"
-                )
-                self.errors.append(char_err)
-
-                # Consume the closing quote so we don't loop on it
-                err = self._error_token("Invalid SCROLL literal", current_text='""')
+                # Consume the closing quote
                 self.advance() 
                 return []
 
