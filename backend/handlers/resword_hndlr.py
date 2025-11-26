@@ -2,6 +2,28 @@ from lexer_token import Token
 from handlers.delimiters import Delimiters
 import string
 
+# =================================================================================================
+# RESERVED WORDS TD: Reserved words state machine (i193 - i231)
+# Identifiers (like variable names) in the source code.
+# - must start with a lowercase letter (handled in Lexer.state0).
+# - limited to a maximum length of 20 characters.
+# =================================================================================================
+
+# --- Inherited Methods ---
+# Entry Point: The main method is _make_identifier(), which is called by the main Lexer.state0() 
+#              when it sees the first lowercase letter.
+
+# --- Program Flow & its helper method ---
+# 1. one state checks for a valid next character and advances (states i193, i195, etc.), 
+#    and the next state finalizes the token if no valid character was found (states i194, i196, etc.). 
+#    This pattern repeats for 20 characters.
+# 2. (_is_alphanumeric_or_underscore checks for char.islower()). 
+# 3. If the identifier is 21 characters or more:
+#    - state i231 sees a valid character (the 21st). It calls self.advance().
+#    - It enters a while loop to consume all remaining invalid identifier characters.
+#    - It creates an ERROR token, reporting the entire oversized lexeme and the "exceeds 20 character limit" message.
+#    - It returns None to ensure this error is logged but not added to the valid token list.
+
 class ReservedWordHandler:
 
     # =========================================================================================

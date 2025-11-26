@@ -3,8 +3,8 @@
 // --- Global State ---
 /**
  * @typedef {Object} FileData
- * @property {string} path - The file name/path (e.g., "file.sea").
- * @property {string} content - The text content of the file.
+ * @property {string} path - The file name/path "file.sea"
+ * @property {string} content - The text content of the file
  */
 
 /** @type {Array<FileData>} */
@@ -17,43 +17,34 @@ let newFileCounter = 1;
 /** @type {CodeMirror.Editor} */
 let myEditor = null; // Global reference to the CodeMirror instance
 
-
+// SYNTAX HIGHLIGHTING
 if (typeof CodeMirror !== 'undefined') {
     CodeMirror.defineSimpleMode("seastack", {
       start: [
-        // --- 1. BLOCK COMMENT (Start) ---
-        // If we see "~(", switch to "comment" state
         {regex: /~\(/, token: "comment", next: "comment"},
-
-        // --- 2. SINGLE LINE COMMENT (Existing) ---
-        // If we see "~", just color the rest of the line
         {regex: /~.*/, token: "comment"},
 
-        // B. Strings (Orange)
+        // Strings (Orange)
         {regex: /"(?:[^\\]|\\.)*?(?:"|$)/, token: "string"}, 
         {regex: /'(?:[^\\]|\\.)*?(?:'|$)/, token: "string"},
 
-        // C. Reserved Words (Red)
+        // Reserved Words (Red)
         {regex: /(ABYSS|ADRIFT|AHOY|ASK|AYE|BACK|BOOL|CHART|COIN|COURSE|DIME|DROP|DROPLOOK|ECHO|HAUL|HEAVE|HOIST|LAND|LOCKE|LOOK|MAST|NAY|PARCH|SAIL|SCROLL|A|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z)/, token: "keyword"},
 
-        // D. Numbers (Pink)
+        // Numbers (Pink)
         {regex: /0x[a-f\d]+|[-+]?(?:\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/i, token: "number"},
 
-        // E. Symbols (Blue)
+        // Symbols (Blue)
         {regex: /[\-_+*=/<>!%^&#|@:$,.;\\]+/, token: "operator"},
         {regex: /[\{\[\(]/, indent: true, token: "operator"}, 
         {regex: /[\}\]\)]/, dedent: true, token: "operator"},
 
-        // F. Identifiers (Green)
+        // Identifiers (Green)
         {regex: /[a-z$][\w$]*/, token: "variable"},
       ],
 
-      // --- THE NEW "COMMENT" STATE ---
       comment: [
-        // If we see ")~", switch back to "start" state
         {regex: /.*?\)~/, token: "comment", next: "start"},
-        
-        // Otherwise, color everything gray and stay in this state
         {regex: /.*/, token: "comment"}
       ],
       
@@ -89,7 +80,6 @@ const errorsContent = document.getElementById("errors");
 
 
 // --- Event Listeners ---
-
 lexicalBtn.addEventListener("click", handleLexicalAnalysis);
 
 logsTabBtn.addEventListener("click", () => switchTab("logs"));
@@ -106,9 +96,7 @@ saveBtn.addEventListener("click", handleSave);
 
 // --- Functions ---
 
-/**
- * Initializes CodeMirror on the textarea.
- */
+// CODE EDITOR AREA
 function initEditor() {
     const textArea = document.querySelector(".code-input");
     
@@ -132,9 +120,7 @@ function initEditor() {
     });
 }
 
-/**
- * Updates the file tabs in the UI based on the openFiles array.
- */
+// WHEN CLOSING EXISITNG OPENED FILES
 function renderTabs() {
     fileTabsContainer.innerHTML = ''; // Clear existing tabs
 
@@ -322,7 +308,7 @@ async function handleSave() {
       }
     }
   } else {
-    // Fallback
+
     try {
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -341,7 +327,7 @@ async function handleSave() {
 }
 
 /**
- * Initializes dark mode based on localStorage and adds toggle listener.
+ * FORCES DARK MODE
  */
 function initializeDarkMode() {
     const savedTheme = localStorage.getItem('theme');
@@ -362,7 +348,7 @@ function initializeDarkMode() {
 }
 
 /**
- * Handles the click event for the 'Lexical' button.
+ * LEXICAL BUTTON BACKEND
  * Gets code from the *CodeMirror Editor*, calls Python, and displays the results.
  */
 async function handleLexicalAnalysis() {
@@ -371,14 +357,12 @@ async function handleLexicalAnalysis() {
       return;
   }
 
-  // UPDATE: Get value from CodeMirror instance
   const code = myEditor.getValue(); 
 
   clearResults();
   log(`Starting lexical analysis for ${activeFilePath}...`);
 
   try {
-    // UPDATE: Called 'get_tokens_from_code' based on your ide_interface.py file
     const result = await eel.get_tokens_from_code(code)();
 
     if (result.log) {
@@ -410,6 +394,7 @@ async function handleLexicalAnalysis() {
 }
 
 /**
+ * TOKEN TABLE RESULTS
  * Populates the token table with data from the lexer.
  */
 function populateTokenTable(tokens) {
@@ -471,30 +456,24 @@ function logSuccess(message) {
 }
 
 /**
- * ERROR HANDLER
+ * ERROR HANDLER - display to log console
  */
 function handleError(error) {
   const timeStr = new Date().toLocaleTimeString();
 
-  // 1. Create a container <div> for this specific error line
   const logLine = document.createElement('div');
 
-  // 2. Create the Span for the Time (This gets the Grey Color)
   const timeSpan = document.createElement('span');
-  timeSpan.className = 'timeStr'; // Applies the CSS class we just made
+  timeSpan.className = 'timeStr'; 
   timeSpan.textContent = `[${timeStr}] `; 
 
-  // 3. Create the Text for the Error (Inherits Red from #errors parent)
   const messageText = document.createTextNode(`Lexical Error/s\n${error}\n`);
 
-  // 4. Combine them
   logLine.appendChild(timeSpan);    // Add Grey Time
   logLine.appendChild(messageText); // Add Red Message
 
-  // 5. Append the whole line to the console
   errorsContent.appendChild(logLine);
 
-  // Switch tab and scroll
   switchTab("errors");
   errorsContent.scrollTop = errorsContent.scrollHeight; 
 }

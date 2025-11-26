@@ -3,12 +3,33 @@ from lexer_token import Token
 from handlers.delimiters import Delimiters
 
 # =========================================================================================
-# SCROLL and PARCH TD: ENTRY POINT
-# Key Behaviors:
-# - Token Splitting: \n -> "newline", \t -> "tab", \d -> "double quotation".
-# - Errors: Logged but hidden from the table (returns []).
-# - Validates delimiters strictly.
-# =========================================================================================
+# SCROLL and PARCH TD: Scroll and Parch state machine (rs120 - rs192)
+# This class recognizes and tokenizes literal values, specifically PARCH-lit & SCROLL-lit
+# ========================================================================================= 
+
+# --- Inherited Methods ---
+# _get_parch_end_delims() and _get_scroll_body_allowed(): precisely define what characters are allowed inside the literal and 
+#                                                         what characters are valid immediately following the closing quote.
+
+# --- Program Flow ---
+# 1. s287() (Entry Point): Consumes the opening double quote ("). 
+#                          IF the next character is immediately " (an empty string ""), it's logged as an ERROR 
+#                          IF not empty, it proceeds to the body loop (s288).
+# 2. s288() (Body Loop): acts as a loop that runs until the closing quote is found OR an error occurs.
+#                        Closing Quote: IF qoute is found, it advance()'s and moves to s289 for the final delimiter check.
+#                        Escape Sequence: If \ is found, it advance()'s and moves to s291 to process the escape sequence.
+#                        Newline: If a \n is found, it logs an error.
+#                        Valid Character: (via _get_scroll_body_allowed), it appends the character to current_text and advance()'s, continuing the loop (continue).
+#                        Invalid Character: Any other character results in an error and termination.
+# 3. s291() (Escape Sequence): Handles characters following the backslash (\).
+#   a. Checks for valid escape sequences (e.g., \n, \t, \d, \", \\).
+#   b. IF valid sequence, it appends the two characters (\ + char) to current_text 
+#      and returns to the body loop s288() to continue scanning the rest of the string.
+# 4. s289() (Delimiter Check): After the closing quote is consumed, this state checks 
+#      the character following the entire string literal (via _comp_delims) against the required SCR_DELIM set.
+#   a. IF the delimiter is valid, it proceeds to s290.
+#   b. IF the delimiter is invalid (e.g., "test"123), it logs an ERROR pointing to the invalid literal and returns [].
+# 5. s290() (Final Tokenize): Creates and returns the final SCROLL-lit token.
 
 class LiteralHandler:
 
@@ -28,9 +49,6 @@ class LiteralHandler:
     def _error_token(self, message, current_text=""):
         error_char = self.current_char if self.current_char is not None else ""        
         err_col = max(1, self.col - 1)
-        
-        # CHANGED: 'current_text' is used alone. 
-        # We no longer do 'current_text + error_char' to avoid "EOF" or invalid chars in the token.
         error_token = Token("ERROR", current_text, self.line, err_col, message)
         self.errors.append(error_token)
         
@@ -47,9 +65,20 @@ class LiteralHandler:
     def p284(self):
         # 1. Check Empty ('')
         if self.current_char == "'":
-            err = self._error_token(f"Invalid PARCH-Lit") 
+            err = self._error_token("Invalid PARCH-Lit", "'") 
             return err
         
+        # Prevent consuming Newlines
+        if self.current_char == '\n':
+            err_token = Token(
+                "ERROR", 
+                "'",
+                self.line, 
+                self.col - 1, 
+                "Invalid Character"
+            )
+            self.errors.append(err_token)
+            return []
         # 2. Consume the character inside
         if self.current_char is not None:
             self.advance() 
@@ -113,7 +142,7 @@ class LiteralHandler:
             # This captures the partial literal (e.g., "'a") instead of the invalid next char ("d").
             err_token = Token(
                 "ERROR", 
-                self.current_token_text(), # <--- UPDATED HERE
+                self.current_token_text(),
                 self.line, 
                 self.col - 1,
                 f"Invalid PARCH-Lit"
@@ -137,20 +166,14 @@ class LiteralHandler:
             # Check IF Empty SCROLL ("")
             if self.current_char == '"':              
                 
-                # --- FIX: Single Error for Empty Scroll ---
-                # We report exactly one error at the closing quote (Col 2).
-                
                 error_token = Token(
                     "ERROR", 
-                    '""', 
+                    '"', 
                     self.line, 
-                    self.col, # Points to Col 2 as requested
-                    "Invalid SCROLL literal"
+                    self.col - 1, 
+                    "Invalid Character"
                 )
-                self.errors.append(error_token)
-
-                # Consume the closing quote
-                self.advance() 
+                self.errors.append(error_token)              
                 return []
 
             return self.s288(current_text='"', start_line=self.line, start_col=self.col-1)
@@ -167,7 +190,6 @@ class LiteralHandler:
                 return self.s291(current_text, start_line, start_col)
             
             if self.current_char == '\n':
-                # Updated message
                 return self._error_token("Invalid SCROLL literal", current_text)
 
             if self._comp_delims(self._get_scroll_body_allowed()):
@@ -179,13 +201,12 @@ class LiteralHandler:
             self.advance()
             return self._error_token(f"Invalid character '{err_char}' in Scroll literal.", current_text)
 
-        # Updated message for EOF case
         return self._error_token("Invalid SCROLL literal", current_text)
 
     def s291(self, current_text, start_line, start_col):
         """State 291: Check Escape Char."""
         if self.current_char is None:
-            return self._error_token("Incomplete escape sequence.", current_text)
+            return self._error_token("Invalid SCROLL literal", current_text)
 
         char = self.current_char
 
@@ -225,9 +246,7 @@ class LiteralHandler:
         if self._comp_delims(self._get_scroll_delims()):
             return final_tokens
         
-        char = self.current_char if self.current_char is not None else "EOF"
-        
-        # --- FIX FOR STANDARD STRING ERRORS (Cols 11 & 12) ---
+        # --- FIX FOR STANDARD STRING ERRORS ---
 
         # 1. Error for Literal (Point to Closing Quote: Col 11)
         lit_error_col = self.col - 1
@@ -239,17 +258,8 @@ class LiteralHandler:
             "Invalid SCROLL literal"
         )
         self.errors.append(token_error)
-
-        # 2. Error for Neighbor (Point to Neighbor: Col 12)
-        neighbor_error_col = self.col 
-        char_error = Token(
-            "ERROR",
-            char,
-            self.line,
-            neighbor_error_col,
-            f"Invalid character '{char}'"
-        )
-        self.errors.append(char_error)
+        
+        return []
 
     def s290(self, current_text, start_line, start_col):
         return [Token("SCROLL-lit", current_text, start_line, start_col)]

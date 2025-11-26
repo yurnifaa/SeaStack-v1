@@ -3,14 +3,17 @@ from backend.lexer import Lexer, Token
 import sys
 import json
 
+# ==========================================================================================
+# acts as the API endpoint or bridge between the backend Lexer (which processes the code) 
+# and the Frontend User Interface (UI). Its main function is to receive raw source code and 
+# return a structured JSON response suitable for display in an IDE.
+# ==========================================================================================
+
 @eel.expose 
 def get_tokens_from_code(code_string):
-    """
-    This is the new "driver" for the state machine lexer.
-    It implements the exact output format.
-    """
-    lexer = Lexer(code_string)
-    tokens, errors = lexer.tokenize()
+
+    lexer = Lexer(code_string)                 # initializing it with the raw source code passed from the frontend.
+    tokens, errors = lexer.tokenize()          # resulting in two lists: one for valid tokens and one for error tokens.
     
     # Processes the tokens that were successfully found
     ui_tokens = []
@@ -22,7 +25,7 @@ def get_tokens_from_code(code_string):
         else:
             ui_tokens.append({"lexeme": token.value, "token": token.type})
 
-    # Checks if there were errors and prepare the response
+    # COMPILER ERROR LOG: Checks if there were errors and prepare the response
     if errors:
         PREFIX_WIDTH = 16
         error_msg = "\n".join([f"{f'Line {e.line}, Col {e.col}'.ljust(PREFIX_WIDTH)}| {e.error_msg}: '{e.value}'" for e in errors])
