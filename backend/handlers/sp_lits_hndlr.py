@@ -65,9 +65,20 @@ class LiteralHandler:
     def p284(self):
         # 1. Check Empty ('')
         if self.current_char == "'":
-            err = self._error_token(f"Invalid PARCH-Lit") 
+            err = self._error_token("Invalid PARCH-Lit", "'") 
             return err
         
+        # Prevent consuming Newlines
+        if self.current_char == '\n':
+            err_token = Token(
+                "ERROR", 
+                "'",
+                self.line, 
+                self.col - 1, 
+                "Invalid Character"
+            )
+            self.errors.append(err_token)
+            return []
         # 2. Consume the character inside
         if self.current_char is not None:
             self.advance() 
@@ -144,10 +155,6 @@ class LiteralHandler:
         return [Token("PARCH-lit", self.current_token_text(), self.line, self.col - 1)]
 
     # =========================================================================
-    # SCROLL LITERAL (Double Quoted String)
-    # =========================================================================
-
-# =========================================================================
     # SCROLL LITERAL (Double Quoted String)
     # =========================================================================
 
