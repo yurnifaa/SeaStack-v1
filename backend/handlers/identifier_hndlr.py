@@ -30,6 +30,7 @@ from handlers.delimiters import Delimiters
 #                 Returns the classification type for that word (e.g., "IF_KW" or just "IF").
 #       - Case B: No Match: If not found (e.g., "MYVAR" is not in the reserved word list):
 #                 Returns the generic classification type for user-defined names (e.g., "IDENTIFIER").
+
 class IdentifierHandler: 
 
     def _is_alphanumeric_or_underscore(self):
@@ -238,21 +239,19 @@ class IdentifierHandler:
 
     # State i231 (Character 20 - Max Length) 
     def i231(self):
-        # Check for the 21st character
+        # Check for the 21st character (Overflow Check)
         if self._is_alphanumeric_or_underscore():
-            self.advance()
+            # --- STOP IMMEDIATELY ---
+            # Do NOT advance. Do NOT consume the 21st character.
+            # We report the error for the current 20 characters, 
+            # allowing the lexer to pick up the 21st char as a new token next time.
             
-            # Consume remaining invalid identifier characters
-            while self._is_alphanumeric_or_underscore():
-                self.advance()
-
-            # Return error token WHEN EXCEEDS 20 CHARACTERS
             error_token = Token(
                     "ERROR",
-                    self.current_token_text(),
+                    self.current_token_text(), # This holds exactly 20 chars
                     self.line,
                     self.col - 1,
-                    f"Identifier {self.current_token_text()} exceeds 20 character limit",
+                    f"Invalid Identifier",
                 )
             self.errors.append(error_token)
             return None 

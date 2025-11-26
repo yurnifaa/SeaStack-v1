@@ -65,7 +65,7 @@ class LiteralHandler:
     def p284(self):
         # 1. Check Empty ('')
         if self.current_char == "'":
-            err = self._error_token("Invalid PARCH-Lit", "'") 
+            err = self._error_token("Invalid PARCH Literal", "'") 
             return err
         
         # Prevent consuming Newlines
@@ -89,7 +89,7 @@ class LiteralHandler:
             "'",            # The lexeme causing the issue
             self.line, 
             self.col - 1,   # Point back to the opening quote we just consumed
-            "Invalid PARCH-Lit"
+            "Invalid PARCH Literal"
         )
         self.errors.append(err_token)
         return []
@@ -113,11 +113,6 @@ class LiteralHandler:
                 return self.p286()
             
             else:
-                # ERROR 1: Invalid Neighbor (e.g., 'a' followed by +)
-                # FIX: We construct the full literal text ('a') as the error lexeme
-                # instead of using the peek_char (+).
-                
-                # current_token_text() has "'a", we add current_char "'" to make "'a'"
                 full_text = self.current_token_text() + "'"
                 
                 err_token = Token(
@@ -125,7 +120,7 @@ class LiteralHandler:
                     full_text, 
                     self.line, 
                     self.col - 1, 
-                    f"Invalid PARCH-Lit"
+                    f"Invalid PARCH Literal"
                 )
                 self.errors.append(err_token)
                 
@@ -145,7 +140,7 @@ class LiteralHandler:
                 self.current_token_text(),
                 self.line, 
                 self.col - 1,
-                f"Invalid PARCH-Lit"
+                f"Invalid PARCH Literal"
             )
             self.errors.append(err_token)
             
@@ -165,7 +160,6 @@ class LiteralHandler:
             
             # Check IF Empty SCROLL ("")
             if self.current_char == '"':              
-                
                 error_token = Token(
                     "ERROR", 
                     '"', 
@@ -175,31 +169,39 @@ class LiteralHandler:
                 )
                 self.errors.append(error_token)              
                 return []
+            
+            elif self.current_char is None:
+                return self._error_token("Invalid Character", '"')
 
             return self.s288(current_text='"', start_line=self.line, start_col=self.col-1)
     
+    
+    def _get_scroll_body_allowed(self):
+        delims = Delimiters._get_delimiters()
+        return delims["ASCII"] - set("\"\n\r")
+
     # SCROLL BODY
     def s288(self, current_text, start_line, start_col):
         while self.current_char is not None:
+            # 1. Closing Quote
             if self.current_char == '"':
                 self.advance()
                 return self.s289(current_text + '"', start_line, start_col)
-
-            if self.current_char == '\\':
-                self.advance()
-                return self.s291(current_text, start_line, start_col)
             
+            # 2. Invalid Newline
             if self.current_char == '\n':
                 return self._error_token("Invalid SCROLL literal", current_text)
 
+            # 3. Valid Body Character (includes '\')
             if self._comp_delims(self._get_scroll_body_allowed()):
                 current_text += self.current_char
                 self.advance()
                 continue
             
+            # 4. Invalid Character
             err_char = self.current_char
             self.advance()
-            return self._error_token(f"Invalid character '{err_char}' in Scroll literal.", current_text)
+            return self._error_token(f"Invalid Character", current_text)
 
         return self._error_token("Invalid SCROLL literal", current_text)
 
@@ -228,7 +230,7 @@ class LiteralHandler:
             self.advance()
             return self.s288(current_text + '\\', start_line, start_col)
             
-        return self._error_token(f"Invalid escape sequence \\{char}", current_text)
+        return self._error_token(f"Invalid SCROLL Literal \\{char}", current_text)
 
     def s292(self, current_text, start_line, start_col, escape_char):
         tokens = []

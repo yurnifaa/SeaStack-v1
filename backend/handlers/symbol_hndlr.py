@@ -45,7 +45,7 @@ class SymbolHandler:
     # --- INC '+#' ---
     def rs122(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["ALPHANUMERIC"]):
+        if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
             return self.rs123()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
 
@@ -79,7 +79,7 @@ class SymbolHandler:
     # --- DEC '-#' ---
     def rs128(self): 
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["ALPHANUMERIC"]):
+        if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
             return self.rs129()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
 
