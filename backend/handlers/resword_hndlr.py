@@ -98,7 +98,7 @@ class ReservedWordHandler:
         if self.current_char == 'Y': return self.rw3()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected Delimiter: Y")
         
         return None
 
