@@ -57,7 +57,7 @@ class CommentHandler:
                 return multi_comment_result
         
         if char == "~":             # Case: "~~" Hard error
-            self._report_comment_error("Invalid Comment")
+            self._report_comment_error("Invalid Comment for multi-line or any text for single-line")
             self.advance()
             return None
             

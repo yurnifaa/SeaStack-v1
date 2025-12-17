@@ -43,7 +43,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,",
             )
         )
 
@@ -64,7 +64,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,",
             )
         )
 
@@ -82,7 +82,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,",
             )
         )
 
@@ -99,7 +99,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,",
             )
         )
     
@@ -116,7 +116,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
     
@@ -133,7 +133,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
 
@@ -151,7 +151,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
     
@@ -168,7 +168,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
     
@@ -185,7 +185,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
     
@@ -202,7 +202,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
     
@@ -219,7 +219,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
     
@@ -236,7 +236,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
     
@@ -253,7 +253,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
 
@@ -271,7 +271,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
     
@@ -288,7 +288,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit",
+                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
             )
         )
     
@@ -310,7 +310,7 @@ class DigitHandler:
                     self.text[self.token_start_pos:self.pos],  # the first 16 digits
                     self.line,
                     self.col - 1, 
-                    "COIN-Lit exceeds 16 digits",
+                    "COIN-Lit exceeds 16 digits. Expected delimiter: .)}]:, ",
                 )
             )
 
@@ -339,7 +339,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ",
             )
         )
         return None
@@ -362,7 +362,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
             )
         )
         return None
@@ -383,7 +383,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
             )
         )
         return None
@@ -404,7 +404,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
             )
         )
         return None
@@ -425,7 +425,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
             )
         )
         return None
@@ -446,7 +446,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
             )
         )
         return None
@@ -467,7 +467,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
             )
         )
         return None
@@ -488,7 +488,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
             )
         )
         return None
@@ -518,7 +518,7 @@ class DigitHandler:
                     self.current_token_text(), 
                     self.line,
                     self.col - 1, 
-                    "Invalid DIME-Lit",
+                    "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
                 )
             )
             return None
@@ -530,7 +530,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
             )
         )
         return None
@@ -560,7 +560,7 @@ class DigitHandler:
                     self.current_token_text(), 
                     self.line,
                     self.col - 1, 
-                    "Invalid DIME-Lit",
+                    "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
                 )
             )
              return None
@@ -572,7 +572,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit",
+                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
             )
         )
         return None

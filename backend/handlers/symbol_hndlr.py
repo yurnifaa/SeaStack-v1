@@ -32,12 +32,13 @@ class SymbolHandler:
     # =============================================
     def rs120(self):  
         self.advance()
-        if self.current_char == "#": return self.rs122()
-        if self.current_char == "=": return self.rs124()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs121()
+        if self.current_char == "#": return self.rs122()
+        if self.current_char == "=": return self.rs124()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
 
     def rs121(self):  
         return Token("+", self.current_token_text(), self.line, self.col - 1)
@@ -47,8 +48,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
             return self.rs123()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: lowercase letter (a-z)"))
+        
     def rs123(self): return Token("+#", self.current_token_text(), self.line, self.col - 1)
     
     # --- ADD-ASSIGN '+=' ---
@@ -56,7 +58,8 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs125()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
 
     def rs125(self): return Token("+=", self.current_token_text(), self.line, self.col - 1)
     
@@ -71,7 +74,8 @@ class SymbolHandler:
         if self.current_char == "#": return self.rs128()
         if self.current_char == "=": return self.rs130()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
 
     def rs127(self):  
         return Token("-", self.current_token_text(), self.line, self.col - 1)
@@ -81,8 +85,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
             return self.rs129()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: lowercase letter (a-z)"))
+        
     def rs129(self): return Token("-#", self.current_token_text(), self.line, self.col - 1)
     
     # --- SUB-ASSIGN '-=' ---
@@ -90,8 +95,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs131()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+        
     def rs131(self): return Token("-=", self.current_token_text(), self.line, self.col - 1)
     
     # =============================================
@@ -104,7 +110,8 @@ class SymbolHandler:
             return self.rs133()
         if self.current_char == "=": return self.rs134()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
 
     def rs133(self):  
         return Token("*", self.current_token_text(), self.line, self.col - 1)
@@ -114,7 +121,8 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs135()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
 
     def rs135(self): return Token("*=", self.current_token_text(), self.line, self.col - 1)
 
@@ -128,8 +136,9 @@ class SymbolHandler:
             return self.rs137()
         if self.current_char == "=": return self.rs138()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+        
     def rs137(self):  
         return Token("/", self.current_token_text(), self.line, self.col - 1)
 
@@ -138,8 +147,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs139()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+        
     def rs139(self): return Token("/=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -152,8 +162,9 @@ class SymbolHandler:
             return self.rs141()
         if self.current_char == "=": return self.rs142()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace or B C D P S"))
+        
     def rs141(self):  
         return Token("%", self.current_token_text(), self.line, self.col - 1)
 
@@ -162,7 +173,8 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs143()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
 
     def rs143(self): return Token("%=", self.current_token_text(), self.line, self.col - 1)
 
@@ -176,7 +188,8 @@ class SymbolHandler:
             return self.rs145()
         if self.current_char == "=": return self.rs146()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
 
     def rs145(self):  
         return Token("=", self.current_token_text(), self.line, self.col - 1)
@@ -186,7 +199,8 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
             return self.rs147()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
 
     def rs147(self): return Token("==", self.current_token_text(), self.line, self.col - 1)
 
@@ -202,7 +216,8 @@ class SymbolHandler:
         if self.current_char == "#": return self.rs152()
         if self.current_char == "=": return self.rs154()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: ! # = ( a-z or A N"))
 
     def rs149(self):  
         return Token("!", self.current_token_text(), self.line, self.col - 1)
@@ -212,8 +227,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["TERM_DELIM"]):
             return self.rs151()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected delimiter: \\n or whitespace"))
+        
     def rs151(self): return Token("!!", self.current_token_text(), self.line, self.col - 1)
     
     # --- DOUBLE-NOT '!#' ---
@@ -221,8 +237,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["NOT_DELIM"]):
             return self.rs153()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: ! # = ( a-z or A N"))
+        
     def rs153(self): return Token("!#", self.current_token_text(), self.line, self.col - 1)
     
     # --- NOT-EQUAL '!=' ---
@@ -230,8 +247,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
             return self.rs155()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
+        
     def rs155(self): return Token("!=", self.current_token_text(), self.line, self.col - 1)
     
     # =============================================
@@ -244,8 +262,9 @@ class SymbolHandler:
             return self.rs157()
         if self.current_char == "=": return self.rs158()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+        
     def rs157(self):  
         return Token("<", self.current_token_text(), self.line, self.col - 1)
 
@@ -254,8 +273,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs159()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+        
     def rs159(self): return Token("<=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -268,8 +288,9 @@ class SymbolHandler:
             return self.rs161()
         if self.current_char == "=": return self.rs162()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+        
     def rs161(self): 
         return Token(">", self.current_token_text(), self.line, self.col - 1)
 
@@ -278,8 +299,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs163()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+    
     def rs163(self): return Token(">=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -292,7 +314,8 @@ class SymbolHandler:
             return self.rs165()
         if self.current_char == "&": return self.rs166()
 
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected & or delimiter: ' ( a-z or whitespace"))
 
     def rs165(self):  
         return Token("&", self.current_token_text(), self.line, self.col - 1)
@@ -302,8 +325,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
             return self.rs167()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
+    
     def rs167(self): return Token("&&", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -314,16 +338,17 @@ class SymbolHandler:
         # State 168: Expects the second '|'
         self.advance()
         if self.current_char == "|": return self.rs169()
-
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected second pipe: |"))
+    
     def rs169(self): 
         # State 169: Delimiter Check
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
             return self.rs170()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
+    
     def rs170(self):  
         return Token("||", self.current_token_text(), self.line, self.col - 1)
 
@@ -335,8 +360,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["COLON_DELIM"]):
             return self.rs172()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected delimiter: \\n, whitespace, or Reserved Word (A B C D E H L M N P S)") )
+    
     def rs172(self): return Token(":", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -347,8 +373,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
             return self.rs174()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: lowercase letter (a-z)"))
+        
     def rs174(self): return Token("@", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -359,8 +386,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
             return self.rs176()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: lowercase letter (a-z)"))
+        
     def rs176(self): return Token("$", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -371,8 +399,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["COMMA_DELIM"]):
             return self.rs178()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: [ ( ' \" alphanumeric or whitespace"))
+        
     def rs178(self): return Token(",", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -384,7 +413,8 @@ class SymbolHandler:
         if self._comp_delims(Delimiters._get_delimiters()["ASCII"]):
             return self.rs180()
         
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: any printable ASCII character"))
 
     def rs180(self): return Token("newline", "\\n", self.line, self.col - 1)
 
@@ -396,8 +426,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["ALPHANUMERIC"]):
             return self.rs182()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: lowercase letter or digit"))
+        
     def rs182(self): return Token("{", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -408,8 +439,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["CLOSECB_DELIM"]):
             return self.rs184()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected delimiter: , ) ] } or operator/whitespace"))
+        
     def rs184(self): return Token("}", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -420,8 +452,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["OPENP_DELIM"]):
             return self.rs186()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: ( ) \" - or Reserved Word start (A B C D N P S)"))
+        
     def rs186(self): return Token("(", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -432,8 +465,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["CLOSEP_DELIM"]):
             return self.rs188()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected delimiter: ) [ ] , or operator/whitespace"))
+    
     def rs188(self): return Token(")", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -444,8 +478,9 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["OPENSB_DELIM"]):
             return self.rs190()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: [ ' \" - or A N alphanumeric/whitespace"))
+        
     def rs190(self): return Token("[", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
@@ -456,6 +491,7 @@ class SymbolHandler:
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["CLOSESB_DELIM"]):
             return self.rs192()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, "Invalid Character"))
-
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected delimiter: , ) ] } or operator/whitespace"))
+        
     def rs192(self): return Token("]", self.current_token_text(), self.line, self.col - 1)
