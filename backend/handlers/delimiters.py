@@ -21,7 +21,7 @@ class Delimiters:
     # =========================================================================
     # Operators
     # =========================================================================
-        ARITH_OP = set("+-*/%")
+        ARITH_OP = set("+-*/%^")
         GEN_OP = ARITH_OP | set("<>=!&|")
 
     # =========================================================================
@@ -31,21 +31,21 @@ class Delimiters:
         DIGIT_DELIM = WHITESPACE | GEN_OP | set(")}]:,")
 
         GEN_OP_DELIM = WHITESPACE | ALPHANUMERIC | set("-(")
-        LOG_OP_DELIM = WHITESPACE | GEN_OP_DELIM | set("AN")
+        LOG_OP_DELIM = WHITESPACE | GEN_OP_DELIM | set(['A', 'N', "'", '"'])
         ASSIGN_DELIM = LOG_OP_DELIM | set(['[', "'", '"'])
         MOD_DELIM = GEN_OP_DELIM | set("BCDPS")
         NOT_DELIM = LOWLET | set("AN(")
 
         BACK_DELIM = WHITESPACE | set("(!")
-        PARCH_DELIM = WHITESPACE | set("]:!,")
+        BOOL_DELIM = WHITESPACE | set(")]&!=,|")
         
-        SCR_DELIM = WHITESPACE | set(")]&!,")
-        BOOL_DELIM = WHITESPACE | SCR_DELIM | set("|")
+        PARCH_DELIM = WHITESPACE | set("]:&|!=,")
+        SCR_DELIM = WHITESPACE | BOOL_DELIM | set("{")
         
-        COMMA_DELIM = WHITESPACE | ALPHANUMERIC | set(['[', '(', "'", '"'])
-
-        CLOSECB_DELIM = WHITESPACE | GEN_OP | set(",)]{")
-
+        COMMA_DELIM = WHITESPACE | ASSIGN_DELIM | set(['@', '[', '(', "'", '"'])
+        CONCAT_DELIM = WHITESPACE | LOWLET | set('"(')
+        
+        CLOSECB_DELIM = WHITESPACE | GEN_OP | set("])]{&")
         OPENP_DELIM = WHITESPACE | ALPHANUMERIC | set(['A', 'B', 'C', 'D', 'N', 'P', 'S', '(', ')', '"', '-'])
         CLOSEP_DELIM = WHITESPACE | GEN_OP | set(")[],")
 
@@ -53,7 +53,6 @@ class Delimiters:
         CLOSESB_DELIM = WHITESPACE | set("ABCDEHLS]!,")
 
         COLON_DELIM = WHITESPACE | set("\n") | UPLET
-        CONCAT_DELIM = WHITESPACE | set("'(") | LOWLET
         TERM_DELIM = WHITESPACE | set("\n") 
 
         return {

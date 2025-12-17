@@ -168,13 +168,13 @@ class SymbolHandler:
     # =============================================
     def rs144(self): 
         self.advance()
-        # Based on TD: ^ uses mod_delim
-        if self._comp_delims(Delimiters._get_delimiters()["MOD_DELIM"]): 
+        # Based on TD: ^ uses gen_op_delim
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]): 
             return self.rs145()
         if self.current_char == "=": return self.rs146()
 
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected symbol or delimiter: = or B C D P S or alphanumeric/whitespace"))
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
         
     def rs145(self):  
         return Token("^", self.current_token_text(), self.line, self.col - 1)
