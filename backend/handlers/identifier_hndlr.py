@@ -251,7 +251,7 @@ class IdentifierHandler:
                     self.current_token_text(), # This holds exactly 20 chars
                     self.line,
                     self.col - 1,
-                    f"Invalid Identifier",
+                    "Invalid Identifier. Expected delimiter (whitespace, gen_op, (, ), ], {, }, $, })",
                 )
             self.errors.append(error_token)
             return None 
@@ -286,7 +286,8 @@ class IdentifierHandler:
             # ERROR CASE -> does NOT touch self.identifier_table here. 
             # The counter will not increment for this invalid token.
             
-            error_msg = f"Invalid Identifier"
+            # --- FIX: Removed the trailing comma below ---
+            error_msg = "Invalid Identifier. Expected delimiter (whitespace, gen_op, (, ), ], {, }, $, })"
             
             err_token = Token(
                 "ERROR",
