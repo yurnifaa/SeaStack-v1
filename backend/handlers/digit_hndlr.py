@@ -2,6 +2,11 @@ from lexer_token import Token
 from handlers.delimiters import Delimiters
 
 class DigitHandler:
+    
+    # Error message constant for consistency
+    # lists all chars in DIGIT_DELIM: Whitespace | +-*/% | <>=!&| | ) } ] : ,
+    DELIM_ERR = "whitespace, +, -, *, /, %, <, >, =, !, &, |, ), }, ], :, ,"
+
     # =========================================================================
     # ENTRY POINT: COIN and DIME Transition Diagram
     # =========================================================================
@@ -24,7 +29,7 @@ class DigitHandler:
                 self.token_start_pos += 1   # Discard the '0' from the token text
                 return self.c234()          # Recurse: The next digit becomes the new "Digit 1"
             
-            # If the next character is NOT a digit (a '.', delimiter, or End of File),
+            # If the next character is NOT a digit (a '.', delimiter,  End of File),
             # then the '0' we just consumed is significant.
             
         else:
@@ -43,7 +48,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,",
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
 
@@ -64,7 +69,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,",
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
 
@@ -82,7 +87,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,",
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
 
@@ -99,7 +104,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,",
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -116,7 +121,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -133,7 +138,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
 
@@ -151,7 +156,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -168,7 +173,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -185,7 +190,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -202,7 +207,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -219,7 +224,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -236,7 +241,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -253,7 +258,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
 
@@ -271,7 +276,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -288,7 +293,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid COIN-lit. Expected digit or delimiter:  .)}]:,  ", 
+                f"Invalid COIN-lit. Expected digit, '.', {self.DELIM_ERR}",
             )
         )
     
@@ -319,6 +324,17 @@ class DigitHandler:
         
         if self._comp_delims(Delimiters._get_delimiters()["DIGIT_DELIM"]): return self.c265()
         
+        # Fallthrough Error for 16th digit transition
+        self.errors.append(
+            Token(
+                "ERROR",
+                self.current_token_text(),
+                self.line,
+                self.col - 1,
+                f"Invalid COIN-lit. Expected '.', {self.DELIM_ERR}",
+            )
+        )
+        
     def c265(self):
         return Token("COIN-lit", self.current_token_text(), self.line, self.col - 1)
 
@@ -332,14 +348,14 @@ class DigitHandler:
         if self.current_char and self.current_char.isdigit(): 
             return self.d267()
             
-        # ERROR: No digit after dot or invalid char after dot (e.g., "123.")
+        # ERROR: No digit after dot  invalid char after dot (e.g., "123.")
         self.errors.append(
             Token(
                 "ERROR",
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ",
+                "Invalid DIME-lit. Expected digit after decimal point.",
             )
         )
         return None
@@ -362,7 +378,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                f"Invalid DIME-lit. Expected digit {self.DELIM_ERR}",
             )
         )
         return None
@@ -383,7 +399,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                f"Invalid DIME-lit. Expected digit {self.DELIM_ERR}",
             )
         )
         return None
@@ -404,7 +420,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                f"Invalid DIME-lit. Expected digit {self.DELIM_ERR}",
             )
         )
         return None
@@ -425,7 +441,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                f"Invalid DIME-lit. Expected digit {self.DELIM_ERR}",
             )
         )
         return None
@@ -446,7 +462,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                f"Invalid DIME-lit. Expected digit {self.DELIM_ERR}",
             )
         )
         return None
@@ -467,7 +483,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                f"Invalid DIME-lit. Expected digit {self.DELIM_ERR}",
             )
         )
         return None
@@ -488,7 +504,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                f"Invalid DIME-lit. Expected digit {self.DELIM_ERR}",
             )
         )
         return None
@@ -518,7 +534,7 @@ class DigitHandler:
                     self.current_token_text(), 
                     self.line,
                     self.col - 1, 
-                    "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                    f"Invalid DIME-Lit. 8-digit limit reached. Expected '0', {self.DELIM_ERR}",
                 )
             )
             return None
@@ -530,7 +546,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                f"Invalid DIME-lit. Expected '0', {self.DELIM_ERR}",
             )
         )
         return None
@@ -560,7 +576,7 @@ class DigitHandler:
                     self.current_token_text(), 
                     self.line,
                     self.col - 1, 
-                    "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                    f"Invalid DIME-Lit. 8-digit limit reached. Expected '0', {self.DELIM_ERR}",
                 )
             )
              return None
@@ -572,7 +588,7 @@ class DigitHandler:
                 self.current_token_text(),
                 self.line,
                 self.col - 1,
-                "Invalid DIME-lit. Expected digit or delimiter:  )}]:,  ", 
+                f"Invalid DIME-lit. Expected '0', {self.DELIM_ERR}",
             )
         )
         return None
