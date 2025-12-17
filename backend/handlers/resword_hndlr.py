@@ -45,18 +45,25 @@ class ReservedWordHandler:
         if char == 'P': return self.rw103()
         if char == 'S': return self.rw109()
         
-        # --- "Path" Error ---
-        self._report_char_error("Invalid Character")
-        self.advance() # Consume the invalid character
+# --- "Path" Error ---
+        
+        # 1. Capture the invalid char
+        err_char = self.current_char
+        # 2. Advance FIRST so self.col updates
+        self.advance() 
+        # 3. Report with the captured char
+        self._report_char_error("Invalid Character", err_char)
         return None
     
     # =========================================================================================
     # Error Reporting Helper
     # =========================================================================================
 
-    def _report_char_error(self, message):
-        error_text = self.current_token_text()
+    def _report_char_error(self, message, lex_txt=None):
+        # 1. Use the passed text if available, otherwise check current token
+        error_text = lex_txt if lex_txt else self.current_token_text()
         
+        # 2. Fallback to current_char if still empty
         if not error_text and self.current_char:
             error_text = self.current_char
 
@@ -64,7 +71,7 @@ class ReservedWordHandler:
             "ERROR",
             error_text, 
             self.line,
-            self.col - 1,
+            self.col - 1, # NOW this will be correct because we advanced first
             message 
         )
         self.errors.append(err_token)        
@@ -91,7 +98,7 @@ class ReservedWordHandler:
         if self.current_char == 'Y': return self.rw3()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected Delimiter: Y")
         
         return None
 
