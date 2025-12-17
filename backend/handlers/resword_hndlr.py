@@ -52,7 +52,7 @@ class ReservedWordHandler:
         # 2. Advance FIRST so self.col updates
         self.advance() 
         # 3. Report with the captured char
-        self._report_char_error("Invalid Character", err_char)
+        self._report_char_error("Invalid Character. Expected start of Reserved Word.", err_char)
         return None
     
     # =========================================================================================
@@ -71,7 +71,7 @@ class ReservedWordHandler:
             "ERROR",
             error_text, 
             self.line,
-            self.col - 1, # NOW this will be correct because we advanced first
+            self.col - 1,
             message 
         )
         self.errors.append(err_token)        
@@ -90,7 +90,7 @@ class ReservedWordHandler:
         if char == 'Y': return self.rw20()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'B', 'D', 'H', 'S', or 'Y'")
         return None
 
     def rw2(self): # On 'B' (AB)
@@ -98,7 +98,7 @@ class ReservedWordHandler:
         if self.current_char == 'Y': return self.rw3()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word. Expected Delimiter: Y")
+        self._report_char_error("Invalid Reserved Word. Expected 'Y'")
         
         return None
 
@@ -107,7 +107,7 @@ class ReservedWordHandler:
         if self.current_char == 'S': return self.rw4()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'S'")
         
         return None
 
@@ -116,7 +116,7 @@ class ReservedWordHandler:
         if self.current_char == 'S': return self.rw5()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'S'")
         
         return None
         
@@ -127,7 +127,7 @@ class ReservedWordHandler:
             return self.rw6()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace)")
 
     def rw6(self): # End state for ABYSS
         return Token("ABYSS", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -137,7 +137,7 @@ class ReservedWordHandler:
         if self.current_char == 'R': return self.rw8()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'R'")
         
         return None
 
@@ -146,7 +146,7 @@ class ReservedWordHandler:
         if self.current_char == 'I': return self.rw9()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'I'")
         
         return None
 
@@ -155,7 +155,7 @@ class ReservedWordHandler:
         if self.current_char == 'F': return self.rw10()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'F'")
         
         return None
 
@@ -164,7 +164,7 @@ class ReservedWordHandler:
         if self.current_char == 'T': return self.rw11()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'T'")
         
         return None
 
@@ -175,7 +175,7 @@ class ReservedWordHandler:
             return self.rw12()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or ':')")
 
     def rw12(self): # End state for ADRIFT
         return Token("ADRIFT", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -185,7 +185,7 @@ class ReservedWordHandler:
         if self.current_char == 'O': return self.rw14()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'O'")
         
         return None
     
@@ -194,7 +194,7 @@ class ReservedWordHandler:
         if self.current_char == 'Y': return self.rw15()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'Y'")
         
         return None
 
@@ -205,7 +205,7 @@ class ReservedWordHandler:
             return self.rw16()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '(')")
         
     def rw16(self): # End state for AHOY
         return Token("AHOY", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -215,7 +215,7 @@ class ReservedWordHandler:
         if self.current_char == 'K': return self.rw18()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'K'")
         
         return None
         
@@ -226,7 +226,7 @@ class ReservedWordHandler:
             return self.rw19()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '(')")
         
     def rw19(self): # End state for ASK
         return Token("ASK", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -236,7 +236,7 @@ class ReservedWordHandler:
         if self.current_char == 'E': return self.rw21()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'E'")
         
         return None
 
@@ -246,7 +246,7 @@ class ReservedWordHandler:
             return self.rw22()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter")
 
     def rw22(self): # End state for AYE
         return Token("AYE", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -261,7 +261,7 @@ class ReservedWordHandler:
         if char == 'O': return self.rw28()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'A' or 'O'")
         return None
 
     def rw24(self): # On 'A' (BA)
@@ -269,7 +269,7 @@ class ReservedWordHandler:
         if self.current_char == 'C': return self.rw25()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'C'")
         
         return None
 
@@ -278,7 +278,7 @@ class ReservedWordHandler:
         if self.current_char == 'K': return self.rw26()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'K'")
         
         return None
 
@@ -289,7 +289,7 @@ class ReservedWordHandler:
             return self.rw27()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace, '(', or '!')")
 
     def rw27(self): # End state for BACK
         return Token("BACK", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -299,7 +299,7 @@ class ReservedWordHandler:
         if self.current_char == 'O': return self.rw29()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'O'")
         
         return None
 
@@ -308,7 +308,7 @@ class ReservedWordHandler:
         if self.current_char == 'L': return self.rw30()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'L'")
         
         return None
 
@@ -319,7 +319,7 @@ class ReservedWordHandler:
             return self.rw31()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace)")
 
     def rw31(self): # End state for BOOL
         return Token("BOOL", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -334,7 +334,7 @@ class ReservedWordHandler:
         if char == 'O': return self.rw38()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'H' or 'O'")
         return None
 
     def rw33(self): # On 'H' (CH)
@@ -342,7 +342,7 @@ class ReservedWordHandler:
         if self.current_char == 'A': return self.rw34()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'A'")
         
         return None
 
@@ -351,7 +351,7 @@ class ReservedWordHandler:
         if self.current_char == 'R': return self.rw35()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'R'")
         
         return None
 
@@ -360,7 +360,7 @@ class ReservedWordHandler:
         if self.current_char == 'T': return self.rw36()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'T'")
         
         return None
 
@@ -371,7 +371,7 @@ class ReservedWordHandler:
             return self.rw37()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '(')")
 
     def rw37(self): # End state for CHART
         return Token("CHART", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -383,7 +383,7 @@ class ReservedWordHandler:
         if char == 'U': return self.rw42()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'I' or 'U'")
         
         return None
 
@@ -392,7 +392,7 @@ class ReservedWordHandler:
         if self.current_char == 'N': return self.rw40()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'N'")
         
         return None
 
@@ -403,7 +403,7 @@ class ReservedWordHandler:
             return self.rw41()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace)")
 
     def rw41(self): # End state for COIN
         return Token("COIN", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -413,7 +413,7 @@ class ReservedWordHandler:
         if self.current_char == 'R': return self.rw43()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'R'")
         
         return None
 
@@ -422,7 +422,7 @@ class ReservedWordHandler:
         if self.current_char == 'S': return self.rw44()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'S'")
         
         return None
 
@@ -431,7 +431,7 @@ class ReservedWordHandler:
         if self.current_char == 'E': return self.rw45()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'E'")
         
         return None
 
@@ -442,7 +442,7 @@ class ReservedWordHandler:
             return self.rw46()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or ':')")
 
     def rw46(self): # End state for COURSE
         return Token("COURSE", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -457,7 +457,7 @@ class ReservedWordHandler:
         if char == 'R': return self.rw52()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'I' or 'R'")
         return None
 
     def rw48(self): # On 'I' (DI)
@@ -465,7 +465,7 @@ class ReservedWordHandler:
         if self.current_char == 'M': return self.rw49()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'M'")
         
         return None
 
@@ -474,7 +474,7 @@ class ReservedWordHandler:
         if self.current_char == 'E': return self.rw50()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'E'")
         
         return None
 
@@ -485,7 +485,7 @@ class ReservedWordHandler:
             return self.rw51()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace)")
 
     def rw51(self): # End state for DIME
         return Token("DIME", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -495,7 +495,7 @@ class ReservedWordHandler:
         if self.current_char == 'O': return self.rw53()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'O'")
         
         return None
 
@@ -504,7 +504,7 @@ class ReservedWordHandler:
         if self.current_char == 'P': return self.rw54()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'P'")
         
         return None
 
@@ -518,7 +518,7 @@ class ReservedWordHandler:
             return self.rw55()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected 'L' or delimiter (whitespace or '[')")
 
     def rw55(self): # End state for DROP
         return Token("DROP", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -528,7 +528,7 @@ class ReservedWordHandler:
         if self.current_char == 'O': return self.rw57()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'O'")
         
         return None
 
@@ -537,7 +537,7 @@ class ReservedWordHandler:
         if self.current_char == 'O': return self.rw58()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'O'")
         
         return None
 
@@ -546,7 +546,7 @@ class ReservedWordHandler:
         if self.current_char == 'K': return self.rw59()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'K'")
         
         return None
 
@@ -557,7 +557,7 @@ class ReservedWordHandler:
             return self.rw60()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '(')")
 
     def rw60(self): # End state for DROPLOOK
         return Token("DROPLOOK", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -570,7 +570,7 @@ class ReservedWordHandler:
         if self.current_char == 'C': return self.rw62()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'C'")
         return None
 
     def rw62(self): # On 'C' (EC)
@@ -578,7 +578,7 @@ class ReservedWordHandler:
         if self.current_char == 'H': return self.rw63()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'H'")
         
         return None
 
@@ -587,7 +587,7 @@ class ReservedWordHandler:
         if self.current_char == 'O': return self.rw64()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'O'")
         
         return None
 
@@ -598,7 +598,7 @@ class ReservedWordHandler:
             return self.rw65()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '(')")
 
     def rw65(self): # End state for ECHO
         return Token("ECHO", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -614,7 +614,7 @@ class ReservedWordHandler:
         if char == 'O': return self.rw76()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'A', 'E', or 'O'")
         return None
 
     def rw67(self): # On 'A' (HA)
@@ -622,7 +622,7 @@ class ReservedWordHandler:
         if self.current_char == 'U': return self.rw68()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'U'")
         
         return None
 
@@ -631,7 +631,7 @@ class ReservedWordHandler:
         if self.current_char == 'L': return self.rw69()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'L'")
         
         return None
 
@@ -642,7 +642,7 @@ class ReservedWordHandler:
             return self.rw70()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '[')")
 
     def rw70(self): # End state for HAUL
         return Token("HAUL", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -652,7 +652,7 @@ class ReservedWordHandler:
         if self.current_char == 'A': return self.rw72()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'A'")
         
         return None
 
@@ -661,7 +661,7 @@ class ReservedWordHandler:
         if self.current_char == 'V': return self.rw73()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'V'")
         
         return None
 
@@ -670,7 +670,7 @@ class ReservedWordHandler:
         if self.current_char == 'E': return self.rw74()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'E'")
         
         return None
 
@@ -681,7 +681,7 @@ class ReservedWordHandler:
             return self.rw75()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '(')")
 
     def rw75(self): # End state for HEAVE
         return Token("HEAVE", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -691,7 +691,7 @@ class ReservedWordHandler:
         if self.current_char == 'I': return self.rw77()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'I'")
         
         return None
 
@@ -700,7 +700,7 @@ class ReservedWordHandler:
         if self.current_char == 'S': return self.rw78()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'S'")
         
         return None
 
@@ -709,7 +709,7 @@ class ReservedWordHandler:
         if self.current_char == 'T': return self.rw79()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'T'")
         
         return None
 
@@ -720,7 +720,7 @@ class ReservedWordHandler:
             return self.rw80()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '(')")
 
     def rw80(self): # End state for HOIST
         return Token("HOIST", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -735,7 +735,7 @@ class ReservedWordHandler:
         if char == 'O': return self.rw86()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'A' or 'O'")
         return None
 
     def rw82(self): # On 'A' (LA)
@@ -743,7 +743,7 @@ class ReservedWordHandler:
         if self.current_char == 'N': return self.rw83()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'N'")
         
         return None
 
@@ -752,7 +752,7 @@ class ReservedWordHandler:
         if self.current_char == 'D': return self.rw84()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'D'")
         
         return None
 
@@ -763,7 +763,7 @@ class ReservedWordHandler:
             return self.rw85()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '!')")
 
     def rw85(self): # End state for LAND
         return Token("LAND", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -775,7 +775,7 @@ class ReservedWordHandler:
         if char == 'O': return self.rw91()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'C' or 'O'")
         
         return None
 
@@ -784,7 +784,7 @@ class ReservedWordHandler:
         if self.current_char == 'K': return self.rw88()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'K'")
         
         return None
 
@@ -793,7 +793,7 @@ class ReservedWordHandler:
         if self.current_char == 'E': return self.rw89()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'E'")
         
         return None
 
@@ -804,7 +804,7 @@ class ReservedWordHandler:
             return self.rw90()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace)")
 
     def rw90(self): # End state for LOCKE
         return Token("LOCKE", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -814,7 +814,7 @@ class ReservedWordHandler:
         if self.current_char == 'K': return self.rw92()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'K'")
         
         return None
 
@@ -825,7 +825,7 @@ class ReservedWordHandler:
             return self.rw93()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '(')")
 
     def rw93(self): # End state for LOOK
         return Token("LOOK", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -838,7 +838,7 @@ class ReservedWordHandler:
         if self.current_char == 'A': return self.rw95()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'A'")
         return None
 
     def rw95(self): # On 'A' (MA)
@@ -846,7 +846,7 @@ class ReservedWordHandler:
         if self.current_char == 'S': return self.rw96()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'S'")
         
         return None
 
@@ -855,7 +855,7 @@ class ReservedWordHandler:
         if self.current_char == 'T': return self.rw97()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'T'")
         
         return None
 
@@ -866,7 +866,7 @@ class ReservedWordHandler:
             return self.rw98()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace)")
 
     def rw98(self): # End state for MAST
         return Token("MAST", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -879,7 +879,7 @@ class ReservedWordHandler:
         if self.current_char == 'A': return self.rw100()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'A'")
         return None
 
     def rw100(self): # On 'A' (NA)
@@ -887,7 +887,7 @@ class ReservedWordHandler:
         if self.current_char == 'Y': return self.rw101()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'Y'")
         
         return None
 
@@ -897,7 +897,7 @@ class ReservedWordHandler:
             return self.rw102()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter")
 
     def rw102(self): # End state for NAY
         return Token("NAY", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -910,7 +910,7 @@ class ReservedWordHandler:
         if self.current_char == 'A': return self.rw104()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'A'")
         return None
 
     def rw104(self): # On 'A' (PA)
@@ -918,7 +918,7 @@ class ReservedWordHandler:
         if self.current_char == 'R': return self.rw105()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'R'")
         
         return None
 
@@ -927,7 +927,7 @@ class ReservedWordHandler:
         if self.current_char == 'C': return self.rw106()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'C'")
         
         return None
 
@@ -936,7 +936,7 @@ class ReservedWordHandler:
         if self.current_char == 'H': return self.rw107()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'H'")
         
         return None
 
@@ -947,7 +947,7 @@ class ReservedWordHandler:
             return self.rw108()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace)")
 
     def rw108(self): # End state for PARCH
         return Token("PARCH", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -962,7 +962,7 @@ class ReservedWordHandler:
         if char == 'C': return self.rw114()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'A' or 'C'")
 
         return None
 
@@ -971,7 +971,7 @@ class ReservedWordHandler:
         if self.current_char == 'I': return self.rw111()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'I'")
         
         return None
 
@@ -980,7 +980,7 @@ class ReservedWordHandler:
         if self.current_char == 'L': return self.rw112()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'L'")
         
         return None
 
@@ -991,7 +991,7 @@ class ReservedWordHandler:
             return self.rw113()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace or '!')")
 
     def rw113(self): # End state for SAIL
         return Token("SAIL", self.current_token_text(), self.token_start_line, self.token_start_col)
@@ -1001,7 +1001,7 @@ class ReservedWordHandler:
         if self.current_char == 'R': return self.rw115()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'R'")
         
         return None
 
@@ -1010,7 +1010,7 @@ class ReservedWordHandler:
         if self.current_char == 'O': return self.rw116()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'O'")
         
         return None
 
@@ -1019,7 +1019,7 @@ class ReservedWordHandler:
         if self.current_char == 'L': return self.rw117()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'L'")
         
         return None
 
@@ -1028,7 +1028,7 @@ class ReservedWordHandler:
         if self.current_char == 'L': return self.rw118()
         
         # --- "Path" Error ---
-        self._report_char_error("Invalid Reserved Word")
+        self._report_char_error("Invalid Reserved Word. Expected 'L'")
         
         return None
 
@@ -1039,7 +1039,7 @@ class ReservedWordHandler:
             return self.rw119()
             
         # --- "Delimiter" Error ---
-        return self._report_char_error("Invalid Reserved Word")
+        return self._report_char_error("Invalid Reserved Word. Expected delimiter (whitespace)")
 
     def rw119(self): # End state for SCROLL
         return Token("SCROLL", self.current_token_text(), self.token_start_line, self.token_start_col)
