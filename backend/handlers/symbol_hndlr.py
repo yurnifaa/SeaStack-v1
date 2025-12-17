@@ -3,27 +3,11 @@ from lexer_token import Token
 from handlers.delimiters import Delimiters
 
 # =========================================================================================
-# RESERVED SYMBOLS TD: Reserved SYMBOLS state machine (rs120 - rs192)
+# RESERVED SYMBOLS TD: Reserved SYMBOLS state machine (rs120 - rs196)
 # This class recognizes and tokenizes single-character and multi-character operators/symbols 
 # using the Transition diagram.
 # ========================================================================================= 
 
-# --- Inherited Methods ---
-# self.advance(): Moves to the next character.
-# self._comp_delims(): Checks if the current character is in a specified set of valid delimiters.
-# self.current_token_text(): Retrieves the full lexeme text from the start of the token.
-# self.errors.append(Token("ERROR", ...)): Reports lexical errors.
-
-# --- Program Flow ---
-# 1. rsXXX - the "first" state entered
-# 2. Calls self.advance to the initial character
-# 3. It checks the next character (self.current_char) for possible multi-character extensions
-# 4. IF more than one character (multi-character token like +#):
-#    It calls self.advance() again to consume the second character
-#    THEN: delimiter check to ensure it's properly terminated by a valid character
-# 5. FINAL: Returns Token(type, value, line, col - 1) using the appropriate token type (e.g., "+#") 
-#    and the full lexeme ("+#").
-# ERROR HANDLING: IF unexpected character is found, ERROR token is generated, appended to self.errors, and returned.
 class SymbolHandler:
     
     # =============================================
@@ -179,107 +163,108 @@ class SymbolHandler:
     def rs143(self): return Token("%=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [ARITHMETIC] ASSIGN '=': =, ==
+    # [ARITHMETIC] EXPONENT '^': ^, ^=
     # States: 144 -> 145, 146->147
     # =============================================
     def rs144(self): 
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["ASSIGN_DELIM"]):
+        # Based on TD: ^ uses mod_delim
+        if self._comp_delims(Delimiters._get_delimiters()["MOD_DELIM"]): 
             return self.rs145()
         if self.current_char == "=": return self.rs146()
 
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
-
+            "Invalid Character. Expected symbol or delimiter: = or B C D P S or alphanumeric/whitespace"))
+        
     def rs145(self):  
-        return Token("=", self.current_token_text(), self.line, self.col - 1)
+        return Token("^", self.current_token_text(), self.line, self.col - 1)
 
-    # --- EQUAL '==' ---
+    # --- EXP-ASSIGN '^=' ---
     def rs146(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs147()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
 
-    def rs147(self): return Token("==", self.current_token_text(), self.line, self.col - 1)
+    def rs147(self): return Token("^=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [REL-LOG] NOT '!': !, !!, !#, !=
-    # States: 148 -> 149, 150->151, 152->153, 154->155
+    # [ARITHMETIC] ASSIGN '=': =, ==
+    # States: 148 -> 149, 150->151
     # =============================================
     def rs148(self): 
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["NOT_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["ASSIGN_DELIM"]):
             return self.rs149()
-        if self.current_char == "!": return self.rs150()
-        if self.current_char == "#": return self.rs152()
-        if self.current_char == "=": return self.rs154()
+        if self.current_char == "=": return self.rs150()
 
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected: ! # = ( a-z or A N"))
+            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
 
     def rs149(self):  
-        return Token("!", self.current_token_text(), self.line, self.col - 1)
+        return Token("=", self.current_token_text(), self.line, self.col - 1)
 
-    # --- STMT TERM '!!' ---
+    # --- EQUAL '==' ---
     def rs150(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["TERM_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
             return self.rs151()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected delimiter: \\n or whitespace"))
-        
-    def rs151(self): return Token("!!", self.current_token_text(), self.line, self.col - 1)
-    
-    # --- DOUBLE-NOT '!#' ---
-    def rs152(self):  
+            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
+
+    def rs151(self): return Token("==", self.current_token_text(), self.line, self.col - 1)
+
+    # =============================================
+    # [REL-LOG] NOT '!': !, !!, !#, !=
+    # States: 152 -> 153, 154->155, 156->157, 158->159
+    # =============================================
+    def rs152(self): 
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["NOT_DELIM"]):
             return self.rs153()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected: ! # = ( a-z or A N"))
-        
-    def rs153(self): return Token("!#", self.current_token_text(), self.line, self.col - 1)
-    
-    # --- NOT-EQUAL '!=' ---
-    def rs154(self):  
-        self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
-            return self.rs155()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
-        
-    def rs155(self): return Token("!=", self.current_token_text(), self.line, self.col - 1)
-    
-    # =============================================
-    # [REL-LOG] LESS '<': <, <=
-    # States: 156 -> 157, 158->159
-    # =============================================
-    def rs156(self): 
-        self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
-            return self.rs157()
+        if self.current_char == "!": return self.rs154()
+        if self.current_char == "#": return self.rs156()
         if self.current_char == "=": return self.rs158()
 
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
-        
-    def rs157(self):  
-        return Token("<", self.current_token_text(), self.line, self.col - 1)
+            "Invalid Character. Expected: ! # = ( a-z or A N"))
 
-    # --- LESS-EQ '<=' ---
+    def rs153(self):  
+        return Token("!", self.current_token_text(), self.line, self.col - 1)
+
+    # --- STMT TERM '!!' ---
+    def rs154(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["TERM_DELIM"]):
+            return self.rs155()
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected delimiter: \\n or whitespace"))
+        
+    def rs155(self): return Token("!!", self.current_token_text(), self.line, self.col - 1)
+    
+    # --- DOUBLE-NOT '!#' ---
+    def rs156(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["NOT_DELIM"]):
+            return self.rs157()
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: ! # = ( a-z or A N"))
+        
+    def rs157(self): return Token("!#", self.current_token_text(), self.line, self.col - 1)
+    
+    # --- NOT-EQUAL '!=' ---
     def rs158(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
             return self.rs159()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+            "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
         
-    def rs159(self): return Token("<=", self.current_token_text(), self.line, self.col - 1)
-
+    def rs159(self): return Token("!=", self.current_token_text(), self.line, self.col - 1)
+    
     # =============================================
-    # [REL-LOG] GREAT '>': >, >=
+    # [REL-LOG] LESS '<': <, <=
     # States: 160 -> 161, 162->163
     # =============================================
     def rs160(self): 
@@ -291,207 +276,233 @@ class SymbolHandler:
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
             "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
         
-    def rs161(self): 
-        return Token(">", self.current_token_text(), self.line, self.col - 1)
+    def rs161(self):  
+        return Token("<", self.current_token_text(), self.line, self.col - 1)
 
-    # --- GREAT-E '>=' ---
+    # --- LESS-EQ '<=' ---
     def rs162(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs163()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
             "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
-    
-    def rs163(self): return Token(">=", self.current_token_text(), self.line, self.col - 1)
+        
+    def rs163(self): return Token("<=", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [REL-LOG] CONCAT '&': &, &&
+    # [REL-LOG] GREAT '>': >, >=
     # States: 164 -> 165, 166->167
     # =============================================
     def rs164(self): 
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["CONCAT_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
             return self.rs165()
-        if self.current_char == "&": return self.rs166()
+        if self.current_char == "=": return self.rs166()
+
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+        
+    def rs165(self): 
+        return Token(">", self.current_token_text(), self.line, self.col - 1)
+
+    # --- GREAT-E '>=' ---
+    def rs166(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["GEN_OP_DELIM"]):
+            return self.rs167()
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected symbol or delimiter: # = ( - or alphanumeric/whitespace"))
+    
+    def rs167(self): return Token(">=", self.current_token_text(), self.line, self.col - 1)
+
+    # =============================================
+    # [REL-LOG] CONCAT '&': &, &&
+    # States: 168 -> 169, 170->171
+    # =============================================
+    def rs168(self): 
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["CONCAT_DELIM"]):
+            return self.rs169()
+        if self.current_char == "&": return self.rs170()
 
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
             "Invalid Character. Expected & or delimiter: ' ( a-z or whitespace"))
 
-    def rs165(self):  
+    def rs169(self):  
         return Token("&", self.current_token_text(), self.line, self.col - 1)
 
     # --- AND '&&' ---
-    def rs166(self):  
+    def rs170(self):  
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
-            return self.rs167()
+            return self.rs171()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
             "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
     
-    def rs167(self): return Token("&&", self.current_token_text(), self.line, self.col - 1)
+    def rs171(self): return Token("&&", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # [REL-LOG] OR '||': ||
-    # States: 168 -> 169 -> 170
+    # States: 172 -> 173 -> 174
     # =============================================
-    def rs168(self): 
-        # State 168: Expects the second '|'
+    def rs172(self): 
+        # State 172: Expects the second '|'
         self.advance()
-        if self.current_char == "|": return self.rs169()
+        if self.current_char == "|": return self.rs173()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
             "Invalid Character. Expected second pipe: |"))
     
-    def rs169(self): 
-        # State 169: Delimiter Check
+    def rs173(self): 
+        # State 173: Delimiter Check
         self.advance()
         if self._comp_delims(Delimiters._get_delimiters()["LOG_OP_DELIM"]):
-            return self.rs170()
+            return self.rs174()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
             "Invalid Character. Expected = or delimiter: [ ' \" ( - A N or alphanumeric/whitespace"))
     
-    def rs170(self):  
+    def rs174(self):  
         return Token("||", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
     # [REL-LOG] COLON ':'
-    # States: 171 -> 172
-    # =============================================
-    def rs171(self):  
-        self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["COLON_DELIM"]):
-            return self.rs172()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected delimiter: \\n, whitespace, or Reserved Word (A B C D E H L M N P S)") )
-    
-    def rs172(self): return Token(":", self.current_token_text(), self.line, self.col - 1)
-
-    # =============================================
-    # [OTHERS] ADDR '@'
-    # States: 173 -> 174
-    # =============================================
-    def rs173(self):  
-        self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
-            return self.rs174()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected: lowercase letter (a-z)"))
-        
-    def rs174(self): return Token("@", self.current_token_text(), self.line, self.col - 1)
-
-    # =============================================
-    # [OTHERS] MEM '$'
     # States: 175 -> 176
     # =============================================
     def rs175(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
+        if self._comp_delims(Delimiters._get_delimiters()["COLON_DELIM"]):
             return self.rs176()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected: lowercase letter (a-z)"))
-        
-    def rs176(self): return Token("$", self.current_token_text(), self.line, self.col - 1)
+            "Invalid Character. Expected delimiter: \\n, whitespace, or Reserved Word (A B C D E H L M N P S)") )
+    
+    def rs176(self): return Token(":", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [OTHERS] COMMA ','
+    # [OTHERS] ADDR '@'
     # States: 177 -> 178
     # =============================================
     def rs177(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["COMMA_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
             return self.rs178()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected: [ ( ' \" alphanumeric or whitespace"))
+            "Invalid Character. Expected: lowercase letter (a-z)"))
         
-    def rs178(self): return Token(",", self.current_token_text(), self.line, self.col - 1)
+    def rs178(self): return Token("@", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [OTHERS] NEWLINE '\n'
+    # [OTHERS] MEM '$'
     # States: 179 -> 180
     # =============================================
-    def rs179(self):
+    def rs179(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["ASCII"]):
+        if self._comp_delims(Delimiters._get_delimiters()["LOWLET"]):
             return self.rs180()
-        
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected: any printable ASCII character"))
-
-    def rs180(self): return Token("newline", "\\n", self.line, self.col - 1)
+            "Invalid Character. Expected: lowercase letter (a-z)"))
+        
+    def rs180(self): return Token("$", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [OTHERS] OPEN-CB '{'
+    # [OTHERS] COMMA ','
     # States: 181 -> 182
     # =============================================
     def rs181(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["ALPHANUMERIC"]):
+        if self._comp_delims(Delimiters._get_delimiters()["COMMA_DELIM"]):
             return self.rs182()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected: lowercase letter or digit"))
+            "Invalid Character. Expected: [ ( ' \" alphanumeric or whitespace"))
         
-    def rs182(self): return Token("{", self.current_token_text(), self.line, self.col - 1)
+    def rs182(self): return Token(",", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [OTHERS] CLOSED-CB '}'
+    # [OTHERS] NEWLINE '\n'
     # States: 183 -> 184
     # =============================================
-    def rs183(self):  
+    def rs183(self):
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["CLOSECB_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["ASCII"]):
             return self.rs184()
-        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected delimiter: , ) ] } or operator/whitespace"))
         
-    def rs184(self): return Token("}", self.current_token_text(), self.line, self.col - 1)
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: any printable ASCII character"))
+
+    def rs184(self): return Token("newline", "\\n", self.line, self.col - 1)
 
     # =============================================
-    # [OTHERS] OPEN-P '('
+    # [OTHERS] OPEN-CB '{'
     # States: 185 -> 186
     # =============================================
     def rs185(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["OPENP_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["ALPHANUMERIC"]):
             return self.rs186()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected: ( ) \" - or Reserved Word start (A B C D N P S)"))
+            "Invalid Character. Expected: lowercase letter or digit"))
         
-    def rs186(self): return Token("(", self.current_token_text(), self.line, self.col - 1)
+    def rs186(self): return Token("{", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [OTHERS] CLOSED-P ')'
+    # [OTHERS] CLOSED-CB '}'
     # States: 187 -> 188
     # =============================================
     def rs187(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["CLOSEP_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["CLOSECB_DELIM"]):
             return self.rs188()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected delimiter: ) [ ] , or operator/whitespace"))
-    
-    def rs188(self): return Token(")", self.current_token_text(), self.line, self.col - 1)
+            "Invalid Character. Expected delimiter: , ) ] } or operator/whitespace"))
+        
+    def rs188(self): return Token("}", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [OTHERS] OPEN-SB '['
+    # [OTHERS] OPEN-P '('
     # States: 189 -> 190
     # =============================================
     def rs189(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["OPENSB_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["OPENP_DELIM"]):
             return self.rs190()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
-            "Invalid Character. Expected: [ ' \" - or A N alphanumeric/whitespace"))
+            "Invalid Character. Expected: ( ) \" - or Reserved Word start (A B C D N P S)"))
         
-    def rs190(self): return Token("[", self.current_token_text(), self.line, self.col - 1)
+    def rs190(self): return Token("(", self.current_token_text(), self.line, self.col - 1)
 
     # =============================================
-    # [OTHERS] CLOSED-SB ']'
+    # [OTHERS] CLOSED-P ')'
     # States: 191 -> 192
     # =============================================
     def rs191(self):  
         self.advance()
-        if self._comp_delims(Delimiters._get_delimiters()["CLOSESB_DELIM"]):
+        if self._comp_delims(Delimiters._get_delimiters()["CLOSEP_DELIM"]):
             return self.rs192()
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected delimiter: ) [ ] , or operator/whitespace"))
+    
+    def rs192(self): return Token(")", self.current_token_text(), self.line, self.col - 1)
+
+    # =============================================
+    # [OTHERS] OPEN-SB '['
+    # States: 193 -> 194
+    # =============================================
+    def rs193(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["OPENSB_DELIM"]):
+            return self.rs194()
+        self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
+            "Invalid Character. Expected: [ ' \" - or A N alphanumeric/whitespace"))
+        
+    def rs194(self): return Token("[", self.current_token_text(), self.line, self.col - 1)
+
+    # =============================================
+    # [OTHERS] CLOSED-SB ']'
+    # States: 195 -> 196
+    # =============================================
+    def rs195(self):  
+        self.advance()
+        if self._comp_delims(Delimiters._get_delimiters()["CLOSESB_DELIM"]):
+            return self.rs196()
         self.errors.append(Token("ERROR", self.current_token_text(), self.line, self.col - 1, 
             "Invalid Character. Expected delimiter: , ) ] } or operator/whitespace"))
         
-    def rs192(self): return Token("]", self.current_token_text(), self.line, self.col - 1)
+    def rs196(self): return Token("]", self.current_token_text(), self.line, self.col - 1)
