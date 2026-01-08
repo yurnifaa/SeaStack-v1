@@ -5,7 +5,7 @@ SeaStack is a high-level programming language designed to combine structured pro
 
 This built as part of an academic project in automata theory and formal languages, SeaStack includes its own lexer, parser, and GUI-based IDE.
 
-## IDE Screenshots
+## 📖 IDE Screenshots
 ### Light Mode
 ![alt text](frontend/assets/lightmode.png)
 
@@ -14,37 +14,49 @@ This built as part of an academic project in automata theory and formal language
 
 ## Language Rules (to be added in the future)
 
-## Project Structure
+## 📂 Project Structure
 ```plaintext
-SEASTACK/
-├── .gitignore                 # Tells Git which files to ignore
-├── .vscode/
-│   └── settings.json          # VS Code settings
-├── app.py                     # --- MAIN APPLICATION (RUN THIS FILE) ---
-│
+SEASTACK_PROJ/
 ├── backend/
-│   ├── init.py                # Makes the 'backend' folder a Python package
-│   ├── lexer.py               # The main lexer class
-│   ├── lexer_token.py         # Defines the 'Token' class
-│   │
-│   ├── compiler_interface.py  # The main bridge called by app.py
-│   │
-│   ├── delimiters.py          # Holds all constant lists (delimiters, digits, etc.)
-│   │
-│   ├── comment_handler.py     # Logic for parsing comments (e.g., ~ and ~()~)
-│   ├── digit_handler.py       # Logic for parsing COIN/DIME literals
-│   ├── identifier_handler.py  # Logic for parsing identifiers (identifier #1, identifier #2...)
-│   ├── literal_handler.py     # Logic for parsing SCROLL and PARCH
-│   ├── reservedword_handler.py # Logic for parsing all keywords (AHOY, COIN, etc.)
-│   └── symbol_handler.py      # Logic for parsing all symbols (+, =, !!, !=, etc.)
-│
-└── frontend/
-├── assets/
-│   └── LOGO.png               # The SeaStack logo
-├── app.js                     # All frontend JavaScript logic
-├── eel.js                     # Required Eel library 
-├── main.html                  # The HTML skeleton for the UI
-└── style.css                  # All CSS styling
+│   ├── lexical/
+│   │   ├── handlers/
+│   │   ├── lexer_token.py
+│   │   └── lexer.py
+│   ├── syntax/
+│   │   ├── __pycache__/
+│   │   ├── __init__.py
+│   │   ├── First_Set.py
+│   │   ├── Follow_Set.py
+│   │   ├── Predict_Set.py
+│   │   └── syn_parser.py
+│   ├── README.md
+│   └── server.py
+├── frontend/
+│   ├── .next/
+│   ├── node_modules/
+│   ├── public/
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── favicon.ico
+│   │   │   ├── globals.css
+│   │   │   ├── layout.js
+│   │   │   └── page.js
+│   │   └── components/
+│   │       └── CodeEditor.js
+│   ├── .gitignore
+│   ├── eslint.config.mjs
+│   ├── jsconfig.json
+│   ├── next.config.mjs
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── postcss.config.mjs
+│   └── README.md
+├── node_modules/
+├── package-lock.json
+├── package.json
+├── README.md
+├── sample.sea
+└── test_compiler.py
  ```
 
 ## How to Run
@@ -61,7 +73,7 @@ python app.py
 ```
 This will start the local server and open the desktop application window.
 
-## Contributors
+## 👥 Contributors
 - ALISWAG, K. V. J.
 - ALTEZA, J. R. D.
 - CAYACAP, F. A. S.
