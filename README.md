@@ -18,45 +18,35 @@ This built as part of an academic project in automata theory and formal language
 ```plaintext
 SEASTACK_PROJ/
 ├── backend/
-│   ├── lexical/
-│   │   ├── handlers/
-│   │   ├── lexer_token.py
-│   │   └── lexer.py
-│   ├── syntax/
-│   │   ├── __pycache__/
+│   ├── handlers/
 │   │   ├── __init__.py
-│   │   ├── First_Set.py
-│   │   ├── Follow_Set.py
-│   │   ├── Predict_Set.py
-│   │   └── syn_parser.py
+│   │   ├── comment_hndlr.py
+│   │   ├── delimiters.py
+│   │   ├── digit_hndlr.py
+│   │   ├── identifier_hndlr.py
+│   │   ├── resword_hndlr.py
+│   │   ├── sp_lits_hndlr.py
+│   │   ├── symbol_hndlr.py
+│   │   └── lexer.py
 │   ├── README.md
-│   └── server.py
+│   ├── __init__.py
+│   ├── ide_interface.py
+│   ├── lexer.py
+│   └── lexer_token.py
 ├── frontend/
-│   ├── .next/
-│   ├── node_modules/
-│   ├── public/
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── favicon.ico
-│   │   │   ├── globals.css
-│   │   │   ├── layout.js
-│   │   │   └── page.js
-│   │   └── components/
-│   │       └── CodeEditor.js
-│   ├── .gitignore
-│   ├── eslint.config.mjs
-│   ├── jsconfig.json
-│   ├── next.config.mjs
-│   ├── package-lock.json
-│   ├── package.json
-│   ├── postcss.config.mjs
-│   └── README.md
-├── node_modules/
-├── package-lock.json
-├── package.json
+│   ├── assets/
+│   │   ├── LOGO.jpg
+│   │   ├── darkmode.png
+│   │   └── lightmode.png
+│   ├── README.md
+│   ├── app.js
+│   ├── eel.js
+│   ├── main.html
+│   └── style.css
+├── .gitignore
+├── LICENSE
 ├── README.md
-├── sample.sea
-└── test_compiler.py
+└── app.py
  ```
 
 ## How to Run
