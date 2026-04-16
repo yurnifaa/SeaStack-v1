@@ -65,7 +65,6 @@ This will start the local server and open the desktop application window.
 
 ## 👥 Contributors
 - ALISWAG, K. V. J.
-- ALTEZA, J. R. D.
 - CAYACAP, F. A. S.
 - DEL ROSARIO, J. M. A.
 - MAGAAN, F. M. V.
