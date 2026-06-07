@@ -12,7 +12,9 @@ This built as part of an academic project in automata theory and formal language
 ### Dark Mode
 ![alt text](frontend/assets/darkmode.png)
 
-## Language Rules (to be added in the future)
+## 📖 Language Rules (General Rules to Transitional Diagram ONLY)
+
+🔗 [Click here to view the Rules of this Language](./SeaStack-Specific-Rules.pdf)
 
 ## 📂 Project Structure
 ```plaintext
